@@ -1,0 +1,464 @@
+"""End-to-end CPU integration, Python<->TS parity, and CLI analyzer tests for vocal-cues."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "python"))
+
+from vocal_cues.decode import BargeInGate
+from vocal_cues.integrations import (
+    VocalCuesBargeInProcessor,
+    VocalCuesVAD,
+    VocalCuesVADAnalyzer,
+    VoiceAgentBargeInFilter,
+    pcm_to_float32_16k,
+)
+from vocal_cues.integrations.livekit import VADCapabilities, VADEvent, VADEventType
+from vocal_cues.integrations.pipecat import FrameDirection, VADParams, VADState
+from vocal_cues.runtime import SileroVadSession
+from vocal_cues.taxonomy import CLASSES, DEFAULT_CLASS_HANGOVER_FRAMES
+
+STREAMING_INT8 = ROOT / "demo_bundle" / "models" / "vocal_cues_streaming_int8.onnx"
+SILERO_ONNX = ROOT / "demo_bundle" / "models" / "silero_vad.onnx"
+SAMPLES_DIR = ROOT / "demo_bundle" / "samples"
+
+
+@dataclass
+class _MockAudioFrame:
+    data: bytes
+    sample_rate: int = 16000
+    num_channels: int = 1
+
+
+@dataclass
+class InputAudioRawFrame:
+    audio: bytes
+    sample_rate: int = 16000
+    num_channels: int = 1
+
+
+@dataclass
+class VADUserStartedSpeakingFrame:
+    timestamp_s: float = 0.0
+
+
+@dataclass
+class VADUserStoppedSpeakingFrame:
+    timestamp_s: float = 0.0
+
+
+class _SileroLiveKitStream:
+    """Realistic LiveKit silero.VADStream backed by real Silero-VAD v5 ONNX."""
+
+    def __init__(self, silero: SileroVadSession, min_speech_frames: int = 2, min_silence_frames: int = 12) -> None:
+        self._silero = silero
+        self._silero.reset()
+        self._min_speech = min_speech_frames
+        self._min_silence = min_silence_frames
+        self._q: asyncio.Queue[VADEvent | None] = asyncio.Queue()
+        self._samples = 0
+        self._speaking = False
+        self._speech_n = 0
+        self._sil_n = 0
+
+    def push_frame(self, frame: _MockAudioFrame) -> None:
+        pcm = pcm_to_float32_16k(frame.data, sample_rate=frame.sample_rate, num_channels=frame.num_channels)
+        for p in self._silero.push_pcm(pcm):
+            self._samples += SileroVadSession.WINDOW_SAMPLES
+            t_s = self._samples / 16000.0
+            active = p >= 0.5
+            if active:
+                self._speech_n += 1
+                self._sil_n = 0
+                if not self._speaking and self._speech_n >= self._min_speech:
+                    self._speaking = True
+                    self._q.put_nowait(
+                        VADEvent(type=VADEventType.START_OF_SPEECH, samples_index=self._samples, timestamp=t_s, speaking=True)
+                    )
+            else:
+                self._speech_n = 0
+                if self._speaking:
+                    self._sil_n += 1
+                    if self._sil_n >= self._min_silence:
+                        self._speaking = False
+                        self._sil_n = 0
+                        self._q.put_nowait(
+                            VADEvent(type=VADEventType.END_OF_SPEECH, samples_index=self._samples, timestamp=t_s, speaking=False)
+                        )
+            self._q.put_nowait(
+                VADEvent(
+                    type=VADEventType.INFERENCE_DONE,
+                    samples_index=self._samples,
+                    timestamp=t_s,
+                    probability=p,
+                    speaking=self._speaking,
+                )
+            )
+
+    def end_input(self) -> None:
+        if self._speaking:
+            self._speaking = False
+            self._q.put_nowait(
+                VADEvent(type=VADEventType.END_OF_SPEECH, samples_index=self._samples, timestamp=self._samples / 16000.0, speaking=False)
+            )
+        self._q.put_nowait(None)
+
+    def __aiter__(self):
+        return self
+
+    async def __anext__(self) -> VADEvent:
+        item = await self._q.get()
+        if item is None:
+            raise StopAsyncIteration
+        return item
+
+
+class _SileroLiveKitVAD:
+    capabilities = VADCapabilities(update_interval=0.032)
+    model = "silero-v5"
+
+    def __init__(self, silero_path: Path) -> None:
+        self._silero_path = silero_path
+
+    def stream(self) -> _SileroLiveKitStream:
+        return _SileroLiveKitStream(SileroVadSession(self._silero_path, threads=1))
+
+
+class _SileroPipecatBase:
+    sample_rate = 16000
+    params = VADParams(confidence=0.5, start_secs=0.064, stop_secs=0.384)
+
+    def __init__(self, silero_path: Path) -> None:
+        self._silero = SileroVadSession(silero_path, threads=1)
+
+    def num_frames_required(self) -> int:
+        return 512
+
+    def voice_confidence(self, buffer: bytes) -> float:
+        pcm = pcm_to_float32_16k(buffer, sample_rate=self.sample_rate, num_channels=1)
+        return self._silero.step_window(pcm)
+
+
+def _to_48k_stereo_int16(wav_16k: np.ndarray) -> np.ndarray:
+    up = np.repeat(wav_16k.astype(np.float32), 3)
+    i16 = np.clip(np.round(up * 32767.0), -32768, 32767).astype("<i2")
+    return np.stack([i16, i16], axis=1).reshape(-1)
+
+
+def _run_livekit_clip(clip_path: Path, *, use_48k_stereo: bool = False) -> tuple[list[VADEvent], list[VADEvent], list[str]]:
+    wav, sr = sf.read(str(clip_path), dtype="float32")
+    assert sr == 16000
+    base_vad = _SileroLiveKitVAD(SILERO_ONNX)
+    suppressed: list[str] = []
+    gated_vad = VocalCuesVAD(
+        base_vad,
+        STREAMING_INT8,
+        on_cue_suppressed=lambda cue, _p, _ev: suppressed.append(cue),
+    )
+
+    async def _run(vad_obj):
+        st = vad_obj.stream()
+        if use_48k_stereo:
+            pcm48 = _to_48k_stereo_int16(wav)
+            step = 960 * 2  # 20 ms stereo @ 48 kHz
+            for i in range(0, pcm48.size, step):
+                st.push_frame(_MockAudioFrame(pcm48[i : i + step].tobytes(), sample_rate=48000, num_channels=2))
+        else:
+            pcm16 = np.clip(np.round(wav * 32767.0), -32768, 32767).astype("<i2")
+            for i in range(0, pcm16.size, 320):
+                st.push_frame(_MockAudioFrame(pcm16[i : i + 320].tobytes(), sample_rate=16000, num_channels=1))
+        st.end_input()
+        return [ev async for ev in st]
+
+    raw_evs = asyncio.run(_run(base_vad))
+    gated_evs = asyncio.run(_run(gated_vad))
+    return raw_evs, gated_evs, suppressed
+
+
+def test_livekit_adapter_real_demo_clips_and_48k_stereo() -> None:
+    """Verify real LiveKit VocalCuesVAD suppresses cough/throat-clear/sneeze while preserving all speech turns."""
+    # Clip 01 (48 kHz stereo WebRTC input!): Speech 0.35-2.63s, Cough 3.08-4.64s, Speech 5.09-7.39s
+    raw01, gated01, sup01 = _run_livekit_clip(SAMPLES_DIR / "01_dialogue_cough_bargein.wav", use_48k_stereo=True)
+    raw_starts = [e.timestamp for e in raw01 if e.type == VADEventType.START_OF_SPEECH]
+    gated_starts = [e.timestamp for e in gated01 if e.type == VADEventType.START_OF_SPEECH]
+    gated_ends = [e.timestamp for e in gated01 if e.type == VADEventType.END_OF_SPEECH]
+    assert len(raw_starts) >= 3, f"Expected raw Silero to falsely trigger on cough: {raw_starts}"
+    assert len(gated_starts) == 2, f"Expected exactly 2 speech turns after gating: {gated_starts}"
+    assert len(gated_ends) == 2
+    # Both real speech turns ([0.35, 2.63] and [5.09, 7.39]) pass; mid-pause cough ([3.08, 4.64]) is 100% blocked!
+    assert 0.35 <= gated_starts[0] <= 1.25 and 5.09 <= gated_starts[1] <= 6.20, f"Unexpected turn starts: {gated_starts}"
+    assert not any(3.00 <= t <= 4.75 for t in gated_starts)
+    assert "cough" in sup01
+
+    # Clip 03: Speech 0.35-2.35s, Throat clear 2.75-4.55s, Sneeze 5.00-5.62s, Speech 6.02-8.02s
+    raw03, gated03, sup03 = _run_livekit_clip(SAMPLES_DIR / "03_dialogue_throat_sneeze.wav")
+    raw_starts_03 = [e.timestamp for e in raw03 if e.type == VADEventType.START_OF_SPEECH]
+    gated_starts_03 = [e.timestamp for e in gated03 if e.type == VADEventType.START_OF_SPEECH]
+    assert len(raw_starts_03) >= 3
+    assert not any(2.70 <= t <= 5.75 for t in gated_starts_03), f"Cue leaked through gate: {gated_starts_03}"
+    assert any(0.35 <= t <= 1.25 for t in gated_starts_03) and any(6.00 <= t <= 7.00 for t in gated_starts_03)
+    assert len(sup03) >= 1
+
+    # Clip 05: Clean Speech Control (2 turns: both clean speech turns must pass cleanly!)
+    _, gated05, _ = _run_livekit_clip(SAMPLES_DIR / "05_clean_speech_control.wav")
+    gated_starts_05 = [e.timestamp for e in gated05 if e.type == VADEventType.START_OF_SPEECH]
+    gated_ends_05 = [e.timestamp for e in gated05 if e.type == VADEventType.END_OF_SPEECH]
+    assert len(gated_starts_05) == 2 and len(gated_ends_05) == 2
+    assert 0.35 <= gated_starts_05[0] <= 1.80 and 3.40 <= gated_starts_05[1] <= 4.60
+
+
+def test_livekit_cough_to_speech_recovery() -> None:
+    """Verify deferred START_OF_SPEECH fires if user coughs and immediately keeps speaking without pausing."""
+
+    class _MockStream:
+        def __init__(self, events):
+            self._evs = list(events)
+
+        def push_frame(self, frame):
+            pass
+
+        def __aiter__(self):
+            return self
+
+        async def __anext__(self):
+            if not self._evs:
+                raise StopAsyncIteration
+            return self._evs.pop(0)
+
+    from vocal_cues.integrations.livekit import VocalCuesVADStream
+    from vocal_cues.runtime import SileroCompanionGate
+
+    comp = SileroCompanionGate(STREAMING_INT8)
+    # Seed cough spike at frame 0, then clear buffer on subsequent clean frames
+    p_cough = np.zeros(len(CLASSES), dtype=np.float32)
+    p_cough[2] = 0.85
+    comp.gate.push_frame(p_cough)
+
+    evs = [
+        VADEvent(type=VADEventType.START_OF_SPEECH, timestamp=0.10, speaking=True),
+        VADEvent(type=VADEventType.INFERENCE_DONE, timestamp=0.13, probability=0.9, speaking=True),
+        VADEvent(type=VADEventType.INFERENCE_DONE, timestamp=0.30, probability=0.9, speaking=True),
+        VADEvent(type=VADEventType.INFERENCE_DONE, timestamp=0.33, probability=0.9, speaking=True),
+        VADEvent(type=VADEventType.INFERENCE_DONE, timestamp=0.36, probability=0.9, speaking=True),
+        VADEvent(type=VADEventType.END_OF_SPEECH, timestamp=0.80, speaking=False),
+    ]
+    stream = VocalCuesVADStream(_MockStream(evs), comp, recovery_frames=3)
+
+    async def _collect():
+        out = []
+        idx = 0
+        async for ev in stream:
+            out.append(ev)
+            idx += 1
+            if idx == 1:
+                # After first muted INFERENCE_DONE, flush hangover with clean speech frames
+                for _ in range(10):
+                    comp.gate.push_frame(np.zeros(len(CLASSES), dtype=np.float32))
+        return out
+
+    res = asyncio.run(_collect())
+    types = [e.type for e in res]
+    assert stream.suppressed_count == 1
+    assert VADEventType.START_OF_SPEECH in types and VADEventType.END_OF_SPEECH in types
+
+
+def test_pipecat_vad_analyzer_and_barge_in_processor_real_clips() -> None:
+    """Verify both Pipecat adapters (VADAnalyzer & FrameProcessor) on real demo_bundle clips."""
+    # 1. VocalCuesVADAnalyzer on Clip 01 (cough) & Clip 05 (clean control)
+    for fname, expect_suppressed, cue_window in [
+        ("01_dialogue_cough_bargein.wav", True, (3.00, 4.75)),
+        ("03_dialogue_throat_sneeze.wav", True, (2.70, 5.75)),
+        ("05_clean_speech_control.wav", False, None),
+    ]:
+        wav, _ = sf.read(str(SAMPLES_DIR / fname), dtype="float32")
+        pcm16 = np.clip(np.round(wav * 32767.0), -32768, 32767).astype("<i2")
+        sup: list[str] = []
+        analyzer = VocalCuesVADAnalyzer(
+            _SileroPipecatBase(SILERO_ONNX),
+            STREAMING_INT8,
+            on_cue_suppressed=lambda cue, _cp, _vp: sup.append(cue),
+        )
+
+        async def _drive_analyzer():
+            starts: list[float] = []
+            in_speech = False
+            for i in range(0, pcm16.size - 512 + 1, 512):
+                st = await analyzer.analyze_audio(pcm16[i : i + 512].tobytes())
+                if st == VADState.SPEAKING and not in_speech:
+                    starts.append((i + 512) / 16000.0)
+                    in_speech = True
+                elif st == VADState.QUIET and in_speech:
+                    in_speech = False
+            return starts
+
+        starts = asyncio.run(_drive_analyzer())
+        assert len(starts) == 2, f"{fname}: expected 2 speech turns, got {starts}"
+        if cue_window is not None:
+            assert not any(cue_window[0] <= t <= cue_window[1] for t in starts), f"{fname} leaked: {starts}"
+        if expect_suppressed:
+            assert len(sup) > 0, f"{fname}: expected cue frames suppressed"
+
+    # 2. VocalCuesBargeInProcessor driving InputAudioRawFrame (48 kHz) + VADUserStarted/StoppedSpeakingFrame
+    wav01, _ = sf.read(str(SAMPLES_DIR / "01_dialogue_cough_bargein.wav"), dtype="float32")
+    raw_evs, _, _ = _run_livekit_clip(SAMPLES_DIR / "01_dialogue_cough_bargein.wav")
+    emitted: list[object] = []
+    proc = VocalCuesBargeInProcessor(STREAMING_INT8, on_push=lambda f, _d: emitted.append(f))
+
+    async def _drive_proc():
+        # Feed 48 kHz mono chunks + inject raw Silero START/STOP frames at their exact sample timestamps
+        ev_by_sample: dict[int, list[VADEvent]] = {}
+        for ev in raw_evs:
+            if ev.type in (VADEventType.START_OF_SPEECH, VADEventType.END_OF_SPEECH):
+                ev_by_sample.setdefault(ev.samples_index, []).append(ev)
+        up48 = np.clip(np.round(np.repeat(wav01, 3) * 32767.0), -32768, 32767).astype("<i2")
+        cur_16k = 0
+        for i in range(0, wav01.size, 512):
+            seg48 = up48[i * 3 : (i + 512) * 3]
+            await proc.process_frame(InputAudioRawFrame(audio=seg48.tobytes(), sample_rate=48000, num_channels=1), FrameDirection.DOWNSTREAM)
+            cur_16k += 512
+            for ev in ev_by_sample.get(cur_16k, []):
+                if ev.type == VADEventType.START_OF_SPEECH:
+                    await proc.process_frame(VADUserStartedSpeakingFrame(ev.timestamp), FrameDirection.DOWNSTREAM)
+                else:
+                    await proc.process_frame(VADUserStoppedSpeakingFrame(ev.timestamp), FrameDirection.DOWNSTREAM)
+
+    asyncio.run(_drive_proc())
+    fwd_starts = [f.timestamp_s for f in emitted if isinstance(f, VADUserStartedSpeakingFrame)]
+    fwd_stops = [f.timestamp_s for f in emitted if isinstance(f, VADUserStoppedSpeakingFrame)]
+    assert proc.suppressed_turns >= 1
+    assert len(fwd_starts) == 2 and len(fwd_stops) == 2
+    assert not any(3.00 <= t <= 4.75 for t in fwd_starts)
+
+    # 3. Legacy VoiceAgentBargeInFilter backward compatibility check on real clean speech (Clip 05)
+    wav05, _ = sf.read(str(SAMPLES_DIR / "05_clean_speech_control.wav"), dtype="float32")
+    pcm05 = np.clip(np.round(wav05 * 32767.0), -32768, 32767).astype("<i2")
+    filt = VoiceAgentBargeInFilter(STREAMING_INT8, class_hangover_frames=DEFAULT_CLASS_HANGOVER_FRAMES)
+    allowed_speech = 0
+    for i in range(0, min(pcm05.size, 32000), 320):
+        dec = filt.evaluate(pcm05[i : i + 320], silero_vad_prob=0.90)
+        if dec.allow_barge_in:
+            allowed_speech += 1
+    assert allowed_speech >= 50
+
+
+def test_python_ts_barge_in_gate_hangover_and_worklet_parity() -> None:
+    """Verify exact Python <-> TypeScript parity for class-aware BargeInGate + AudioWorklet ring buffer."""
+    dist_js = ROOT / "packages" / "vocal-cues-web" / "dist" / "index.js"
+    assert dist_js.is_file(), "Build packages/vocal-cues-web (npm run build) before running tests"
+
+    # Build a 24-frame sequence exercising cough (hangover=8) vs breathing (hangover=3) + per-class thresholds
+    seq = np.zeros((24, len(CLASSES)), dtype=np.float32)
+    seq[1, 2] = 0.05   # cough impulse (threshold 0.04 -> active for 8 frames: idx 1..8, clears at idx 9!)
+    seq[12, 6] = 0.25  # breathing spike (threshold 0.18 -> active for 3 frames: idx 12..14, clears at idx 15!)
+    seq[18, 1] = 0.12  # soft sigh (threshold 0.20 -> must NOT block breathy speech!)
+    vads = [0.90] * 24
+    vads[0] = 0.20  # low VAD -> blocked by VAD, not cue
+
+    class_th = {"cough": 0.04, "breathing": 0.18, "sigh": 0.20}
+    py_gate = BargeInGate(
+        vad_threshold=0.50,
+        cue_suppress_threshold=0.06,
+        class_thresholds=class_th,
+        class_hangover_frames=DEFAULT_CLASS_HANGOVER_FRAMES,
+    )
+    py_out = []
+    for t in range(24):
+        allow, eff = py_gate.allow_barge_in_step(vads[t], seq[t])
+        cue, prob = py_gate.suppressing_cue(eff)
+        py_out.append({"allow": allow, "cue": cue, "prob": round(prob, 6), "eff": [round(float(v), 6) for v in eff]})
+
+    # Sanity-check exact impulse vs breath hangover physics in Python first (cough=6f, breathing=2f)
+    assert all(not py_out[t]["allow"] and py_out[t]["cue"] == "cough" for t in range(1, 7))
+    assert py_out[7]["allow"] is True
+    assert all(not py_out[t]["allow"] and py_out[t]["cue"] == "breathing" for t in range(12, 14))
+    assert py_out[14]["allow"] is True
+    assert py_out[18]["allow"] is True  # soft sigh below 0.20 does NOT clip breathy speech!
+
+    node_script = f"""
+import {{ BargeInGate, DEFAULT_CLASS_HANGOVER_FRAMES, PcmResamplerRingBuffer, VOCAL_CUES_WORKLET_SOURCE }} from {str(dist_js)!r};
+const seq = {json.dumps(seq.tolist())};
+const vads = {json.dumps(vads)};
+const gate = new BargeInGate({{
+  vadThreshold: 0.50,
+  cueSuppressThreshold: 0.06,
+  classThresholds: {json.dumps(class_th)},
+  classHangoverFrames: DEFAULT_CLASS_HANGOVER_FRAMES,
+}});
+const tsOut = [];
+for (let t = 0; t < seq.length; t++) {{
+  const {{ allowBargeIn, effectiveProbs }} = gate.allowBargeInStep(vads[t], new Float32Array(seq[t]));
+  const sup = gate.suppressingCue(effectiveProbs);
+  tsOut.push({{
+    allow: allowBargeIn,
+    cue: sup.label,
+    prob: Math.round(sup.prob * 1e6) / 1e6,
+    eff: Array.from(effectiveProbs, (v) => Math.round(v * 1e6) / 1e6),
+  }});
+}}
+// Test PcmResamplerRingBuffer with 48 kHz stereo 128-sample WebAudio quanta (30 quanta = 80 ms -> 4 x 320 frames)
+const rb48 = new PcmResamplerRingBuffer(48000, 16000, 320);
+let frames48 = [];
+for (let q = 0; q < 30; q++) {{
+  const chL = new Float32Array(128).fill(0.25);
+  const chR = new Float32Array(128).fill(0.75);
+  frames48.push(...rb48.push([chL, chR]));
+}}
+// Test 44.1 kHz mono 128-sample quanta (40 quanta = ~116 ms -> 5 x 320 frames)
+const rb44 = new PcmResamplerRingBuffer(44100, 16000, 320);
+let frames44 = [];
+for (let q = 0; q < 40; q++) {{
+  frames44.push(...rb44.push(new Float32Array(128).fill(0.5)));
+}}
+// Verify AudioWorklet source parses cleanly as valid JS
+new Function("AudioWorkletProcessor", "registerProcessor", "sampleRate", VOCAL_CUES_WORKLET_SOURCE);
+console.log(JSON.stringify({{
+  tsOut,
+  n48: frames48.length,
+  len48: frames48[0]?.length ?? 0,
+  val48: frames48[0]?.[0] ?? 0,
+  n44: frames44.length,
+  val44: frames44[0]?.[10] ?? 0,
+}}));
+"""
+    raw = subprocess.check_output(["node", "--input-type=module", "-e", node_script], text=True)
+    res = json.loads(raw)
+    assert res["tsOut"] == py_out, f"Python<->TS BargeInGate mismatch!\nPY={py_out}\nTS={res['tsOut']}"
+    assert res["n48"] == 4 and res["len48"] == 320 and abs(res["val48"] - 0.5) < 1e-6
+    assert res["n44"] >= 5 and abs(res["val44"] - 0.5) < 1e-5
+
+
+def test_cli_analyze_json_and_text() -> None:
+    """Verify `vocal-cues analyze <wav> --json` runs end-to-end on real audio with Silero barge-in summary."""
+    clip = SAMPLES_DIR / "01_dialogue_cough_bargein.wav"
+    out_json = subprocess.check_output(
+        [sys.executable, "-m", "vocal_cues.cli", "analyze", str(clip), "--model", str(STREAMING_INT8), "--json", "--class-hangover"],
+        cwd=str(ROOT),
+        env={**dict(__import__("os").environ), "PYTHONPATH": str(ROOT / "python")},
+        text=True,
+    )
+    data = json.loads(out_json)
+    assert data["duration_s"] > 7.0
+    assert any(e["label"] == "cough" for e in data["events"])
+    bi = data["barge_in"]
+    assert bi["class_hangover"] is True
+    assert bi["barge_in_allowed_frames"] > 50
+    assert bi["suppressed_frames"] > 10
+    assert any(s["cue"] == "cough" for s in bi["suppressed_segments"])
+
+    out_txt = subprocess.check_output(
+        [sys.executable, "-m", "vocal_cues.cli", "analyze", str(clip), "--model", str(STREAMING_INT8)],
+        cwd=str(ROOT),
+        env={**dict(__import__("os").environ), "PYTHONPATH": str(ROOT / "python")},
+        text=True,
+    )
+    assert "cough" in out_txt and "Barge-in gate" in out_txt

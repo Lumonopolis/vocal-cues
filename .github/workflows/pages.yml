@@ -1,0 +1,38 @@
+name: Deploy Showcase Player to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Stage static showcase watch site
+        run: |
+          mkdir -p _site/showcase _site/assets
+          cp docs/showcase/index.html _site/showcase/index.html
+          printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=showcase/"><title>vocal-cues Showcase</title>\n' > _site/index.html
+          cp docs/assets/vocal-cues.mp4 _site/assets/vocal-cues.mp4
+          cp docs/assets/vocal-cues.vtt _site/assets/vocal-cues.vtt
+          cp docs/assets/vocal-cues-hero.png _site/assets/vocal-cues-hero.png
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

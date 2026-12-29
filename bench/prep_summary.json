@@ -1,0 +1,23 @@
+{
+  "vocalsound": {
+    "train": 15531,
+    "val": 1855,
+    "test": 3591
+  },
+  "fsd50k": {
+    "train": 9277,
+    "val": 1098,
+    "eval": 8403
+  },
+  "librispeech": {
+    "dev_clean": 2703,
+    "test_clean": 2620,
+    "train_clean_100": 6500
+  },
+  "ami": {
+    "train": 4500,
+    "val": 1000,
+    "test": 1500
+  },
+  "n_rirs": 147
+}

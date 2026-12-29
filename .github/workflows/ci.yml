@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install runtime and CPU PyTorch test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install -e ".[train]" onnxscript pytest
+      - name: Fetch release ONNX weights and pinned Silero VAD v6.3 for integration suite
+        run: |
+          mkdir -p demo_bundle/models
+          curl -fsSL -o demo_bundle/models/vocal_cues_streaming_int8.onnx \
+            https://huggingface.co/Lumonopolis/vocal-cues/resolve/main/vocal_cues_streaming_int8.onnx
+          curl -fsSL -o demo_bundle/models/silero_vad.onnx \
+            https://raw.githubusercontent.com/snakers4/silero-vad/v6.3/src/silero_vad/data/silero_vad.onnx
+          echo "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31  demo_bundle/models/silero_vad.onnx" | sha256sum -c -
+      - name: Run Python and ONNX parity test suite
+        run: pytest -q tests/test_vocal_cues.py tests/test_integrations.py
+
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build vocal-cues-web TypeScript package
+        working-directory: packages/vocal-cues-web
+        run: |
+          npm install
+          npm run build

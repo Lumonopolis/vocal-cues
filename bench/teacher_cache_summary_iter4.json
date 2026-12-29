@@ -1,0 +1,27 @@
+{
+  "teachers": [
+    {
+      "id": "mispeech/ced-base",
+      "license": "Apache-2.0",
+      "audioset_map": 0.5
+    },
+    {
+      "id": "Scicom-intl/Melati-AudioSet-EAT-Large",
+      "license": "MIT",
+      "audioset_map": 0.5152,
+      "enabled": true
+    }
+  ],
+  "splits_scored": [
+    "fsd50k/train",
+    "vocalsound/train",
+    "librispeech/train_clean_100",
+    "ami/train"
+  ],
+  "val_or_test_touched": false,
+  "n_clip_targets": 58097,
+  "n_ensembled_50_50": 36066,
+  "n_sliding_window_clips": 5476,
+  "n_sliding_windows_total": 36128,
+  "elapsed_s": 2234.2
+}

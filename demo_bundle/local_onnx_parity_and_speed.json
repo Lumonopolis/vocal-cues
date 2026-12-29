@@ -1,0 +1,20 @@
+{
+  "streaming_fp32": {
+    "size_mib": 14.92,
+    "ms_per_20ms_frame": 0.629,
+    "rtf": 0.0314,
+    "max_abs_diff_vs_offline_fp32": 1.4901161193847656e-08
+  },
+  "streaming_fp16": {
+    "size_mib": 7.48,
+    "ms_per_20ms_frame": 0.726,
+    "rtf": 0.0363,
+    "max_abs_diff_vs_offline_fp32": 0.000789344310760498
+  },
+  "streaming_int8": {
+    "size_mib": 4.31,
+    "ms_per_20ms_frame": 0.514,
+    "rtf": 0.0257,
+    "max_abs_diff_vs_offline_fp32": 0.003124535083770752
+  }
+}

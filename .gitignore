@@ -1,0 +1,7 @@
+artifacts/
+demo_bundle/models/*.onnx
+packages/vocal-cues-web/dist/
+packages/vocal-cues-web/node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/

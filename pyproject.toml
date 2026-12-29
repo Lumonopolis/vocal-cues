@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vocal-cues"
+version = "0.1.0"
+description = "Causal 20 ms streaming non-speech vocalization and breath detector (Silero-VAD companion)"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+dependencies = [
+    "huggingface_hub>=0.24",
+    "numpy>=1.24",
+    "onnxruntime>=1.18",
+    "soundfile>=0.12",
+]
+
+[project.optional-dependencies]
+train = [
+    "torch>=2.2",
+    "scipy>=1.11",
+    "onnx>=1.16",
+]
+
+[project.scripts]
+vocal-cues = "vocal_cues.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["python"]

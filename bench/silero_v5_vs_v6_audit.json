@@ -1,0 +1,189 @@
+{
+  "vocal_cues_onnx": "vocal_cues_streaming_int8.onnx",
+  "vocal_cues_sha256": "5be706710b461f0cc703f006b0a81d25f37e6be2170c37a80287f32324d1e691",
+  "per_class_thresholds": {
+    "cough": 0.03,
+    "sigh": 0.06,
+    "throat_clearing": 0.06,
+    "sneeze": 0.06,
+    "sniff": 0.03,
+    "breathing": 0.03
+  },
+  "class_hangover_frames": {
+    "laughter": 6,
+    "sigh": 2,
+    "cough": 6,
+    "throat_clearing": 6,
+    "sneeze": 6,
+    "sniff": 6,
+    "breathing": 2
+  },
+  "silero_v6_3": {
+    "tag": "v6.3",
+    "sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+    "matched_pairs": {
+      "non_laughter_per_class_gate_64ms": {
+        "window_ms": 64,
+        "n_vocalsound_clips": 2992,
+        "false_barge_in_raw_pct": 68.85,
+        "false_barge_in_gated_pct": 2.91,
+        "false_barge_in_reduction_pct": 95.78,
+        "n_speech_utterances": 400,
+        "true_speech_raw_count": 400,
+        "true_speech_gated_count": 400,
+        "true_speech_preservation_pct": 100.0,
+        "onset_delay_median_ms": 64.0,
+        "onset_delay_p95_ms": 288.0
+      },
+      "non_laughter_per_class_gate_160ms": {
+        "window_ms": 160,
+        "n_vocalsound_clips": 2992,
+        "false_barge_in_raw_pct": 50.97,
+        "false_barge_in_gated_pct": 0.77,
+        "false_barge_in_reduction_pct": 98.49,
+        "n_speech_utterances": 400,
+        "true_speech_raw_count": 400,
+        "true_speech_gated_count": 400,
+        "true_speech_preservation_pct": 100.0,
+        "onset_delay_median_ms": 64.0,
+        "onset_delay_p95_ms": 320.0
+      },
+      "non_laughter_scalar_gate_64ms": {
+        "window_ms": 64,
+        "n_vocalsound_clips": 2992,
+        "false_barge_in_raw_pct": 68.85,
+        "false_barge_in_gated_pct": 6.22,
+        "false_barge_in_reduction_pct": 90.97,
+        "n_speech_utterances": 400,
+        "true_speech_raw_count": 400,
+        "true_speech_gated_count": 400,
+        "true_speech_preservation_pct": 100.0,
+        "onset_delay_median_ms": 64.0,
+        "onset_delay_p95_ms": 256.0
+      },
+      "non_laughter_scalar_gate_160ms": {
+        "window_ms": 160,
+        "n_vocalsound_clips": 2992,
+        "false_barge_in_raw_pct": 50.97,
+        "false_barge_in_gated_pct": 1.1,
+        "false_barge_in_reduction_pct": 97.84,
+        "n_speech_utterances": 400,
+        "true_speech_raw_count": 400,
+        "true_speech_gated_count": 400,
+        "true_speech_preservation_pct": 100.0,
+        "onset_delay_median_ms": 64.0,
+        "onset_delay_p95_ms": 288.0
+      },
+      "all7_gate_64ms": {
+        "window_ms": 64,
+        "n_vocalsound_clips": 3591,
+        "false_barge_in_raw_pct": 73.41,
+        "false_barge_in_gated_pct": 3.51,
+        "false_barge_in_reduction_pct": 95.22,
+        "n_speech_utterances": 400,
+        "true_speech_raw_count": 400,
+        "true_speech_gated_count": 398,
+        "true_speech_preservation_pct": 99.5,
+        "onset_delay_median_ms": 96.0,
+        "onset_delay_p95_ms": 384.0
+      },
+      "all7_gate_160ms": {
+        "window_ms": 160,
+        "n_vocalsound_clips": 3591,
+        "false_barge_in_raw_pct": 57.0,
+        "false_barge_in_gated_pct": 0.5,
+        "false_barge_in_reduction_pct": 99.12,
+        "n_speech_utterances": 400,
+        "true_speech_raw_count": 400,
+        "true_speech_gated_count": 396,
+        "true_speech_preservation_pct": 99.0,
+        "onset_delay_median_ms": 96.0,
+        "onset_delay_p95_ms": 448.0
+      }
+    }
+  },
+  "silero_v5_1_2": {
+    "tag": "v5.1.2",
+    "sha256": "2623a2953f6ff3d2c1e61740c6cdb7168133479b267dfef114a4a3cc5bdd788f",
+    "matched_pairs": {
+      "non_laughter_per_class_gate_64ms": {
+        "window_ms": 64,
+        "n_vocalsound_clips": 2992,
+        "false_barge_in_raw_pct": 58.59,
+        "false_barge_in_gated_pct": 1.24,
+        "false_barge_in_reduction_pct": 97.89,
+        "n_speech_utterances": 400,
+        "true_speech_raw_count": 400,
+        "true_speech_gated_count": 400,
+        "true_speech_preservation_pct": 100.0,
+        "onset_delay_median_ms": 64.0,
+        "onset_delay_p95_ms": 225.6
+      },
+      "non_laughter_per_class_gate_160ms": {
+        "window_ms": 160,
+        "n_vocalsound_clips": 2992,
+        "false_barge_in_raw_pct": 42.11,
+        "false_barge_in_gated_pct": 0.6,
+        "false_barge_in_reduction_pct": 98.57,
+        "n_speech_utterances": 400,
+        "true_speech_raw_count": 400,
+        "true_speech_gated_count": 400,
+        "true_speech_preservation_pct": 100.0,
+        "onset_delay_median_ms": 64.0,
+        "onset_delay_p95_ms": 257.6
+      },
+      "non_laughter_scalar_gate_64ms": {
+        "window_ms": 64,
+        "n_vocalsound_clips": 2992,
+        "false_barge_in_raw_pct": 58.59,
+        "false_barge_in_gated_pct": 1.8,
+        "false_barge_in_reduction_pct": 96.92,
+        "n_speech_utterances": 400,
+        "true_speech_raw_count": 400,
+        "true_speech_gated_count": 400,
+        "true_speech_preservation_pct": 100.0,
+        "onset_delay_median_ms": 64.0,
+        "onset_delay_p95_ms": 224.0
+      },
+      "non_laughter_scalar_gate_160ms": {
+        "window_ms": 160,
+        "n_vocalsound_clips": 2992,
+        "false_barge_in_raw_pct": 42.11,
+        "false_barge_in_gated_pct": 0.74,
+        "false_barge_in_reduction_pct": 98.25,
+        "n_speech_utterances": 400,
+        "true_speech_raw_count": 400,
+        "true_speech_gated_count": 400,
+        "true_speech_preservation_pct": 100.0,
+        "onset_delay_median_ms": 64.0,
+        "onset_delay_p95_ms": 256.0
+      },
+      "all7_gate_64ms": {
+        "window_ms": 64,
+        "n_vocalsound_clips": 3591,
+        "false_barge_in_raw_pct": 63.99,
+        "false_barge_in_gated_pct": 1.0,
+        "false_barge_in_reduction_pct": 98.43,
+        "n_speech_utterances": 400,
+        "true_speech_raw_count": 400,
+        "true_speech_gated_count": 398,
+        "true_speech_preservation_pct": 99.5,
+        "onset_delay_median_ms": 64.0,
+        "onset_delay_p95_ms": 352.0
+      },
+      "all7_gate_160ms": {
+        "window_ms": 160,
+        "n_vocalsound_clips": 3591,
+        "false_barge_in_raw_pct": 48.04,
+        "false_barge_in_gated_pct": 0.28,
+        "false_barge_in_reduction_pct": 99.42,
+        "n_speech_utterances": 400,
+        "true_speech_raw_count": 400,
+        "true_speech_gated_count": 396,
+        "true_speech_preservation_pct": 99.0,
+        "onset_delay_median_ms": 64.0,
+        "onset_delay_p95_ms": 448.0
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "bundle_version": "iter4-distilled-openrir-v02",
+  "iter3_dropin_compatible": true,
+  "models": {
+    "vocal_cues_default": "models/vocal_cues_streaming_int8.onnx",
+    "vocal_cues_fp16": "models/vocal_cues_streaming_fp16.onnx",
+    "silero_vad": "models/silero_vad.onnx"
+  },
+  "streaming": {
+    "sample_rate": 16000,
+    "chunk_samples": 320,
+    "frame_hop_s": 0.02,
+    "lookahead_frames": 2,
+    "lookahead_ms": 40,
+    "channels": 256,
+    "conv_cache_frames": 248,
+    "gru_hidden": 256,
+    "classes": [
+      "laughter",
+      "sigh",
+      "cough",
+      "throat_clearing",
+      "sneeze",
+      "sniff",
+      "breathing"
+    ],
+    "short_chart_labels": [
+      "laugh",
+      "sigh",
+      "cough",
+      "throat",
+      "sneeze",
+      "sniff",
+      "breath"
+    ]
+  },
+  "barge_in_gate": {
+    "vad_threshold": 0.5,
+    "cue_suppress_threshold": 0.06,
+    "suppress_classes": [
+      "cough",
+      "sigh",
+      "throat_clearing",
+      "sneeze",
+      "sniff",
+      "breathing"
+    ],
+    "history_frames": 6,
+    "min_run_ms": 64,
+    "qualifier": "validation-calibrated per-class thresholds 0.03 and 0.06, laughter allowed, 64 ms default",
+    "class_thresholds": {
+      "cough": 0.03,
+      "sigh": 0.06,
+      "throat_clearing": 0.06,
+      "sneeze": 0.06,
+      "sniff": 0.03,
+      "breathing": 0.03
+    },
+    "class_hangover_frames": {
+      "cough": 6,
+      "throat_clearing": 6,
+      "sneeze": 6,
+      "sniff": 6,
+      "sigh": 2,
+      "breathing": 2
+    }
+  },
+  "event_decoder": {
+    "thresholds": {
+      "laughter": 0.4,
+      "sigh": 0.35,
+      "cough": 0.3,
+      "throat_clearing": 0.35,
+      "sneeze": 0.45,
+      "sniff": 0.58,
+      "breathing": 0.35
+    },
+    "off_ratio": 0.5,
+    "min_dur_s": 0.1,
+    "merge_gap_s": 0.28,
+    "exclusive": true
+  },
+  "samples_manifest": "samples/manifest.json",
+  "parity_fixture": "fixtures/parity_fixture.json"
+}

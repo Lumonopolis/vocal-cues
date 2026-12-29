@@ -1,0 +1,2 @@
+[console_scripts]
+vocal-cues = vocal_cues.cli:main

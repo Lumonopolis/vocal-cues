@@ -1,0 +1,147 @@
+"""Drop-in Pipecat VADAnalyzer and FrameProcessor adapters suppressing false barge-in on vocal cues."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from vocal_cues.integrations._audio import pcm_to_float32_16k
+from vocal_cues.integrations._shims import (
+    FrameDirection, HAS_PC_VAD, PC_PROC_BASE, PC_VAD_BASE, VADParams, VADState,
+)
+from vocal_cues.runtime import SileroCompanionGate
+from vocal_cues.taxonomy import (
+    DEFAULT_CLASS_HANGOVER_FRAMES,
+    DEFAULT_GATE_SUPPRESS_CLASSES,
+    DEFAULT_GATE_THRESHOLD,
+    DEFAULT_VAD_THRESHOLD,
+)
+
+__all__ = ["FrameDirection", "VADParams", "VADState", "VocalCuesBargeInProcessor", "VocalCuesVADAnalyzer"]
+
+
+class VocalCuesVADAnalyzer(PC_VAD_BASE):  # type: ignore[misc]
+    """Drop-in Pipecat VADAnalyzer decorator wrapping SileroVADAnalyzer with vocal-cues gating."""
+
+    def __init__(
+        self, base_vad: Any, streaming_onnx_path: str | Path, *,
+        sample_rate: int | None = None, params: Any = None,
+        vad_threshold: float = DEFAULT_VAD_THRESHOLD, cue_suppress_threshold: float | None = None,
+        suppress_classes: tuple[str, ...] = DEFAULT_GATE_SUPPRESS_CLASSES, history_frames: int = 6,
+        class_thresholds: dict[str, float] | None = None,
+        class_hangover_frames: dict[str, int] | None = DEFAULT_CLASS_HANGOVER_FRAMES,
+        on_cue_suppressed: Callable[[str, float, float], None] | None = None,
+    ) -> None:
+        eff_sr = sample_rate if sample_rate is not None else getattr(base_vad, "sample_rate", 16000)
+        eff_params = params if params is not None else getattr(base_vad, "params", VADParams())
+        super().__init__(sample_rate=eff_sr, params=eff_params)
+        self.base_vad = base_vad
+        self.companion = SileroCompanionGate(
+            streaming_onnx_path, vad_threshold=vad_threshold, cue_suppress_threshold=cue_suppress_threshold,
+            suppress_classes=suppress_classes, history_frames=history_frames,
+            class_thresholds=class_thresholds, class_hangover_frames=class_hangover_frames,
+        )
+        self._on_suppressed = on_cue_suppressed
+        self._lookahead_s = int(getattr(self.companion.session, "lookahead_frames", 2)) * 0.02
+        self._vad_delay = bytearray()
+        self.suppressed_frames, self.last_suppressed_cue = 0, None
+        if not HAS_PC_VAD:
+            self.set_sample_rate(eff_sr)
+
+    def num_frames_required(self) -> int:
+        return int(self.base_vad.num_frames_required()) if hasattr(self.base_vad, "num_frames_required") else 512
+
+    def set_sample_rate(self, sample_rate: int) -> None:
+        if hasattr(self.base_vad, "set_sample_rate"):
+            self.base_vad.set_sample_rate(sample_rate)
+        super().set_sample_rate(sample_rate)
+        self._vad_delay = bytearray(int(round(sample_rate * self._lookahead_s)) * 2)
+
+    def set_params(self, params: Any) -> None:
+        if hasattr(self.base_vad, "set_params"):
+            self.base_vad.set_params(params)
+        super().set_params(params)
+
+    def voice_confidence(self, buffer: bytes) -> float:
+        if not self._vad_delay and self._lookahead_s > 0:
+            self._vad_delay = bytearray(int(round(self.sample_rate * self._lookahead_s)) * 2)
+        self._vad_delay.extend(buffer)
+        delayed = bytes(self._vad_delay[: len(buffer)])
+        del self._vad_delay[: len(buffer)]
+        vad_prob = float(self.base_vad.voice_confidence(delayed))
+        pcm_16k = pcm_to_float32_16k(buffer, sample_rate=self.sample_rate, num_channels=1)
+        allow, cue_max = self.companion.step(pcm_16k, vad_prob)
+        cue, cue_prob = self.companion.gate.suppressing_cue(cue_max)
+        if vad_prob >= self.companion.gate.vad_threshold and not allow:
+            self.suppressed_frames += 1
+            self.last_suppressed_cue = cue
+            if self._on_suppressed is not None and cue is not None:
+                self._on_suppressed(cue, cue_prob, vad_prob)
+            return 0.0
+        self.last_suppressed_cue = None
+        return vad_prob
+
+
+class VocalCuesBargeInProcessor(PC_PROC_BASE):  # type: ignore[misc]
+    """Drop-in Pipecat FrameProcessor dropping UserStartedSpeakingFrame during non-speech vocal cues."""
+
+    _START = frozenset({"UserStartedSpeakingFrame", "VADUserStartedSpeakingFrame"})
+    _STOP = frozenset({"UserStoppedSpeakingFrame", "VADUserStoppedSpeakingFrame"})
+    _AUDIO = frozenset({"InputAudioRawFrame", "AudioRawFrame"})
+
+    def __init__(
+        self, streaming_onnx_path: str | Path, *,
+        cue_suppress_threshold: float | None = None,
+        suppress_classes: tuple[str, ...] = DEFAULT_GATE_SUPPRESS_CLASSES, history_frames: int = 6,
+        class_thresholds: dict[str, float] | None = None,
+        class_hangover_frames: dict[str, int] | None = DEFAULT_CLASS_HANGOVER_FRAMES,
+        recovery_chunks: int = 4, on_cue_suppressed: Callable[[str, float, Any], None] | None = None, **kwargs: Any,
+    ) -> None:
+        super().__init__(**kwargs)
+        self.companion = SileroCompanionGate(
+            streaming_onnx_path, cue_suppress_threshold=cue_suppress_threshold,
+            suppress_classes=suppress_classes, history_frames=history_frames,
+            class_thresholds=class_thresholds, class_hangover_frames=class_hangover_frames,
+        )
+        self._recovery_chunks = max(1, int(recovery_chunks))
+        self._on_suppressed = on_cue_suppressed
+        self._suppressing, self._clean_chunks, self.suppressed_turns = False, 0, 0
+        self._held_start: tuple[Any, Any] | None = None
+
+    async def process_frame(self, frame: Any, direction: Any = FrameDirection.DOWNSTREAM) -> None:
+        await super().process_frame(frame, direction)
+        name = type(frame).__name__
+        if name in self._AUDIO or (hasattr(frame, "audio") and hasattr(frame, "sample_rate")):
+            pcm = pcm_to_float32_16k(
+                frame.audio, sample_rate=int(getattr(frame, "sample_rate", 16000)),
+                num_channels=int(getattr(frame, "num_channels", 1)),
+            )
+            eff = self.companion.push_audio(pcm) if pcm.size > 0 else self.companion.gate.effective_probs()
+            if self._suppressing and self._held_start is not None:
+                rms = float((pcm * pcm).mean() ** 0.5) if pcm.size > 0 else 0.0
+                if rms >= 0.008 and self.companion.gate.suppressing_cue(eff)[0] is None:
+                    self._clean_chunks += 1
+                    if self._clean_chunks >= self._recovery_chunks:
+                        held_frame, held_dir = self._held_start
+                        self._suppressing, self._clean_chunks, self._held_start = False, 0, None
+                        await self.push_frame(held_frame, held_dir)
+                else:
+                    self._clean_chunks = 0
+            await self.push_frame(frame, direction)
+            return
+        if name in self._START:
+            cue, prob = self.companion.gate.suppressing_cue(self.companion.gate.effective_probs())
+            if cue is not None:
+                self._suppressing, self._clean_chunks, self._held_start = True, 0, (frame, direction)
+                self.suppressed_turns += 1
+                if self._on_suppressed is not None:
+                    self._on_suppressed(cue, prob, frame)
+                return
+            self._suppressing, self._held_start = False, None
+            await self.push_frame(frame, direction)
+            return
+        if name in self._STOP and self._suppressing:
+            self._suppressing, self._clean_chunks, self._held_start = False, 0, None
+            return
+        await self.push_frame(frame, direction)

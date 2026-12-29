@@ -1,0 +1,360 @@
+{
+  "zencastr_laughter_detection_182mib_fp16": {
+    "public_vocalsound": {
+      "n_clips": 3591,
+      "n_pos": 599,
+      "zencastr_seed0_ap": 0.952
+    },
+    "ami_eval_v1": {
+      "n_clips": 3082,
+      "n_pos": 1033,
+      "zencastr_seed0_ap": 0.9508
+    },
+    "fsd50k_panel": {
+      "n_clips": 4269,
+      "n_laughter": 933,
+      "n_nsv": 1136,
+      "zencastr_seed0_ap": 0.911,
+      "zencastr_seed0_nsv_fpr_at_90_recall": 0.1496,
+      "threshold_at_90_recall": 0.6712
+    },
+    "zencastr_published_15seed_mean": {
+      "annotation-eval-v5": {
+        "value": 0.8997,
+        "sd": 0.003
+      },
+      "podcastfillers-eval": {
+        "value": 0.8334,
+        "sd": 0.0106
+      },
+      "ami-eval-v1": {
+        "value": 0.9484,
+        "sd": 0.0025
+      },
+      "public-vocalsound": {
+        "value": 0.9551,
+        "sd": 0.0046
+      },
+      "fsd50k-panel": {
+        "value": 0.146,
+        "sd": 0.0136
+      }
+    }
+  },
+  "silero_vad_v5_and_slicer_audit": {
+    "vocalsound_test_rows": 3591,
+    "silero_vad_v5_false_barge_in": {
+      "cough": {
+        "n_clips": 598,
+        "false_barge_in_64ms_pct": 73.24,
+        "false_barge_in_160ms_pct": 51.17,
+        "mean_max_vad_prob": 0.7805,
+        "mean_frac_frames_gt_0p5": 0.0919
+      },
+      "laughter": {
+        "n_clips": 599,
+        "false_barge_in_64ms_pct": 97.16,
+        "false_barge_in_160ms_pct": 88.65,
+        "mean_max_vad_prob": 0.9514,
+        "mean_frac_frames_gt_0p5": 0.3136
+      },
+      "sigh": {
+        "n_clips": 598,
+        "false_barge_in_64ms_pct": 71.24,
+        "false_barge_in_160ms_pct": 55.85,
+        "mean_max_vad_prob": 0.7465,
+        "mean_frac_frames_gt_0p5": 0.1004
+      },
+      "sneeze": {
+        "n_clips": 598,
+        "false_barge_in_64ms_pct": 87.46,
+        "false_barge_in_160ms_pct": 76.59,
+        "mean_max_vad_prob": 0.8796,
+        "mean_frac_frames_gt_0p5": 0.1461
+      },
+      "sniff": {
+        "n_clips": 599,
+        "false_barge_in_64ms_pct": 57.6,
+        "false_barge_in_160ms_pct": 27.88,
+        "mean_max_vad_prob": 0.6547,
+        "mean_frac_frames_gt_0p5": 0.0516
+      },
+      "throat_clearing": {
+        "n_clips": 599,
+        "false_barge_in_64ms_pct": 79.8,
+        "false_barge_in_160ms_pct": 65.78,
+        "mean_max_vad_prob": 0.8179,
+        "mean_frac_frames_gt_0p5": 0.1531
+      },
+      "ALL_6_CLASSES": {
+        "n_clips": 3591,
+        "false_barge_in_64ms_pct": 77.75,
+        "false_barge_in_160ms_pct": 60.99
+      },
+      "NON_LAUGHTER_5_CLASSES_BARGEIN": {
+        "n_clips": 2992,
+        "false_barge_in_64ms_pct": 73.86,
+        "false_barge_in_160ms_pct": 55.45
+      }
+    },
+    "slicer_audit_png": "bench/slicer_audit_20.png",
+    "slicer_audit_spans": [
+      {
+        "clip_id": "vs_0069",
+        "class": "laughter",
+        "dur_s": 2.82,
+        "spans": [
+          [
+            0.805,
+            1.63
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0144",
+        "class": "laughter",
+        "dur_s": 3.07,
+        "spans": [
+          [
+            0.575,
+            3.065
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0185",
+        "class": "laughter",
+        "dur_s": 2.47,
+        "spans": [
+          [
+            0.675,
+            2.02
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0235",
+        "class": "laughter",
+        "dur_s": 5.38,
+        "spans": [
+          [
+            0.715,
+            2.14
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0044",
+        "class": "sigh",
+        "dur_s": 2.3,
+        "spans": [
+          [
+            0.415,
+            1.53
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0157",
+        "class": "sigh",
+        "dur_s": 4.44,
+        "spans": [
+          [
+            1.495,
+            1.91
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0226",
+        "class": "sigh",
+        "dur_s": 3.58,
+        "spans": [
+          [
+            1.685,
+            2.65
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0282",
+        "class": "sigh",
+        "dur_s": 10.41,
+        "spans": [
+          [
+            1.745,
+            2.11
+          ],
+          [
+            2.465,
+            3.21
+          ],
+          [
+            5.445,
+            6.14
+          ],
+          [
+            8.865,
+            9.55
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0093",
+        "class": "cough",
+        "dur_s": 2.99,
+        "spans": [
+          [
+            0.905,
+            1.97
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0372",
+        "class": "cough",
+        "dur_s": 4.18,
+        "spans": [
+          [
+            0.905,
+            2.33
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0466",
+        "class": "cough",
+        "dur_s": 3.24,
+        "spans": [
+          [
+            1.305,
+            2.65
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0128",
+        "class": "throat_clearing",
+        "dur_s": 3.24,
+        "spans": [
+          [
+            0.665,
+            1.41
+          ],
+          [
+            1.895,
+            2.51
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0133",
+        "class": "throat_clearing",
+        "dur_s": 2.56,
+        "spans": [
+          [
+            0.735,
+            1.8
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0142",
+        "class": "throat_clearing",
+        "dur_s": 3.24,
+        "spans": [
+          [
+            1.045,
+            1.57
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0028",
+        "class": "sneeze",
+        "dur_s": 2.47,
+        "spans": [
+          [
+            0.585,
+            1.74
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0190",
+        "class": "sneeze",
+        "dur_s": 5.38,
+        "spans": [
+          [
+            0.735,
+            2.36
+          ],
+          [
+            2.575,
+            2.83
+          ],
+          [
+            3.195,
+            4.46
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0204",
+        "class": "sneeze",
+        "dur_s": 4.61,
+        "spans": [
+          [
+            2.725,
+            3.33
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0086",
+        "class": "sniff",
+        "dur_s": 6.91,
+        "spans": [
+          [
+            0.485,
+            2.02
+          ],
+          [
+            3.295,
+            4.15
+          ],
+          [
+            5.115,
+            6.07
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0105",
+        "class": "sniff",
+        "dur_s": 4.18,
+        "spans": [
+          [
+            0.875,
+            1.65
+          ],
+          [
+            2.425,
+            3.24
+          ]
+        ]
+      },
+      {
+        "clip_id": "vs_0114",
+        "class": "sniff",
+        "dur_s": 4.18,
+        "spans": [
+          [
+            0.685,
+            3.75
+          ]
+        ]
+      }
+    ]
+  }
+}

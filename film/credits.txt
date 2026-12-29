@@ -1,0 +1,4 @@
+One staged exchange, played twice. Silero VAD v6.3 alone, then with vocal-cues INT8.
+Listener: AMI Meeting Corpus, ES2004c, Headset-3, speaker D. Two excerpts joined over the same headset’s room tone. Both models also hear an earlier “Yeah” from that headset before the picture starts. Excerpts trimmed, crossfaded, levelled and mixed. Carletta et al. (2005), https://groups.inf.ed.ac.uk/ami/corpus/ (CC BY 4.0 https://creativecommons.org/licenses/by/4.0/).
+Assistant: Kokoro-82M v1.0, af_heart at default speed. Model by hexgrad, https://huggingface.co/hexgrad/Kokoro-82M (Apache-2.0).
+Film CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/

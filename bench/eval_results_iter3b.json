@@ -1,0 +1,397 @@
+{
+  "zencastr_fsd50k_eval_commercial_safe": {
+    "n_clips": 8403,
+    "n_windows": 37744,
+    "n_laughter": 300,
+    "n_nsv": 656,
+    "laughter_ap": 0.6116,
+    "nsv_fpr_at_90_recall": 0.4749,
+    "th90": 0.0566,
+    "elapsed_s": 132.6,
+    "provider": "CUDAExecutionProvider (locked Iter-2 exact cache)"
+  },
+  "vocal_cues_full": {
+    "tag": "vocal_cues_full",
+    "thresholds": {
+      "laughter": 0.74,
+      "sigh": 0.45,
+      "cough": 0.4,
+      "throat_clearing": 0.4,
+      "sneeze": 0.5,
+      "sniff": 0.66,
+      "breathing": 0.4
+    },
+    "params": 3241450,
+    "vocalsound_test": {
+      "n_clips": 3591,
+      "acc_6class_causal_max_pct": 88.55,
+      "acc_6class_lse_pct": 89.0,
+      "laughter_ap": 0.9709,
+      "per_class_acc_pct": {
+        "laughter": 95.83,
+        "sigh": 88.29,
+        "cough": 92.47,
+        "throat_clearing": 79.63,
+        "sneeze": 85.79,
+        "sniff": 91.99
+      },
+      "gender_acc_pct": {
+        "female": 90.9,
+        "male": 87.27
+      },
+      "gender_gap_pct": 3.63,
+      "age_acc_pct": {
+        "1": 89.24,
+        "2": 88.9,
+        "3": 89.08
+      },
+      "age_gap_pct": 0.34
+    },
+    "fsd50k_eval_commercial_safe": {
+      "n_clips": 8403,
+      "per_class_ap": {
+        "laughter": 0.4842,
+        "sigh": 0.2243,
+        "cough": 0.583,
+        "sneeze": 0.3995,
+        "breathing": 0.1674
+      },
+      "mean_5class_ap": 0.3717,
+      "laughter_ap": 0.4842,
+      "nsv_fpr_at_90_recall": 0.828
+    },
+    "streaming_continuous_test": {
+      "n_streams": 150,
+      "frame_map": 0.5784,
+      "frame_ap_per_class": {
+        "laughter": 0.645,
+        "sigh": 0.5166,
+        "cough": 0.7526,
+        "throat_clearing": 0.6084,
+        "sneeze": 0.4527,
+        "sniff": 0.6494,
+        "breathing": 0.424
+      },
+      "event_200ms_collar": {
+        "macro_f1": 0.2903,
+        "macro_f1_strict_onset_offset": 0.2333,
+        "median_onset_err_ms": 71.1,
+        "per_class": {
+          "laughter": {
+            "f1_strict": 0.0676,
+            "f1_onset200ms": 0.0811,
+            "precision_onset": 0.0759,
+            "recall_onset": 0.087,
+            "tp": 6,
+            "fp": 73,
+            "fn": 63
+          },
+          "sigh": {
+            "f1_strict": 0.2252,
+            "f1_onset200ms": 0.2649,
+            "precision_onset": 0.2299,
+            "recall_onset": 0.3125,
+            "tp": 20,
+            "fp": 67,
+            "fn": 44
+          },
+          "cough": {
+            "f1_strict": 0.4528,
+            "f1_onset200ms": 0.5535,
+            "precision_onset": 0.4536,
+            "recall_onset": 0.7097,
+            "tp": 44,
+            "fp": 53,
+            "fn": 18
+          },
+          "throat_clearing": {
+            "f1_strict": 0.2044,
+            "f1_onset200ms": 0.2628,
+            "precision_onset": 0.2432,
+            "recall_onset": 0.2857,
+            "tp": 18,
+            "fp": 56,
+            "fn": 45
+          },
+          "sneeze": {
+            "f1_strict": 0.0845,
+            "f1_onset200ms": 0.1408,
+            "precision_onset": 0.1316,
+            "recall_onset": 0.1515,
+            "tp": 10,
+            "fp": 66,
+            "fn": 56
+          },
+          "sniff": {
+            "f1_strict": 0.4031,
+            "f1_onset200ms": 0.4496,
+            "precision_onset": 0.4394,
+            "recall_onset": 0.4603,
+            "tp": 29,
+            "fp": 37,
+            "fn": 34
+          },
+          "breathing": {
+            "f1_strict": 0.1958,
+            "f1_onset200ms": 0.2797,
+            "precision_onset": 0.2469,
+            "recall_onset": 0.3226,
+            "tp": 20,
+            "fp": 61,
+            "fn": 42
+          }
+        }
+      },
+      "event_500ms_collar_macro_f1": 0.4923,
+      "event_overlap_macro_f1": 0.6331,
+      "pause_spliced_dialogue": {
+        "n_streams": 120,
+        "frame_map": 0.7365,
+        "frame_ap_per_class": {
+          "laughter": 0.8607,
+          "sigh": 0.6762,
+          "cough": 0.8176,
+          "throat_clearing": 0.749,
+          "sneeze": 0.591,
+          "sniff": 0.8195,
+          "breathing": 0.6418
+        },
+        "event_200ms_collar": {
+          "macro_f1": 0.4536,
+          "macro_f1_strict_onset_offset": 0.4193,
+          "median_onset_err_ms": 66.2,
+          "per_class": {
+            "laughter": {
+              "f1_strict": 0.2609,
+              "f1_onset200ms": 0.2609,
+              "precision_onset": 0.2381,
+              "recall_onset": 0.2885,
+              "tp": 15,
+              "fp": 48,
+              "fn": 37
+            },
+            "sigh": {
+              "f1_strict": 0.3866,
+              "f1_onset200ms": 0.3866,
+              "precision_onset": 0.3433,
+              "recall_onset": 0.4423,
+              "tp": 23,
+              "fp": 44,
+              "fn": 29
+            },
+            "cough": {
+              "f1_strict": 0.5401,
+              "f1_onset200ms": 0.5985,
+              "precision_onset": 0.4824,
+              "recall_onset": 0.7885,
+              "tp": 41,
+              "fp": 44,
+              "fn": 11
+            },
+            "throat_clearing": {
+              "f1_strict": 0.5691,
+              "f1_onset200ms": 0.5854,
+              "precision_onset": 0.5,
+              "recall_onset": 0.7059,
+              "tp": 36,
+              "fp": 36,
+              "fn": 15
+            },
+            "sneeze": {
+              "f1_strict": 0.359,
+              "f1_onset200ms": 0.3932,
+              "precision_onset": 0.3485,
+              "recall_onset": 0.451,
+              "tp": 23,
+              "fp": 43,
+              "fn": 28
+            },
+            "sniff": {
+              "f1_strict": 0.5577,
+              "f1_onset200ms": 0.5769,
+              "precision_onset": 0.566,
+              "recall_onset": 0.5882,
+              "tp": 30,
+              "fp": 23,
+              "fn": 21
+            },
+            "breathing": {
+              "f1_strict": 0.2617,
+              "f1_onset200ms": 0.3738,
+              "precision_onset": 0.3571,
+              "recall_onset": 0.3922,
+              "tp": 20,
+              "fp": 36,
+              "fn": 31
+            }
+          }
+        },
+        "event_500ms_collar_macro_f1": 0.6341,
+        "event_overlap_macro_f1": 0.7109,
+        "event_overlap_per_class": {
+          "laughter": 0.8522,
+          "sigh": 0.6218,
+          "cough": 0.7153,
+          "throat_clearing": 0.7154,
+          "sneeze": 0.6838,
+          "sniff": 0.8269,
+          "breathing": 0.5607
+        }
+      },
+      "false_triggers_clean": {
+        "librispeech_test_clean": {
+          "minutes_evaluated": 30.05,
+          "total_fp_events": 93,
+          "fp_events_per_min": 3.0944,
+          "per_class_fp": {
+            "breathing": 55,
+            "sneeze": 9,
+            "throat_clearing": 4,
+            "laughter": 16,
+            "sniff": 2,
+            "sigh": 4,
+            "cough": 3
+          }
+        },
+        "ami_test": {
+          "minutes_evaluated": 20.06,
+          "total_fp_events": 145,
+          "fp_events_per_min": 7.2272,
+          "per_class_fp": {
+            "laughter": 80,
+            "breathing": 34,
+            "cough": 6,
+            "sigh": 20,
+            "sneeze": 4,
+            "throat_clearing": 1
+          }
+        },
+        "fsd50k_eval_music": {
+          "minutes_evaluated": 30.09,
+          "total_fp_events": 85,
+          "fp_events_per_min": 2.8245,
+          "per_class_fp": {
+            "cough": 13,
+            "breathing": 29,
+            "laughter": 25,
+            "sigh": 5,
+            "throat_clearing": 9,
+            "sneeze": 2,
+            "sniff": 2
+          }
+        }
+      }
+    },
+    "silero_vad_barge_in": {
+      "calibrated_val_gate_threshold_non_laughter": 0.06,
+      "calibrated_val_gate_threshold_all7": 0.1,
+      "matched_pairs": {
+        "non_laughter_gate_64ms": {
+          "gate_threshold": 0.06,
+          "window_ms": 64,
+          "laughter_policy": "allowed",
+          "n_vocalsound_clips": 2992,
+          "false_barge_in_raw_pct": 68.85,
+          "false_barge_in_gated_pct": 5.35,
+          "false_barge_in_reduction_pct": 92.23,
+          "n_speech_utterances": 400,
+          "true_speech_raw_count": 400,
+          "true_speech_gated_count": 399,
+          "true_speech_preservation_pct": 99.75
+        },
+        "non_laughter_gate_160ms": {
+          "gate_threshold": 0.06,
+          "window_ms": 160,
+          "laughter_policy": "allowed",
+          "n_vocalsound_clips": 2992,
+          "false_barge_in_raw_pct": 50.97,
+          "false_barge_in_gated_pct": 1.24,
+          "false_barge_in_reduction_pct": 97.57,
+          "n_speech_utterances": 400,
+          "true_speech_raw_count": 400,
+          "true_speech_gated_count": 396,
+          "true_speech_preservation_pct": 99.0
+        },
+        "all7_gate_64ms": {
+          "gate_threshold": 0.1,
+          "window_ms": 64,
+          "laughter_policy": "suppressed",
+          "n_vocalsound_clips": 3591,
+          "false_barge_in_raw_pct": 73.41,
+          "false_barge_in_gated_pct": 5.54,
+          "false_barge_in_reduction_pct": 92.45,
+          "n_speech_utterances": 400,
+          "true_speech_raw_count": 400,
+          "true_speech_gated_count": 394,
+          "true_speech_preservation_pct": 98.5
+        },
+        "all7_gate_160ms": {
+          "gate_threshold": 0.1,
+          "window_ms": 160,
+          "laughter_policy": "suppressed",
+          "n_vocalsound_clips": 3591,
+          "false_barge_in_raw_pct": 57.0,
+          "false_barge_in_gated_pct": 0.95,
+          "false_barge_in_reduction_pct": 98.34,
+          "n_speech_utterances": 400,
+          "true_speech_raw_count": 400,
+          "true_speech_gated_count": 390,
+          "true_speech_preservation_pct": 97.5
+        }
+      },
+      "per_class_barge_in": {
+        "cough": {
+          "raw_64ms_pct": 69.57,
+          "gated_nonlaugh_64ms_pct": 4.68,
+          "gated_all7_64ms_pct": 4.35,
+          "reduction_nonlaugh_64ms_pct": 93.27,
+          "reduction_all7_64ms_pct": 93.75
+        },
+        "laughter": {
+          "raw_64ms_pct": 96.16,
+          "gated_nonlaugh_64ms_pct": 83.31,
+          "gated_all7_64ms_pct": 7.18,
+          "reduction_nonlaugh_64ms_pct": 13.37,
+          "reduction_all7_64ms_pct": 92.53
+        },
+        "sigh": {
+          "raw_64ms_pct": 67.56,
+          "gated_nonlaugh_64ms_pct": 6.19,
+          "gated_all7_64ms_pct": 5.52,
+          "reduction_nonlaugh_64ms_pct": 90.84,
+          "reduction_all7_64ms_pct": 91.83
+        },
+        "sneeze": {
+          "raw_64ms_pct": 82.27,
+          "gated_nonlaugh_64ms_pct": 5.35,
+          "gated_all7_64ms_pct": 6.02,
+          "reduction_nonlaugh_64ms_pct": 93.5,
+          "reduction_all7_64ms_pct": 92.68
+        },
+        "sniff": {
+          "raw_64ms_pct": 48.25,
+          "gated_nonlaugh_64ms_pct": 5.34,
+          "gated_all7_64ms_pct": 5.18,
+          "reduction_nonlaugh_64ms_pct": 88.93,
+          "reduction_all7_64ms_pct": 89.27
+        },
+        "throat_clearing": {
+          "raw_64ms_pct": 76.63,
+          "gated_nonlaugh_64ms_pct": 5.18,
+          "gated_all7_64ms_pct": 5.01,
+          "reduction_nonlaugh_64ms_pct": 93.25,
+          "reduction_all7_64ms_pct": 93.46
+        }
+      }
+    },
+    "onnx_sizes_mib": {
+      "offline_fp32": 12.43,
+      "streaming_fp32": 12.41,
+      "offline_fp16": 6.24,
+      "streaming_fp16": 6.23,
+      "offline_int8": 3.7,
+      "streaming_int8": 3.68
+    }
+  },
+  "vocal_cues_zero_sa": null
+}

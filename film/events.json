@@ -1,0 +1,105 @@
+{
+  "fps": 30,
+  "silero": "6.3",
+  "runs_unit": "samples at 16000 Hz from stream start, including pre-roll",
+  "pass_s": 9.0,
+  "preroll_s": 1.5,
+  "close_s": 3,
+  "events": {
+    "1": {
+      "cough": {
+        "sample_48k": 220341,
+        "seconds": 4.5904375,
+        "frame": 138
+      },
+      "speech": {
+        "sample_48k": 302880,
+        "seconds": 6.31,
+        "frame": 189
+      },
+      "decision": {
+        "sample_48k": 225984,
+        "seconds": 4.708,
+        "frame": 141
+      },
+      "stop": {
+        "sample_48k": 225984,
+        "seconds": 4.708,
+        "frame": 141
+      },
+      "silence": {
+        "sample_48k": 226464,
+        "seconds": 4.718,
+        "frame": 142
+      }
+    },
+    "2": {
+      "cough": {
+        "sample_48k": 652341,
+        "seconds": 13.5904375,
+        "frame": 408
+      },
+      "speech": {
+        "sample_48k": 734880,
+        "seconds": 15.31,
+        "frame": 459
+      },
+      "decision": {
+        "sample_48k": 659520,
+        "seconds": 13.74,
+        "frame": 412
+      },
+      "stop": {
+        "sample_48k": 744000,
+        "seconds": 15.5,
+        "frame": 465
+      },
+      "silence": {
+        "sample_48k": 744480,
+        "seconds": 15.51,
+        "frame": 465
+      }
+    }
+  },
+  "sources": {
+    "468.pcm": "6189d5f3770f763d6c8498d4500d8e081d4634e5d33c9c92528adbf401bf3dd9",
+    "1316.pcm": "1423b6c8529f1f1fcc020723aea83c17bfd3bd6364ecc4fc0bb6e04778611fa5",
+    "1952.pcm": "ce6555872224e3c7beb258f15fdd1990548287842f5b4c54fe619374083eb9d4",
+    "v5.1.2.onnx": "2623a2953f6ff3d2c1e61740c6cdb7168133479b267dfef114a4a3cc5bdd788f",
+    "silero_vad.onnx": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+    "vocal_cues_streaming_int8.onnx": "5be706710b461f0cc703f006b0a81d25f37e6be2170c37a80287f32324d1e691"
+  },
+  "assistant_sha256": "6445553e97394ad5934d44a2a107f108c6bcb3c708f79c0c99deeed426610183",
+  "listener_sha256": "dc63072a74bdf80cabbdfa255a4bcbf9fe2fd2ce12b20d198f86b384e8bb7220",
+  "runs": {
+    "5.1.2": {
+      "raw": [
+        9216,
+        128000,
+        147968,
+        153600
+      ],
+      "kept": [
+        11520,
+        128640,
+        149760,
+        154240
+      ]
+    },
+    "6.3": {
+      "raw": [
+        9216,
+        99328,
+        127488,
+        147456,
+        153600
+      ],
+      "kept": [
+        11520,
+        128000,
+        149760,
+        154240
+      ]
+    }
+  }
+}
