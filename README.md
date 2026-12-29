@@ -21,7 +21,7 @@ With its default validation-calibrated per-class gate (laughter allowed), it cut
 ## Quick start
 
 ```bash
-pip install vocal-cues
+pip install https://github.com/Lumonopolis/vocal-cues/releases/download/v0.1.0/vocal_cues-0.1.0-py3-none-any.whl
 
 vocal-cues analyze voice.wav --json --pretty
 vocal-cues bench --seconds 10
@@ -57,7 +57,7 @@ vad_analyzer = VocalCuesVADAnalyzer(SileroVADAnalyzer(), model)
 gate_proc = VocalCuesBargeInProcessor(model)
 ```
 
-**Browser / WebRTC** (`packages/vocal-cues-web`):
+**Browser / WebRTC** (`packages/vocal-cues-web`, install via `npm install https://github.com/Lumonopolis/vocal-cues/releases/download/v0.1.0/vocal-cues-web-0.1.0.tgz`):
 
 ```ts
 import * as ort from "onnxruntime-web";
