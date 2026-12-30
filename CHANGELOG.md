@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.1 (unreleased)
+## 0.1.1 (2026-12-30)
 
 - Fix `VocalCuesVAD` initialization on real `livekit-agents >= 1.9` (`VADCapabilities(update_interval=...)` fallback and `metrics_collected` event forwarding).
 - Fix `VocalCuesVADAnalyzer` on real `pipecat-ai >= 1.19` (handle uninitialized `sample_rate == 0`, lazy `_vad_frames_num_bytes` init, and 1-element NumPy array return from `SileroVADAnalyzer.voice_confidence()`).

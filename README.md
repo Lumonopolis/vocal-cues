@@ -43,14 +43,30 @@ vad = VocalCuesVAD(base_vad=silero.VAD.load())  # auto-resolves default INT8 ONN
 # Pass directly to AgentSession(vad=vad, ...)
 ```
 
-**Pipecat** (`VADAnalyzer` decorator or `FrameProcessor` — runnable example in [examples/pipecat_barge_in_example.py](examples/pipecat_barge_in_example.py)):
+**Pipecat** (`VADAnalyzer` decorator — runnable example in [examples/pipecat_barge_in_example.py](examples/pipecat_barge_in_example.py)):
 
 ```python
 from pipecat.audio.vad.silero import SileroVADAnalyzer
-from vocal_cues.integrations.pipecat import VocalCuesVADAnalyzer, VocalCuesBargeInProcessor
+from pipecat.pipeline.pipeline import Pipeline
+from pipecat.processors.aggregators.llm_response_universal import (
+    LLMContextAggregatorPair,
+    LLMUserAggregatorParams,
+)
+from vocal_cues.integrations.pipecat import VocalCuesVADAnalyzer
 
 vad_analyzer = VocalCuesVADAnalyzer(SileroVADAnalyzer())
-gate_proc = VocalCuesBargeInProcessor()
+user_aggregator, assistant_aggregator = LLMContextAggregatorPair(
+    context,
+    user_params=LLMUserAggregatorParams(vad_analyzer=vad_analyzer),
+)
+pipeline = Pipeline([transport.input(), stt, user_aggregator, llm, tts, transport.output(), assistant_aggregator])
+```
+
+Run the bundled CPU example (no API keys required):
+
+```bash
+pip install "vocal-cues>=0.1.1" pipecat-ai
+python examples/pipecat_barge_in_example.py
 ```
 
 **Browser / WebRTC** (`packages/vocal-cues-web`, install via `npm install vocal-cues-web`):
