@@ -29,6 +29,7 @@ jobs:
           cp docs/showcase/index.html _site/showcase/index.html
           printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=showcase/"><title>vocal-cues Showcase</title>\n' > _site/index.html
           cp docs/assets/vocal-cues.mp4 _site/assets/vocal-cues.mp4
+          cp docs/assets/pipecat-demo.mp4 _site/assets/pipecat-demo.mp4
           cp docs/assets/vocal-cues.vtt _site/assets/vocal-cues.vtt
           cp docs/assets/vocal-cues-hero.png _site/assets/vocal-cues-hero.png
       - uses: actions/upload-pages-artifact@v3
