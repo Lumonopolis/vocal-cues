@@ -12,16 +12,16 @@ With its default validation-calibrated per-class gate (laughter allowed), it cut
 
 ## Why use it
 
-- **Catches what VAD can't distinguish:** Seven vocalization classes, each with its own threshold and hangover, so a cough doesn't need the same sensitivity as a sigh.
-- **Keeps every real speech turn:** On 400 held-out LibriSpeech and AMI utterances, the gated stream still fires an interruption in every single turn, with a median added delay of 96 ms (p95 290 ms).
-- **Runs anywhere, fast:** The INT8 model (4.3 MiB) takes 0.51 ms per 20 ms frame on a single Apple M4 Max CPU core (0.73 ms for the 7.5 MiB FP16). The same ONNX graphs run in browser WASM via `onnxruntime-web` with 40 ms of bounded lookahead.
-- **Drops into existing pipelines:** Framework adapters for LiveKit Agents, Pipecat, and browser WebRTC handle mono downmix, sample-rate conversion (8/16/24/48 kHz), lookahead alignment with Silero VAD, class-aware impulse/breath hangover, and deferred speech recovery.
-- **Clean commercial license:** Apache-2.0 code and weights. Training data uses VocalSound (CC-BY-SA-4.0), FSD50K (CC0/CC-BY only — NC and Sampling+ dropped), LibriSpeech (CC-BY-4.0), AMI (CC-BY-4.0), and OpenRIR-CCBY room impulse responses (CC-BY-4.0 / MIT).
+- **Catches what standard VAD can't separate.** Seven vocalization classes each carry their own threshold and hangover, so a cough doesn't need the same sensitivity as a sigh.
+- **Keeps every real speech turn.** On 400 held-out LibriSpeech and AMI utterances, the gated stream still fires an interruption in every single turn, with a median added delay of 96 ms (p95 290 ms).
+- **Runs fast on one CPU core.** The 4.3 MiB INT8 model takes 0.51 ms per 20 ms frame on an Apple M4 Max core (0.73 ms for the 7.5 MiB FP16 checkpoint), and the same ONNX graphs run in browser WASM via `onnxruntime-web` with 40 ms of lookahead.
+- **Drops straight into LiveKit, Pipecat, and WebRTC.** Lazy framework adapters handle mono downmix, sample-rate conversion (8/16/24/48 kHz), lookahead alignment with Silero VAD, class-aware hangover, and deferred speech recovery without pulling in unrelated dependencies.
+- **Permissive licensing.** Code and weights are Apache-2.0; training uses VocalSound (CC-BY-SA-4.0), CC0/CC-BY-only FSD50K (NC and Sampling+ dropped), LibriSpeech (CC-BY-4.0), AMI (CC-BY-4.0), and OpenRIR-CCBY room impulse responses (CC-BY-4.0 / MIT).
 
 ## Quick start
 
 ```bash
-pip install https://github.com/Lumonopolis/vocal-cues/releases/download/v0.1.0/vocal_cues-0.1.0-py3-none-any.whl
+pip install vocal-cues
 
 vocal-cues analyze voice.wav --json --pretty
 vocal-cues bench --seconds 10
@@ -31,33 +31,29 @@ The CLI auto-downloads INT8 weights from Hugging Face on first run. Pass `--mode
 
 ## Voice-agent integrations
 
-Framework adapters load lazily and handle mono downmix, sample-rate conversion, 40 ms lookahead alignment with Silero VAD, class-aware impulse/breath hangover, and deferred speech recovery.
+Both Python adapters are tested end to end against `livekit-agents==1.9.7` (`livekit-plugins-silero==1.9.7`) and `pipecat-ai==1.19.0`.
 
-**LiveKit Agents** (`VAD` / `VADStream` decorator):
+**LiveKit Agents** (`VAD` / `VADStream` decorator — runnable example in [examples/livekit_barge_in_example.py](examples/livekit_barge_in_example.py)):
 
 ```python
 from livekit.plugins import silero
 from vocal_cues.integrations.livekit import VocalCuesVAD
 
-vad = VocalCuesVAD(
-    base_vad=silero.VAD.load(),
-    streaming_onnx_path="vocal_cues_streaming_int8.onnx",
-)
+vad = VocalCuesVAD(base_vad=silero.VAD.load())  # auto-resolves default INT8 ONNX
 # Pass directly to AgentSession(vad=vad, ...)
 ```
 
-**Pipecat** (`VADAnalyzer` decorator or `FrameProcessor`):
+**Pipecat** (`VADAnalyzer` decorator or `FrameProcessor` — runnable example in [examples/pipecat_barge_in_example.py](examples/pipecat_barge_in_example.py)):
 
 ```python
 from pipecat.audio.vad.silero import SileroVADAnalyzer
 from vocal_cues.integrations.pipecat import VocalCuesVADAnalyzer, VocalCuesBargeInProcessor
 
-model = "vocal_cues_streaming_int8.onnx"
-vad_analyzer = VocalCuesVADAnalyzer(SileroVADAnalyzer(), model)
-gate_proc = VocalCuesBargeInProcessor(model)
+vad_analyzer = VocalCuesVADAnalyzer(SileroVADAnalyzer())
+gate_proc = VocalCuesBargeInProcessor()
 ```
 
-**Browser / WebRTC** (`packages/vocal-cues-web`, install via `npm install https://github.com/Lumonopolis/vocal-cues/releases/download/v0.1.0/vocal-cues-web-0.1.0.tgz`):
+**Browser / WebRTC** (`packages/vocal-cues-web`, install via `npm install vocal-cues-web`):
 
 ```ts
 import * as ort from "onnxruntime-web";
@@ -80,10 +76,10 @@ Full per-class breakdowns, scalar vs per-class gate comparisons, dark-room and t
 
 ## Limitations
 
-- **Added barge-in delay:** The gate adds a median 96 ms to barge-in onset (p95 290 ms at 64 ms, 320 ms at 160 ms). Breaths at the start of a speech turn can briefly score as cough or throat-clear and push the first interruption later. Raising `cue_suppress_threshold` or shortening breath hangover relaxes this.
-- **Noisy field audio:** On FSD50K eval with overlapping music, crowds, and distant microphones, larger offline classifiers still lead. This model is built for close-mic voice agent pipelines, not noisy public recordings.
-- **VocalSound CC-BY-SA-4.0:** The main vocalization training corpus is ShareAlike — commercially permissive, though the clause matters for some corporate policies. FSD50K clips are CC0/CC-BY only (NC and Sampling+ dropped), and all other data is CC-BY-4.0 or MIT.
+- **Added barge-in delay.** The gate adds a median 96 ms to barge-in onset (p95 290 ms at 64 ms, 320 ms at 160 ms). Breaths right at the start of a turn can briefly score as a cough or throat-clear and push the first interruption later; raising `cue_suppress_threshold` or shortening breath hangover relaxes this.
+- **Noisy field recordings.** On FSD50K eval with overlapping music, crowds, and distant microphones, larger offline classifiers still lead. This model is built for close-mic voice agents rather than ambient field audio.
+- **ShareAlike vocalization corpus.** VocalSound is licensed CC-BY-SA-4.0, which is commercially permissive, though teams with strict ShareAlike policies should review it before shipping. All other training corpora are CC0, CC-BY, or MIT.
 
-## License & data
+## License and data
 
-Code and weights are Apache-2.0. Training data: VocalSound (CC-BY-SA-4.0), FSD50K (CC0-1.0 / CC-BY-3.0/4.0 only), LibriSpeech (CC-BY-4.0), AMI Meeting Corpus (CC-BY-4.0), and OpenRIR-CCBY room impulse responses (CC-BY-4.0 / MIT). Full split details and corpus DOIs are in [MODEL_CARD.md](MODEL_CARD.md).
+Code and weights are Apache-2.0. The training pool combines VocalSound (CC-BY-SA-4.0), CC0/CC-BY FSD50K clips, LibriSpeech (CC-BY-4.0), AMI Meeting Corpus (CC-BY-4.0), and OpenRIR-CCBY room impulse responses (CC-BY-4.0 / MIT), with full split details and DOIs in [MODEL_CARD.md](MODEL_CARD.md).

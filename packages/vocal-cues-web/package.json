@@ -1,6 +1,6 @@
 {
   "name": "vocal-cues-web",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Causal 20 ms streaming non-speech vocalization & breath detector for WebAudio / Node (Silero-VAD companion)",
   "license": "Apache-2.0",
   "type": "module",

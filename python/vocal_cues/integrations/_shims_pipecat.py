@@ -1,53 +1,19 @@
-"""Lazy optional-dependency base classes for LiveKit Agents and Pipecat (zero runtime bloat)."""
+"""Lazy optional-dependency base classes for Pipecat (zero runtime bloat)."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 from typing import Any
 
 try:
-    from livekit.agents import vad as _lk_vad  # type: ignore[import-not-found]
-
-    LK_VAD_BASE: type = _lk_vad.VAD
-    VADEventType: Any = _lk_vad.VADEventType
-    VADEvent: Any = _lk_vad.VADEvent
-    VADCapabilities: Any = _lk_vad.VADCapabilities
-except Exception:
-    class VADEventType(str, Enum):  # type: ignore[no-redef]
-        START_OF_SPEECH = "start_of_speech"
-        INFERENCE_DONE = "inference_done"
-        END_OF_SPEECH = "end_of_speech"
-
-    @dataclass
-    class VADEvent:  # type: ignore[no-redef]
-        type: VADEventType
-        samples_index: int = 0
-        timestamp: float = 0.0
-        speech_duration: float = 0.0
-        silence_duration: float = 0.0
-        frames: list[Any] = field(default_factory=list)
-        probability: float = 0.0
-        inference_duration: float = 0.0
-        speaking: bool = False
-
-    @dataclass
-    class VADCapabilities:  # type: ignore[no-redef]
-        update_interval: float = 0.032
-
-    class LK_VAD_BASE:  # type: ignore[no-redef]
-        def __init__(self, *, capabilities: VADCapabilities) -> None:
-            self._capabilities = capabilities
-
-        @property
-        def capabilities(self) -> VADCapabilities:
-            return self._capabilities
-
-try:
     from pipecat.audio.vad.vad_analyzer import (  # type: ignore[import-not-found]
-        VADAnalyzer as PC_VAD_BASE, VADParams, VADState,
+        VADAnalyzer as PC_VAD_BASE,
+        VADParams,
+        VADState,
     )
+
     HAS_PC_VAD = True
 except Exception:
     HAS_PC_VAD = False
@@ -117,7 +83,8 @@ except Exception:
 
 try:
     from pipecat.processors.frame_processor import (  # type: ignore[import-not-found]
-        FrameDirection, FrameProcessor as PC_PROC_BASE,
+        FrameDirection,
+        FrameProcessor as PC_PROC_BASE,
     )
 except Exception:
     class FrameDirection(Enum):  # type: ignore[no-redef]

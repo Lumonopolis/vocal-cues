@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vocal-cues"
-version = "0.1.0"
+version = "0.1.1"
 description = "Causal 20 ms streaming non-speech vocalization and breath detector (Silero-VAD companion)"
 readme = "README.md"
 license = {text = "Apache-2.0"}

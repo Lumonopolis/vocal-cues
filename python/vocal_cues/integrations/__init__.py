@@ -8,9 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from vocal_cues.integrations._audio import pcm_to_float32_16k
-from vocal_cues.integrations.livekit import VocalCuesVAD, VocalCuesVADStream
-from vocal_cues.integrations.pipecat import VocalCuesBargeInProcessor, VocalCuesVADAnalyzer
-from vocal_cues.runtime import SileroCompanionGate
+from vocal_cues.runtime import SileroCompanionGate, resolve_default_model
 from vocal_cues.taxonomy import (
     CLASSES,
     DEFAULT_GATE_SUPPRESS_CLASSES,
@@ -38,7 +36,7 @@ class VoiceAgentBargeInFilter:
 
     def __init__(
         self,
-        streaming_onnx_path: str | Path,
+        streaming_onnx_path: str | Path | None = None,
         vad_threshold: float = DEFAULT_VAD_THRESHOLD,
         cue_suppress_threshold: float = DEFAULT_GATE_THRESHOLD,
         suppress_classes: tuple[str, ...] = DEFAULT_GATE_SUPPRESS_CLASSES,
@@ -47,7 +45,7 @@ class VoiceAgentBargeInFilter:
         class_hangover_frames: dict[str, int] | None = None,
     ) -> None:
         self.companion = SileroCompanionGate(
-            streaming_onnx_path=streaming_onnx_path,
+            streaming_onnx_path=resolve_default_model(streaming_onnx_path),
             vad_threshold=vad_threshold,
             cue_suppress_threshold=cue_suppress_threshold,
             suppress_classes=suppress_classes,
@@ -80,6 +78,18 @@ class VoiceAgentBargeInFilter:
             dominant_cue_prob=dom_prob,
             cue_probs={CLASSES[i]: float(cue_max[i]) for i in range(len(CLASSES))},
         )
+
+
+def __getattr__(name: str):
+    if name in {"VocalCuesVAD", "VocalCuesVADStream"}:
+        from vocal_cues.integrations import livekit as _lk
+
+        return getattr(_lk, name)
+    if name in {"VocalCuesBargeInProcessor", "VocalCuesVADAnalyzer"}:
+        from vocal_cues.integrations import pipecat as _pc
+
+        return getattr(_pc, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 __all__ = [

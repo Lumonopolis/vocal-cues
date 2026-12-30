@@ -8,4 +8,4 @@ from vocal_cues.taxonomy import (
 )
 
 __all__ = ["CLASSES", "AUX_CLASSES", "CLASS_TO_IDX", "DEFAULT_CLASS_HANGOVER_FRAMES"]
-__version__ = "0.1.0"
+__version__ = "0.1.1"

@@ -11,8 +11,8 @@ from typing import Any
 import numpy as np
 
 from vocal_cues.integrations._audio import pcm_to_float32_16k
-from vocal_cues.integrations._shims import LK_VAD_BASE, VADCapabilities, VADEvent, VADEventType
-from vocal_cues.runtime import SileroCompanionGate
+from vocal_cues.integrations._shims_livekit import LK_VAD_BASE, VADCapabilities, VADEvent, VADEventType
+from vocal_cues.runtime import SileroCompanionGate, resolve_default_model
 from vocal_cues.taxonomy import (
     DEFAULT_CLASS_HANGOVER_FRAMES, DEFAULT_GATE_SUPPRESS_CLASSES,
     DEFAULT_GATE_THRESHOLD, DEFAULT_VAD_THRESHOLD,
@@ -69,6 +69,16 @@ class VocalCuesVADStream:
 
     async def aclose(self) -> None:
         if hasattr(self._base, "aclose"): await self._base.aclose()
+
+    def update_options(self, **kwargs: Any) -> None:
+        if hasattr(self._base, "update_options"):
+            self._base.update_options(**kwargs)
+
+    async def __aenter__(self) -> VocalCuesVADStream:
+        return self
+
+    async def __aexit__(self, *_exc: Any) -> None:
+        await self.aclose()
 
     def _aligned_cue_probs(self, ev: Any) -> np.ndarray:
         eff = self.companion.gate.effective_probs()
@@ -128,21 +138,27 @@ class VocalCuesVAD(LK_VAD_BASE):  # type: ignore[misc]
     """Drop-in LiveKit Agents VAD decorator wrapping silero.VAD with vocal-cues barge-in gating."""
 
     def __init__(
-        self, base_vad: Any, streaming_onnx_path: str | Path, *,
+        self, base_vad: Any, streaming_onnx_path: str | Path | None = None, *,
         vad_threshold: float = DEFAULT_VAD_THRESHOLD, cue_suppress_threshold: float | None = None,
         suppress_classes: tuple[str, ...] = DEFAULT_GATE_SUPPRESS_CLASSES, history_frames: int = 6,
         class_thresholds: dict[str, float] | None = None,
         class_hangover_frames: dict[str, int] | None = DEFAULT_CLASS_HANGOVER_FRAMES,
         recovery_frames: int = 3, on_cue_suppressed: Callable[[str, float, Any], None] | None = None,
     ) -> None:
-        super().__init__(capabilities=getattr(base_vad, "capabilities", VADCapabilities()))
-        self.base_vad, self.streaming_onnx_path = base_vad, Path(streaming_onnx_path)
+        caps = getattr(base_vad, "capabilities", None)
+        if caps is None:
+            caps = VADCapabilities(update_interval=0.032)
+        super().__init__(capabilities=caps)
+        self.base_vad = base_vad
+        self.streaming_onnx_path = resolve_default_model(streaming_onnx_path)
         self._gate_kwargs = dict(
             vad_threshold=vad_threshold, cue_suppress_threshold=cue_suppress_threshold,
             suppress_classes=suppress_classes, history_frames=history_frames,
             class_thresholds=class_thresholds, class_hangover_frames=class_hangover_frames,
         )
         self._recovery_frames, self._on_suppressed = recovery_frames, on_cue_suppressed
+        if hasattr(base_vad, "on") and hasattr(self, "emit"):
+            base_vad.on("metrics_collected", lambda m: self.emit("metrics_collected", m))
 
     @property
     def model(self) -> str: return f"vocal-cues+{getattr(self.base_vad, 'model', 'vad')}"

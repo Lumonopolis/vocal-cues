@@ -88,3 +88,29 @@ Measured end-to-end (including Python Log-Mel extraction + streaming session) on
 | `streaming_fp16` | `7.48 MiB` | `0.726 ms/frame` | `0.0363` | `7.89e-04` | `<= 5e-4` (1-ULP `2^-11`) |
 | `streaming_int8` | `4.31 MiB` | **`0.514 ms/frame`** | **`0.0257`** | `3.12e-03` (`10 s`) | `<= 1e-3` (`1 s` fixture) |
 | **Log-Mel Frontend (`Py <-> JS/TS`)** | zero-dep | `< 0.05 ms/frame` | — | `0.00e+00` | `<= 1e-5` (`8.345e-7` full `100×80` in Node, Chromium & Mobile WebKit) |
+
+## 4. Cross-Detector & Unseen `OpenRIR-CCBY` Benchmarks (`TEN-VAD`, `pipecat-ai/backchannel-detector`, `tetiai/euphon-vad-r`)
+
+### Companion Gate Across `Silero v5` and `TEN-VAD 1.0.6` (`n = 500` VocalSound `test` non-laughter + `132` LibriSpeech/AMI speech)
+Both detectors are warmed up with `500 ms` of leading clip room tone (matching a live call mic floor and eliminating `TEN-VAD`'s cold-start digital-zero step transient) and evaluated at an exact `64 ms` trigger window (`2 × 32 ms` Silero frames; `4 × 16 ms` TEN-VAD frames) using the default per-class `vocal-cues` gate across `178` unseen `OpenRIR-CCBY test` RIRs (`16` physical rooms, `RT60 0.25–1.2 s`):
+
+| Regime | Base VAD (`64 ms`) | Raw False Barge-In | Gated (`+ vocal-cues`) | Reduction | Speech Kept (`n = 132`) |
+|---|---|---:|---:|---:|---:|
+| **Clean close-mic** | `Silero v5` | `71.6%` | **`1.0%`** | **`98.6%`** | **`100.0%`** (`132/132`) |
+| **Clean close-mic** | `TEN-VAD 1.0.6` | `96.2%` | **`1.8%`** | **`98.1%`** | **`100.0%`** (`132/132`) |
+| **Unseen `OpenRIR-CCBY` rooms** | `Silero v5` | `65.0%` | **`1.0%`** | **`98.5%`** | `93.9%` (`123/131`) |
+| **Unseen `OpenRIR-CCBY` rooms** | `TEN-VAD 1.0.6` | `96.4%` | **`4.0%`** | **`95.9%`** | `95.5%` (`126/132`) |
+| **Unseen `OpenRIR-CCBY` + `8 kHz` telephony** | `Silero v5` | `59.2%` | **`1.0%`** | **`98.3%`** | `85.5%` (`112/131`) |
+| **Unseen `OpenRIR-CCBY` + `8 kHz` telephony** | `TEN-VAD 1.0.6` | `96.6%` | **`5.6%`** | **`94.2%`** | `87.9%` (`116/132`) |
+
+*(Note: under heavy reverberation + `8 kHz` narrowband telephony, the default `0.03` impulse threshold increases onset delay and suppresses ~12–14% of speech turns; raising `cue_suppress_threshold` to `0.10–0.15` restores speech retention for telephony channels.)*
+
+### Complementarity vs Streaming Verbal Backchannel / Barge-In Models (Clean `VocalSound test`, Bot Actively Speaking)
+Dedicated verbal backchannel and turn-taking models distinguish `"mm-hmm"` from `"wait"`, but still fire false floor-take interruptions on non-speech vocalizations at their shipped `0.7` interruption thresholds:
+
+| Model (Shipped INT8 ONNX, Threshold `0.7`) | `cough` | `sigh` | `throat_clearing` | `sneeze` | `sniff` | Non-Laughter Avg | `laughter` | Real Speech Recall |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `pipecat-ai/backchannel-detector` (`2.33 MiB`, `n = 30`/cls) | `76.7%` | `46.7%` | `70.0%` | `90.0%` | `70.0%` | **`70.7%`** | `90.0%` | `100.0%` |
+| `tetiai/euphon-vad-r v1.1.1` (`9.90 MiB`, `n = 15`/cls) | `86.7%` | `66.7%` | `86.7%` | `86.7%` | `80.0%` | **`81.3%`** | `86.7%` | `100.0%` |
+| **`Silero v5` + `vocal-cues` (`4.31 MiB`, `n = 100`/cls)** | **`1.0%`** | **`1.0%`** | **`1.0%`** | **`1.0%`** | **`1.0%`** | **`1.0%`** | allowed | **`100.0%`** |
+| **`TEN-VAD 1.0.6` + `vocal-cues` (`4.31 MiB`, `n = 100`/cls)** | **`1.0%`** | **`1.0%`** | **`3.0%`** | **`4.0%`** | **`0.0%`** | **`1.8%`** | allowed | **`100.0%`** |

@@ -57,6 +57,27 @@ class VADUserStoppedSpeakingFrame:
     timestamp_s: float = 0.0
 
 
+def _make_vad_event(
+    event_type: VADEventType,
+    *,
+    samples_index: int = 0,
+    timestamp: float = 0.0,
+    speech_duration: float = 0.0,
+    silence_duration: float = 0.0,
+    probability: float = 0.0,
+    speaking: bool = False,
+) -> VADEvent:
+    return VADEvent(
+        type=event_type,
+        samples_index=samples_index,
+        timestamp=timestamp,
+        speech_duration=speech_duration,
+        silence_duration=silence_duration,
+        probability=probability,
+        speaking=speaking,
+    )
+
+
 class _SileroLiveKitStream:
     """Realistic LiveKit silero.VADStream backed by real Silero-VAD v5 ONNX."""
 
@@ -83,7 +104,7 @@ class _SileroLiveKitStream:
                 if not self._speaking and self._speech_n >= self._min_speech:
                     self._speaking = True
                     self._q.put_nowait(
-                        VADEvent(type=VADEventType.START_OF_SPEECH, samples_index=self._samples, timestamp=t_s, speaking=True)
+                        _make_vad_event(VADEventType.START_OF_SPEECH, samples_index=self._samples, timestamp=t_s, speaking=True)
                     )
             else:
                 self._speech_n = 0
@@ -93,11 +114,11 @@ class _SileroLiveKitStream:
                         self._speaking = False
                         self._sil_n = 0
                         self._q.put_nowait(
-                            VADEvent(type=VADEventType.END_OF_SPEECH, samples_index=self._samples, timestamp=t_s, speaking=False)
+                            _make_vad_event(VADEventType.END_OF_SPEECH, samples_index=self._samples, timestamp=t_s, speaking=False)
                         )
             self._q.put_nowait(
-                VADEvent(
-                    type=VADEventType.INFERENCE_DONE,
+                _make_vad_event(
+                    VADEventType.INFERENCE_DONE,
                     samples_index=self._samples,
                     timestamp=t_s,
                     probability=p,
@@ -109,7 +130,7 @@ class _SileroLiveKitStream:
         if self._speaking:
             self._speaking = False
             self._q.put_nowait(
-                VADEvent(type=VADEventType.END_OF_SPEECH, samples_index=self._samples, timestamp=self._samples / 16000.0, speaking=False)
+                _make_vad_event(VADEventType.END_OF_SPEECH, samples_index=self._samples, timestamp=self._samples / 16000.0, speaking=False)
             )
         self._q.put_nowait(None)
 
@@ -245,12 +266,12 @@ def test_livekit_cough_to_speech_recovery() -> None:
     comp.gate.push_frame(p_cough)
 
     evs = [
-        VADEvent(type=VADEventType.START_OF_SPEECH, timestamp=0.10, speaking=True),
-        VADEvent(type=VADEventType.INFERENCE_DONE, timestamp=0.13, probability=0.9, speaking=True),
-        VADEvent(type=VADEventType.INFERENCE_DONE, timestamp=0.30, probability=0.9, speaking=True),
-        VADEvent(type=VADEventType.INFERENCE_DONE, timestamp=0.33, probability=0.9, speaking=True),
-        VADEvent(type=VADEventType.INFERENCE_DONE, timestamp=0.36, probability=0.9, speaking=True),
-        VADEvent(type=VADEventType.END_OF_SPEECH, timestamp=0.80, speaking=False),
+        _make_vad_event(VADEventType.START_OF_SPEECH, timestamp=0.10, speaking=True),
+        _make_vad_event(VADEventType.INFERENCE_DONE, timestamp=0.13, probability=0.9, speaking=True),
+        _make_vad_event(VADEventType.INFERENCE_DONE, timestamp=0.30, probability=0.9, speaking=True),
+        _make_vad_event(VADEventType.INFERENCE_DONE, timestamp=0.33, probability=0.9, speaking=True),
+        _make_vad_event(VADEventType.INFERENCE_DONE, timestamp=0.36, probability=0.9, speaking=True),
+        _make_vad_event(VADEventType.END_OF_SPEECH, timestamp=0.80, speaking=False),
     ]
     stream = VocalCuesVADStream(_MockStream(evs), comp, recovery_frames=3)
 
@@ -462,3 +483,137 @@ def test_cli_analyze_json_and_text() -> None:
         text=True,
     )
     assert "cough" in out_txt and "Barge-in gate" in out_txt
+
+
+def _has_module(name: str) -> bool:
+    import importlib.util
+
+    parts = name.split(".")
+    for i in range(1, len(parts) + 1):
+        if importlib.util.find_spec(".".join(parts[:i])) is None:
+            return False
+    return True
+
+
+def test_real_livekit_and_pipecat_frameworks_end_to_end() -> None:
+    """When real livekit-agents/livekit-plugins-silero or pipecat-ai are installed, exercise their real runtime."""
+    wav01, sr = sf.read(str(SAMPLES_DIR / "01_dialogue_cough_bargein.wav"), dtype="float32")
+    assert sr == 16000
+    pcm16 = np.clip(np.round(wav01 * 32767.0), -32768, 32767).astype("<i2")
+
+    if _has_module("livekit.plugins.silero"):
+        from livekit import rtc
+        from livekit.plugins import silero as lk_silero
+
+        base_vad = lk_silero.VAD.load(min_speech_duration=0.05, min_silence_duration=0.30)
+        suppressed_lk: list[str] = []
+        gated_vad = VocalCuesVAD(
+            base_vad,
+            STREAMING_INT8,
+            on_cue_suppressed=lambda cue, _p, _ev: suppressed_lk.append(cue),
+        )
+
+        async def _run_lk(vad_obj):
+            st = vad_obj.stream()
+            try:
+                for i in range(0, pcm16.size - 320 + 1, 320):
+                    chunk = pcm16[i : i + 320]
+                    st.push_frame(
+                        rtc.AudioFrame(
+                            data=chunk.tobytes(),
+                            sample_rate=16000,
+                            num_channels=1,
+                            samples_per_channel=320,
+                        )
+                    )
+                st.end_input()
+                return [ev async for ev in st]
+            finally:
+                await st.aclose()
+
+        raw_evs = asyncio.run(_run_lk(base_vad))
+        gated_evs = asyncio.run(_run_lk(gated_vad))
+        raw_starts = [e.samples_index / 16000.0 for e in raw_evs if e.type == VADEventType.START_OF_SPEECH]
+        gated_starts = [e.samples_index / 16000.0 for e in gated_evs if e.type == VADEventType.START_OF_SPEECH]
+        assert len(raw_starts) >= 3, f"Real LiveKit Silero should fire on cough: {raw_starts}"
+        assert len(gated_starts) == 2, f"Expected 2 speech turns after gating: {gated_starts}"
+        assert not any(3.00 <= t <= 4.75 for t in gated_starts), f"Cough leaked: {gated_starts}"
+        assert "cough" in suppressed_lk
+
+    if _has_module("pipecat.audio.vad.silero"):
+        from pipecat.audio.vad.silero import SileroVADAnalyzer
+        from pipecat.frames.frames import (
+            EndFrame,
+            InputAudioRawFrame as PcInputAudioRawFrame,
+            StartFrame,
+            VADUserStartedSpeakingFrame as PcVadStart,
+            VADUserStoppedSpeakingFrame as PcVadStop,
+        )
+        from pipecat.pipeline.pipeline import Pipeline
+        from pipecat.pipeline.runner import PipelineRunner
+        from pipecat.pipeline.task import PipelineParams, PipelineTask
+        from pipecat.processors.frame_processor import FrameDirection as PcDir, FrameProcessor
+
+        sup_pc: list[str] = []
+        base_pc = SileroVADAnalyzer(params=VADParams(confidence=0.5, start_secs=0.064, stop_secs=0.384, min_volume=0.0))
+        gated_pc = VocalCuesVADAnalyzer(
+            base_pc,
+            STREAMING_INT8,
+            on_cue_suppressed=lambda cue, _cp, _vp: sup_pc.append(cue),
+        )
+        gated_pc.set_sample_rate(16000)
+
+        async def _run_pc_analyzer():
+            starts: list[float] = []
+            in_speech = False
+            for i in range(0, pcm16.size - 512 + 1, 512):
+                st = await gated_pc.analyze_audio(pcm16[i : i + 512].tobytes())
+                if st == VADState.SPEAKING and not in_speech:
+                    starts.append((i + 512) / 16000.0)
+                    in_speech = True
+                elif st == VADState.QUIET and in_speech:
+                    in_speech = False
+            return starts
+
+        pc_starts = asyncio.run(_run_pc_analyzer())
+        assert len(pc_starts) == 2, f"Real Pipecat SileroVADAnalyzer expected 2 turns, got {pc_starts}"
+        assert not any(3.00 <= t <= 4.75 for t in pc_starts), f"Cough leaked: {pc_starts}"
+        assert "cough" in sup_pc
+
+        # Also exercise VocalCuesBargeInProcessor inside a real Pipecat Pipeline + PipelineTask
+        collected: list[object] = []
+
+        class _Sink(FrameProcessor):
+            async def process_frame(self, frame, direction):
+                await super().process_frame(frame, direction)
+                collected.append(frame)
+                await self.push_frame(frame, direction)
+
+        proc = VocalCuesBargeInProcessor(STREAMING_INT8)
+        pipeline = Pipeline([proc, _Sink()])
+
+        async def _run_pc_pipeline():
+            task = PipelineTask(pipeline, params=PipelineParams(audio_in_sample_rate=16000))
+            runner = PipelineRunner(handle_sigint=False)
+
+            async def _feed():
+                await asyncio.sleep(0.02)
+                for i in range(0, pcm16.size - 512 + 1, 512):
+                    t_s = i / 16000.0
+                    await task.queue_frame(
+                        PcInputAudioRawFrame(audio=pcm16[i : i + 512].tobytes(), sample_rate=16000, num_channels=1)
+                    )
+                    if abs(t_s - 0.512) < 0.017 or abs(t_s - 3.328) < 0.017 or abs(t_s - 5.248) < 0.017:
+                        await task.queue_frame(PcVadStart())
+                    if abs(t_s - 2.560) < 0.017 or abs(t_s - 4.480) < 0.017 or abs(t_s - 7.168) < 0.017:
+                        await task.queue_frame(PcVadStop())
+                await task.queue_frame(EndFrame())
+
+            await asyncio.gather(runner.run(task), _feed())
+
+        asyncio.run(_run_pc_pipeline())
+        kept_starts = [f for f in collected if isinstance(f, PcVadStart)]
+        kept_stops = [f for f in collected if isinstance(f, PcVadStop)]
+        assert proc.suppressed_turns >= 1, f"Expected cough turn suppressed, got {proc.suppressed_turns}"
+        assert len(kept_starts) == 2, f"Expected 2 speech starts forwarded (cough dropped, speech kept), got {len(kept_starts)}"
+        assert len(kept_stops) == 2, f"Expected 2 speech stops forwarded, got {len(kept_stops)}"

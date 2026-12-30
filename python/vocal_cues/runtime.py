@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import os
 from pathlib import Path
 
 import numpy as np
@@ -18,6 +19,36 @@ from vocal_cues.taxonomy import (
     DEFAULT_VAD_THRESHOLD,
     N_CLASSES,
 )
+
+
+DEFAULT_HF_REPO_ID = "Lumonopolis/vocal-cues"
+DEFAULT_STREAMING_MODEL = "vocal_cues_streaming_int8.onnx"
+
+
+def resolve_default_model(
+    explicit: str | Path | None = None,
+    filename: str = DEFAULT_STREAMING_MODEL,
+    *,
+    allow_hub: bool = True,
+    repo_id: str = DEFAULT_HF_REPO_ID,
+) -> Path:
+    """Resolve an explicit ONNX path, local bundle/CWD cache, or download from Hugging Face Hub."""
+    if explicit is not None:
+        return Path(explicit)
+    pkg_root = Path(__file__).resolve().parents[2]
+    for cand in (
+        pkg_root / "demo_bundle" / "models" / filename,
+        Path.cwd() / "demo_bundle" / "models" / filename,
+        Path.cwd() / filename,
+    ):
+        if cand.is_file():
+            return cand
+    if allow_hub:
+        from huggingface_hub import hf_hub_download
+
+        offline = os.environ.get("HF_HUB_OFFLINE", "").strip().lower() in {"1", "true", "yes"}
+        return Path(hf_hub_download(repo_id=repo_id, filename=filename, local_files_only=offline))
+    raise FileNotFoundError(f"Could not locate {filename}; pass streaming_onnx_path explicitly.")
 
 
 def _sigmoid(x: np.ndarray) -> np.ndarray:
