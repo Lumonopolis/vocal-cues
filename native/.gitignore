@@ -1,0 +1,6 @@
+weights/*.vcbin
+build/*.dylib
+build/*.so
+build/*.dll
+build/*.o
+build/*.wasm

@@ -1,7 +1,14 @@
 artifacts/
+build/
+dist/
+*.egg-info/
+python/vocal_cues/_native*.so
+python/vocal_cues/_native*.pyd
 demo_bundle/models/*.onnx
 packages/vocal-cues-web/dist/
 packages/vocal-cues-web/node_modules/
+packages/vocal-cues-edge/dist/
+packages/vocal-cues-edge/node_modules/
 __pycache__/
 *.pyc
 .pytest_cache/

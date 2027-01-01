@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>vocal-cues — Zero-ORT Browser Playground</title>
+  <meta name="description" content="34 KiB freestanding WASM-SIMD128 voice barge-in gate running live in your browser with zero ONNX Runtime.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="sheet">
+    <header class="head">
+      <div class="brand">
+        <h1>vocal-cues</h1>
+        <span class="sub">34 KiB WASM-SIMD128 · zero ONNX Runtime</span>
+      </div>
+      <div class="legend" aria-label="Track key and live timing">
+        <span class="key-item def"><i></i>Default</span>
+        <span class="key-item vc"><i></i>vocal-cues</span>
+        <span class="metric" id="ms-readout">WASM ready</span>
+      </div>
+    </header>
+
+    <section class="paper" aria-label="Live barge-in strip chart">
+      <canvas id="chart" role="img" aria-label="Strip chart comparing Default VAD false cutoffs against live vocal-cues WASM-SIMD128 inference"></canvas>
+    </section>
+
+    <div class="summary-bar">
+      <div class="counts" id="counts" aria-live="polite">
+        <span class="c-def" id="def-count">Default · ready</span>
+        <span class="sep">·</span>
+        <span class="c-vc" id="vc-count">vocal-cues · ready</span>
+      </div>
+      <div class="clips" id="clip-tabs" role="tablist" aria-label="Staged calls"></div>
+    </div>
+
+    <div class="controls">
+      <button type="button" id="btn-staged" class="btn primary" disabled>Staged Call</button>
+      <button type="button" id="btn-mic" class="btn mic" disabled>Live Mic</button>
+      <button type="button" id="btn-reset" class="btn ghost" aria-label="Reset stream" disabled>Reset</button>
+      <div class="live-meta" id="live-meta"></div>
+    </div>
+
+    <footer class="foot">
+      <span id="credit">Runs locally in your browser · Audio never leaves this tab.</span>
+      <span class="foot-links"><a href="./showcase/">30 s Demo</a> · <a href="https://github.com/Lumonopolis/vocal-cues">GitHub</a></span>
+    </footer>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

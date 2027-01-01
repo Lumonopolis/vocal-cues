@@ -55,8 +55,12 @@ async def compare_raw_vs_gated(wav_path: Path, model_path: Path | None) -> None:
         return starts
 
     cur_time = [0.0]
-    raw_starts = await _collect_starts(raw_vad)
-    gated_starts = await _collect_starts(gated_vad, track_time=True)
+    try:
+        raw_starts = await _collect_starts(raw_vad)
+        gated_starts = await _collect_starts(gated_vad, track_time=True)
+    finally:
+        await raw_vad.cleanup()
+        await gated_vad.cleanup()
 
     print(f"Audio: {wav_path.name} ({pcm16.size / 16000.0:.2f} s)")
     print(f"  Raw SileroVADAnalyzer turns     ({len(raw_starts)}): {raw_starts}")

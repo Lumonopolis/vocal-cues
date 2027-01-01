@@ -60,6 +60,9 @@ except Exception:
         def voice_confidence(self, buffer: bytes) -> float:
             raise NotImplementedError
 
+        async def cleanup(self) -> None:
+            pass
+
         async def analyze_audio(self, buffer: bytes) -> VADState:
             if self.voice_confidence(buffer) >= self._params.confidence:
                 if self._vad_state == VADState.QUIET:

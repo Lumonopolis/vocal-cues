@@ -1,0 +1,2918 @@
+{
+  "schema_version": "hostile-production-audit-v1",
+  "date_utc": "2026-12-31",
+  "date_kst": "2027-01-01",
+  "audited_commits": {
+    "causal_gate": "cfe7566",
+    "livekit_firered": "e4e2914"
+  },
+  "methodology_notes": {
+    "part1b_part2_grid_bias": "Silero raw uses 2x32ms=64ms hops while vocal-cues checks 3x20ms=60ms polling latest completed Silero hop causally (+8..+24 ms, mean +16 ms upward bias on zero-delay clips vs native 32ms grid).",
+    "part2_truncation_and_pad": "part2 truncates clips at 5.0 s and prepends 0.24 s digital zeros; part1 and real-span LiveKit checks prepend 0.50-0.60 s of -60 dBFS Gaussian room tone.",
+    "fleurs_duration_filter": "FLEURS slices filter <= 12 s (dropped: en_us 44 [30M/14F], hi_in 82 [35M/47F], cmn_hans_cn 67 [50M/17F])."
+  },
+  "unseen_meetings": {
+    "icsi_headset_solo_part1": {
+      "n": 346,
+      "sil_raw_64_pct": 100.0,
+      "sil_q4_64_pct": 100.0,
+      "sil_q8_64_pct": 100.0,
+      "sil_raw_160_pct": 100.0,
+      "sil_q4_160_pct": 98.84,
+      "sil_q8_160_pct": 98.27,
+      "fr_raw_60_pct": 100.0,
+      "fr_q4_60_pct": 99.71,
+      "fr_q8_60_pct": 100.0,
+      "cond_sil_q4_given_raw_64_pct": 100.0,
+      "cond_sil_q8_given_raw_64_pct": 100.0,
+      "cond_fr_q4_given_raw_60_pct": 99.71,
+      "cond_fr_q8_given_raw_60_pct": 100.0,
+      "dropped_q8_count": 0,
+      "dropped_q8_blame": {},
+      "lat_sil_raw": {
+        "n": 346,
+        "p50": 168.0,
+        "p90": 296.0,
+        "p95": 360.0,
+        "mean": 183.5,
+        "le_150ms_pct": 47.98
+      },
+      "lat_sil_q4": {
+        "n": 346,
+        "p50": 200.0,
+        "p90": 360.0,
+        "p95": 480.0,
+        "mean": 225.2,
+        "le_150ms_pct": 32.66
+      },
+      "lat_sil_q8": {
+        "n": 346,
+        "p50": 200.0,
+        "p90": 360.0,
+        "p95": 456.0,
+        "mean": 224.7,
+        "le_150ms_pct": 32.66
+      },
+      "added_sil_q4": {
+        "n": 346,
+        "p50": 32.0,
+        "p90": 64.0,
+        "p95": 128.0,
+        "mean": 41.6,
+        "le_150ms_pct": 95.09
+      },
+      "added_sil_q8": {
+        "n": 346,
+        "p50": 32.0,
+        "p90": 64.0,
+        "p95": 128.0,
+        "mean": 41.2,
+        "le_150ms_pct": 95.66
+      },
+      "lat_fr_raw": {
+        "n": 346,
+        "p50": 175.0,
+        "p90": 310.0,
+        "p95": 355.0,
+        "mean": 201.6,
+        "le_150ms_pct": 36.71
+      },
+      "lat_fr_q8": {
+        "n": 346,
+        "p50": 215.0,
+        "p90": 355.0,
+        "p95": 475.0,
+        "mean": 234.5,
+        "le_150ms_pct": 20.52
+      },
+      "added_fr_q8": {
+        "n": 346,
+        "p50": 20.0,
+        "p90": 70.0,
+        "p95": 125.0,
+        "mean": 32.9,
+        "le_150ms_pct": 96.24
+      },
+      "per_speaker_count": 18,
+      "worst_10pct_speakers_q8": [
+        {
+          "speaker": "fe008",
+          "gender": "Female",
+          "nonnative": false,
+          "n": 25,
+          "sil_q8_64_pct": 100.0,
+          "sil_q4_64_pct": 100.0,
+          "sil_q8_160_pct": 100.0,
+          "added_p50_ms": 32.0,
+          "mean_rms_dbfs": -39.9
+        },
+        {
+          "speaker": "fe016",
+          "gender": "Female",
+          "nonnative": false,
+          "n": 25,
+          "sil_q8_64_pct": 100.0,
+          "sil_q4_64_pct": 100.0,
+          "sil_q8_160_pct": 100.0,
+          "added_p50_ms": 32.0,
+          "mean_rms_dbfs": -37.6
+        },
+        {
+          "speaker": "fe041",
+          "gender": "Female",
+          "nonnative": false,
+          "n": 25,
+          "sil_q8_64_pct": 100.0,
+          "sil_q4_64_pct": 100.0,
+          "sil_q8_160_pct": 96.0,
+          "added_p50_ms": 32.0,
+          "mean_rms_dbfs": -32.3
+        }
+      ],
+      "worst_10pct_mean_q8_64_pct": 100.0,
+      "by_gender_given_sil_raw": {
+        "Female": {
+          "n": 93,
+          "sil_q8_64_pct": 100.0,
+          "sil_q4_64_pct": 100.0,
+          "sil_q8_160_pct": 96.77,
+          "fr_q8_60_pct": 100.0
+        },
+        "Male": {
+          "n": 253,
+          "sil_q8_64_pct": 100.0,
+          "sil_q4_64_pct": 100.0,
+          "sil_q8_160_pct": 98.81,
+          "fr_q8_60_pct": 100.0
+        }
+      },
+      "by_nativeness_given_sil_raw": {
+        "native": {
+          "n": 195,
+          "sil_q8_64_pct": 100.0,
+          "sil_q4_64_pct": 100.0
+        },
+        "nonnative": {
+          "n": 151,
+          "sil_q8_64_pct": 100.0,
+          "sil_q4_64_pct": 100.0
+        }
+      }
+    },
+    "icsi_headset_crosstalk_part1": {
+      "n": 120,
+      "sil_raw_64_pct": 100.0,
+      "sil_q4_64_pct": 100.0,
+      "sil_q8_64_pct": 100.0,
+      "sil_raw_160_pct": 100.0,
+      "sil_q4_160_pct": 100.0,
+      "sil_q8_160_pct": 100.0,
+      "fr_raw_60_pct": 100.0,
+      "fr_q4_60_pct": 100.0,
+      "fr_q8_60_pct": 100.0,
+      "cond_sil_q4_given_raw_64_pct": 100.0,
+      "cond_sil_q8_given_raw_64_pct": 100.0,
+      "cond_fr_q4_given_raw_60_pct": 100.0,
+      "cond_fr_q8_given_raw_60_pct": 100.0,
+      "dropped_q8_count": 0,
+      "dropped_q8_blame": {},
+      "lat_sil_raw": {
+        "n": 120,
+        "p50": 104.0,
+        "p90": 328.0,
+        "p95": 459.2,
+        "mean": 175.2,
+        "le_150ms_pct": 62.5
+      },
+      "lat_sil_q4": {
+        "n": 120,
+        "p50": 168.0,
+        "p90": 360.0,
+        "p95": 521.6,
+        "mean": 215.5,
+        "le_150ms_pct": 45.0
+      },
+      "lat_sil_q8": {
+        "n": 120,
+        "p50": 168.0,
+        "p90": 360.0,
+        "p95": 521.6,
+        "mean": 216.0,
+        "le_150ms_pct": 43.33
+      },
+      "added_sil_q4": {
+        "n": 120,
+        "p50": 32.0,
+        "p90": 96.0,
+        "p95": 160.0,
+        "mean": 40.3,
+        "le_150ms_pct": 94.17
+      },
+      "added_sil_q8": {
+        "n": 120,
+        "p50": 32.0,
+        "p90": 96.0,
+        "p95": 160.0,
+        "mean": 40.8,
+        "le_150ms_pct": 93.33
+      },
+      "lat_fr_raw": {
+        "n": 120,
+        "p50": 155.0,
+        "p90": 317.0,
+        "p95": 466.0,
+        "mean": 202.0,
+        "le_150ms_pct": 45.0
+      },
+      "lat_fr_q8": {
+        "n": 120,
+        "p50": 185.0,
+        "p90": 375.0,
+        "p95": 487.5,
+        "mean": 236.5,
+        "le_150ms_pct": 28.33
+      },
+      "added_fr_q8": {
+        "n": 120,
+        "p50": 20.0,
+        "p90": 80.0,
+        "p95": 120.5,
+        "mean": 34.5,
+        "le_150ms_pct": 96.67
+      },
+      "per_speaker_count": 10,
+      "worst_10pct_speakers_q8": [
+        {
+          "speaker": "mn081",
+          "gender": "Male",
+          "nonnative": true,
+          "n": 6,
+          "sil_q8_64_pct": 100.0,
+          "sil_q4_64_pct": 100.0,
+          "sil_q8_160_pct": 100.0,
+          "added_p50_ms": 48.0,
+          "mean_rms_dbfs": -33.2
+        },
+        {
+          "speaker": "me006",
+          "gender": "Male",
+          "nonnative": false,
+          "n": 5,
+          "sil_q8_64_pct": 100.0,
+          "sil_q4_64_pct": 100.0,
+          "sil_q8_160_pct": 100.0,
+          "added_p50_ms": 32.0,
+          "mean_rms_dbfs": -36.0
+        },
+        {
+          "speaker": "fe016",
+          "gender": "Female",
+          "nonnative": false,
+          "n": 10,
+          "sil_q8_64_pct": 100.0,
+          "sil_q4_64_pct": 100.0,
+          "sil_q8_160_pct": 100.0,
+          "added_p50_ms": 32.0,
+          "mean_rms_dbfs": -32.0
+        }
+      ],
+      "worst_10pct_mean_q8_64_pct": 100.0,
+      "by_gender_given_sil_raw": {
+        "Female": {
+          "n": 28,
+          "sil_q8_64_pct": 100.0,
+          "sil_q4_64_pct": 100.0,
+          "sil_q8_160_pct": 100.0,
+          "fr_q8_60_pct": 100.0
+        },
+        "Male": {
+          "n": 92,
+          "sil_q8_64_pct": 100.0,
+          "sil_q4_64_pct": 100.0,
+          "sil_q8_160_pct": 100.0,
+          "fr_q8_60_pct": 100.0
+        }
+      },
+      "by_nativeness_given_sil_raw": {
+        "native": {
+          "n": 80,
+          "sil_q8_64_pct": 100.0,
+          "sil_q4_64_pct": 100.0
+        },
+        "nonnative": {
+          "n": 40,
+          "sil_q8_64_pct": 100.0,
+          "sil_q4_64_pct": 100.0
+        }
+      }
+    },
+    "icsi_headset_livekit_part1": {
+      "n": 80,
+      "raw_silero_pct": 100.0,
+      "lk_vad_q8_pct": 98.75,
+      "lk_vad_q4_pct": 98.75,
+      "lk_interruption_q8_pct": 98.75,
+      "lk_interruption_q4_pct": 98.75,
+      "lk_interruption_q8_given_raw_pct": 98.75,
+      "lk_vad_q8_given_raw_pct": 98.75
+    },
+    "icsi_interaction_active_rms_dbfs": {
+      "solo_n": 581,
+      "solo_mean_active_dbfs": -30.0,
+      "crosstalk_n": 120,
+      "crosstalk_mean_active_dbfs": -26.8
+    },
+    "icsi_tabletop_pzm_raw": {
+      "n": 490,
+      "n_speakers": 23,
+      "mean_active_dbfs": -41.5,
+      "sil_raw_64_pct": 93.27,
+      "sil_q8_60_pct": 91.43,
+      "sil_q4_60_pct": 91.43,
+      "cond_sil_q8_given_raw_pct": 98.03,
+      "cond_sil_q4_given_raw_pct": 98.03,
+      "fr_raw_60_pct": 93.27,
+      "fr_q8_60_pct": 91.84,
+      "cond_fr_q8_given_raw_pct": 98.47,
+      "cond_fr_q4_given_raw_pct": 98.47,
+      "dropped_sil_q8_count": 9,
+      "dropped_sil_q8_blame": {
+        "non_speech_alert": 2,
+        "music_singing": 7
+      },
+      "added_sil_q8_ms": {
+        "p50": 20.0,
+        "p90": 100.0,
+        "p95": 231.6,
+        "mean": 68.2
+      },
+      "added_fr_q8_ms": {
+        "p50": 5.0,
+        "p90": 140.0,
+        "mean": 77.3
+      },
+      "worst_10pct_speakers_mean_q8_pct": 90.82,
+      "by_gender": {
+        "Female": {
+          "n": 143,
+          "sil_raw_64_pct": 92.31,
+          "sil_q8_given_raw_pct": 96.97,
+          "sil_q4_given_raw_pct": 96.97,
+          "fr_raw_60_pct": 94.41,
+          "fr_q8_given_raw_pct": 98.52,
+          "added_sil_q8_p50_ms": 20.0,
+          "added_sil_q8_p90_ms": 196.8,
+          "mean_active_dbfs": -40.3
+        },
+        "Male": {
+          "n": 347,
+          "sil_raw_64_pct": 93.66,
+          "sil_q8_given_raw_pct": 98.46,
+          "sil_q4_given_raw_pct": 98.46,
+          "fr_raw_60_pct": 92.8,
+          "fr_q8_given_raw_pct": 98.45,
+          "added_sil_q8_p50_ms": 20.0,
+          "added_sil_q8_p90_ms": 76.4,
+          "mean_active_dbfs": -42.0
+        }
+      }
+    },
+    "icsi_tabletop_pzm_agc26": {
+      "n": 490,
+      "n_speakers": 23,
+      "mean_active_dbfs": -26.0,
+      "sil_raw_64_pct": 99.39,
+      "sil_q8_60_pct": 97.96,
+      "sil_q4_60_pct": 97.96,
+      "cond_sil_q8_given_raw_pct": 98.56,
+      "cond_sil_q4_given_raw_pct": 98.56,
+      "fr_raw_60_pct": 100.0,
+      "fr_q8_60_pct": 98.37,
+      "cond_fr_q8_given_raw_pct": 98.37,
+      "cond_fr_q4_given_raw_pct": 98.37,
+      "dropped_sil_q8_count": 7,
+      "dropped_sil_q8_blame": {
+        "music_singing": 4,
+        "non_speech_alert": 3
+      },
+      "added_sil_q8_ms": {
+        "p50": 24.0,
+        "p90": 184.0,
+        "p95": 596.6,
+        "mean": 110.1
+      },
+      "added_fr_q8_ms": {
+        "p50": 30.0,
+        "p90": 317.0,
+        "mean": 147.5
+      },
+      "worst_10pct_speakers_mean_q8_pct": 83.89,
+      "by_gender": {
+        "Female": {
+          "n": 143,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 97.2,
+          "sil_q4_given_raw_pct": 97.2,
+          "fr_raw_60_pct": 100.0,
+          "fr_q8_given_raw_pct": 97.2,
+          "added_sil_q8_p50_ms": 32.0,
+          "added_sil_q8_p90_ms": 664.8,
+          "mean_active_dbfs": -26.0
+        },
+        "Male": {
+          "n": 347,
+          "sil_raw_64_pct": 99.14,
+          "sil_q8_given_raw_pct": 99.13,
+          "sil_q4_given_raw_pct": 99.13,
+          "fr_raw_60_pct": 100.0,
+          "fr_q8_given_raw_pct": 98.85,
+          "added_sil_q8_p50_ms": 24.0,
+          "added_sil_q8_p90_ms": 120.0,
+          "mean_active_dbfs": -26.0
+        }
+      }
+    },
+    "icsi_tabletop_pzm_crosstalk_raw": {
+      "n": 120,
+      "n_speakers": 15,
+      "mean_active_dbfs": -39.5,
+      "sil_raw_64_pct": 95.0,
+      "sil_q8_60_pct": 94.17,
+      "sil_q4_60_pct": 93.33,
+      "cond_sil_q8_given_raw_pct": 99.12,
+      "cond_sil_q4_given_raw_pct": 98.25,
+      "fr_raw_60_pct": 95.83,
+      "fr_q8_60_pct": 95.0,
+      "cond_fr_q8_given_raw_pct": 99.13,
+      "cond_fr_q4_given_raw_pct": 98.26,
+      "dropped_sil_q8_count": 1,
+      "dropped_sil_q8_blame": {
+        "music_singing": 1
+      },
+      "added_sil_q8_ms": {
+        "p50": 20.0,
+        "p90": 73.6,
+        "p95": 112.0,
+        "mean": 47.6
+      },
+      "added_fr_q8_ms": {
+        "p50": 20.0,
+        "p90": 148.0,
+        "mean": 68.2
+      },
+      "worst_10pct_speakers_mean_q8_pct": 83.34,
+      "by_gender": {
+        "Female": {
+          "n": 38,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 100.0,
+          "sil_q4_given_raw_pct": 100.0,
+          "fr_raw_60_pct": 100.0,
+          "fr_q8_given_raw_pct": 100.0,
+          "added_sil_q8_p50_ms": 24.0,
+          "added_sil_q8_p90_ms": 87.2,
+          "mean_active_dbfs": -36.5
+        },
+        "Male": {
+          "n": 82,
+          "sil_raw_64_pct": 92.68,
+          "sil_q8_given_raw_pct": 98.68,
+          "sil_q4_given_raw_pct": 97.37,
+          "fr_raw_60_pct": 93.9,
+          "fr_q8_given_raw_pct": 98.7,
+          "added_sil_q8_p50_ms": 20.0,
+          "added_sil_q8_p90_ms": 62.4,
+          "mean_active_dbfs": -40.9
+        }
+      }
+    },
+    "icsi_headset_cough_throat_sniff": {
+      "n": 41,
+      "n_speakers": 7,
+      "mean_active_dbfs": -35.4,
+      "sil_raw_64_pct": 75.61,
+      "sil_q8_60_pct": 31.71,
+      "sil_q4_60_pct": 34.15,
+      "cond_sil_q8_given_raw_pct": 41.94,
+      "cond_sil_q4_given_raw_pct": 45.16,
+      "fr_raw_60_pct": 73.17,
+      "fr_q8_60_pct": 29.27,
+      "cond_fr_q8_given_raw_pct": 40.0,
+      "cond_fr_q4_given_raw_pct": 36.67,
+      "dropped_sil_q8_count": 18,
+      "dropped_sil_q8_blame": {
+        "throat_clearing": 14,
+        "music_singing": 2,
+        "cough": 1,
+        "non_speech_alert": 1
+      },
+      "added_sil_q8_ms": {
+        "p50": 52.0,
+        "p90": 681.6,
+        "p95": 811.2,
+        "mean": 178.8
+      },
+      "added_fr_q8_ms": {
+        "p50": 90.0,
+        "p90": 497.0,
+        "mean": 190.0
+      },
+      "worst_10pct_speakers_mean_q8_pct": 0.0,
+      "by_gender": {
+        "Female": {
+          "n": 12,
+          "sil_raw_64_pct": 91.67,
+          "sil_q8_given_raw_pct": 63.64,
+          "sil_q4_given_raw_pct": 72.73,
+          "fr_raw_60_pct": 100.0,
+          "fr_q8_given_raw_pct": 66.67,
+          "added_sil_q8_p50_ms": 60.0,
+          "added_sil_q8_p90_ms": 368.8,
+          "mean_active_dbfs": -31.4
+        },
+        "Male": {
+          "n": 29,
+          "sil_raw_64_pct": 68.97,
+          "sil_q8_given_raw_pct": 30.0,
+          "sil_q4_given_raw_pct": 30.0,
+          "fr_raw_60_pct": 62.07,
+          "fr_q8_given_raw_pct": 22.22,
+          "added_sil_q8_p50_ms": 36.0,
+          "added_sil_q8_p90_ms": 562.0,
+          "mean_active_dbfs": -37.0
+        }
+      }
+    },
+    "icsi_headset_cough_overlap_diagnosis": {
+      "total_clips": 41,
+      "leaked_q8": 13,
+      "leaked_with_other_speaker_overlap": 13,
+      "strictly_solo_leaked": 0,
+      "strictly_solo_total": 2
+    },
+    "icsi_headset_laughter": {
+      "n": 60,
+      "n_speakers": 7,
+      "mean_active_dbfs": -28.8,
+      "sil_raw_64_pct": 66.67,
+      "sil_q8_60_pct": 40.0,
+      "sil_q4_60_pct": 41.67,
+      "cond_sil_q8_given_raw_pct": 60.0,
+      "cond_sil_q4_given_raw_pct": 62.5,
+      "fr_raw_60_pct": 65.0,
+      "fr_q8_60_pct": 40.0,
+      "cond_fr_q8_given_raw_pct": 61.54,
+      "cond_fr_q4_given_raw_pct": 61.54,
+      "dropped_sil_q8_count": 16,
+      "dropped_sil_q8_blame": {
+        "music_singing": 4,
+        "sigh": 2,
+        "sneeze": 2,
+        "breathing": 2,
+        "non_speech_alert": 2,
+        "cough": 3,
+        "throat_clearing": 1
+      },
+      "added_sil_q8_ms": {
+        "p50": 32.0,
+        "p90": 416.4,
+        "p95": 582.2,
+        "mean": 126.3
+      },
+      "added_fr_q8_ms": {
+        "p50": 55.0,
+        "p90": 302.0,
+        "mean": 124.2
+      },
+      "worst_10pct_speakers_mean_q8_pct": 0.0,
+      "by_gender": {
+        "Female": {
+          "n": 20,
+          "sil_raw_64_pct": 70.0,
+          "sil_q8_given_raw_pct": 71.43,
+          "sil_q4_given_raw_pct": 71.43,
+          "fr_raw_60_pct": 75.0,
+          "fr_q8_given_raw_pct": 73.33,
+          "added_sil_q8_p50_ms": 38.0,
+          "added_sil_q8_p90_ms": 599.2,
+          "mean_active_dbfs": -25.1
+        },
+        "Male": {
+          "n": 40,
+          "sil_raw_64_pct": 65.0,
+          "sil_q8_given_raw_pct": 53.85,
+          "sil_q4_given_raw_pct": 57.69,
+          "fr_raw_60_pct": 60.0,
+          "fr_q8_given_raw_pct": 54.17,
+          "added_sil_q8_p50_ms": 28.0,
+          "added_sil_q8_p90_ms": 201.2,
+          "mean_active_dbfs": -30.7
+        }
+      }
+    },
+    "ami_sdm_all4shards_raw": {
+      "n": 480,
+      "n_speakers": 16,
+      "mean_active_dbfs": -43.7,
+      "sil_raw_64_pct": 93.96,
+      "sil_q8_60_pct": 91.04,
+      "sil_q4_60_pct": 91.04,
+      "cond_sil_q8_given_raw_pct": 96.9,
+      "cond_sil_q4_given_raw_pct": 96.9,
+      "fr_raw_60_pct": 90.0,
+      "fr_q8_60_pct": 87.29,
+      "cond_fr_q8_given_raw_pct": 96.99,
+      "cond_fr_q4_given_raw_pct": 96.53,
+      "dropped_sil_q8_count": 14,
+      "dropped_sil_q8_blame": {
+        "music_singing": 10,
+        "non_speech_alert": 3,
+        "sniff": 1
+      },
+      "added_sil_q8_ms": {
+        "p50": 24.0,
+        "p90": 241.6,
+        "p95": 670.4,
+        "mean": 111.8
+      },
+      "added_fr_q8_ms": {
+        "p50": 20.0,
+        "p90": 304.0,
+        "mean": 113.2
+      },
+      "worst_10pct_speakers_mean_q8_pct": 90.98,
+      "by_gender": {
+        "Female": {
+          "n": 240,
+          "sil_raw_64_pct": 95.0,
+          "sil_q8_given_raw_pct": 96.49,
+          "sil_q4_given_raw_pct": 96.49,
+          "fr_raw_60_pct": 95.0,
+          "fr_q8_given_raw_pct": 96.49,
+          "added_sil_q8_p50_ms": 28.0,
+          "added_sil_q8_p90_ms": 261.2,
+          "mean_active_dbfs": -40.2
+        },
+        "Male": {
+          "n": 240,
+          "sil_raw_64_pct": 92.92,
+          "sil_q8_given_raw_pct": 97.31,
+          "sil_q4_given_raw_pct": 97.31,
+          "fr_raw_60_pct": 85.0,
+          "fr_q8_given_raw_pct": 97.55,
+          "added_sil_q8_p50_ms": 24.0,
+          "added_sil_q8_p90_ms": 213.6,
+          "mean_active_dbfs": -47.3
+        }
+      },
+      "by_room": {
+        "EN2002": {
+          "n": 120,
+          "mean_active_dbfs": -45.6,
+          "raw_sil_q8_given_raw_pct": 97.48,
+          "raw_added_p50_ms": 28.0,
+          "raw_added_p90_ms": 172.0,
+          "agc_sil_q8_given_raw_pct": 99.16,
+          "agc_added_p50_ms": 28.0,
+          "agc_added_p90_ms": 185.2
+        },
+        "ES2004": {
+          "n": 120,
+          "mean_active_dbfs": -47.1,
+          "raw_sil_q8_given_raw_pct": 99.06,
+          "raw_added_p50_ms": 16.0,
+          "raw_added_p90_ms": 200.8,
+          "agc_sil_q8_given_raw_pct": 96.55,
+          "agc_added_p50_ms": 28.0,
+          "agc_added_p90_ms": 338.8
+        },
+        "IS1009": {
+          "n": 120,
+          "mean_active_dbfs": -33.1,
+          "raw_sil_q8_given_raw_pct": 95.76,
+          "raw_added_p50_ms": 32.0,
+          "raw_added_p90_ms": 364.8,
+          "agc_sil_q8_given_raw_pct": 95.0,
+          "agc_added_p50_ms": 58.0,
+          "agc_added_p90_ms": 553.6
+        },
+        "TS3003": {
+          "n": 120,
+          "mean_active_dbfs": -49.1,
+          "raw_sil_q8_given_raw_pct": 95.37,
+          "raw_added_p50_ms": 24.0,
+          "raw_added_p90_ms": 235.2,
+          "agc_sil_q8_given_raw_pct": 97.44,
+          "agc_added_p50_ms": 44.0,
+          "agc_added_p90_ms": 731.6
+        }
+      }
+    },
+    "ami_sdm_all4shards_agc26": {
+      "n": 480,
+      "n_speakers": 16,
+      "mean_active_dbfs": -26.0,
+      "sil_raw_64_pct": 98.33,
+      "sil_q8_60_pct": 95.42,
+      "sil_q4_60_pct": 95.62,
+      "cond_sil_q8_given_raw_pct": 97.03,
+      "cond_sil_q4_given_raw_pct": 97.25,
+      "fr_raw_60_pct": 98.96,
+      "fr_q8_60_pct": 95.83,
+      "cond_fr_q8_given_raw_pct": 96.84,
+      "cond_fr_q4_given_raw_pct": 97.26,
+      "dropped_sil_q8_count": 14,
+      "dropped_sil_q8_blame": {
+        "music_singing": 9,
+        "non_speech_alert": 5
+      },
+      "added_sil_q8_ms": {
+        "p50": 36.0,
+        "p90": 465.2,
+        "p95": 792.6,
+        "mean": 158.5
+      },
+      "added_fr_q8_ms": {
+        "p50": 60.0,
+        "p90": 512.0,
+        "mean": 192.1
+      },
+      "worst_10pct_speakers_mean_q8_pct": 90.0,
+      "by_gender": {
+        "Female": {
+          "n": 240,
+          "sil_raw_64_pct": 99.17,
+          "sil_q8_given_raw_pct": 95.8,
+          "sil_q4_given_raw_pct": 95.8,
+          "fr_raw_60_pct": 99.58,
+          "fr_q8_given_raw_pct": 95.82,
+          "added_sil_q8_p50_ms": 48.0,
+          "added_sil_q8_p90_ms": 420.4,
+          "mean_active_dbfs": -26.0
+        },
+        "Male": {
+          "n": 240,
+          "sil_raw_64_pct": 97.5,
+          "sil_q8_given_raw_pct": 98.29,
+          "sil_q4_given_raw_pct": 98.72,
+          "fr_raw_60_pct": 98.33,
+          "fr_q8_given_raw_pct": 97.88,
+          "added_sil_q8_p50_ms": 28.0,
+          "added_sil_q8_p90_ms": 496.4,
+          "mean_active_dbfs": -26.0
+        }
+      }
+    },
+    "real_span_livekit_part4": {
+      "icsi_pzm_raw_80": {
+        "n": 80,
+        "raw_silero_pct": 97.5,
+        "lk_vad_q8_pct": 97.5,
+        "lk_vad_q4_pct": 97.5,
+        "lk_vad_q8_given_raw_pct": 100.0,
+        "lk_int_q8_pct": 97.5,
+        "lk_int_q4_pct": 97.5,
+        "lk_int_q8_given_raw_pct": 100.0
+      },
+      "icsi_pzm_agc26_80": {
+        "n": 80,
+        "raw_silero_pct": 100.0,
+        "lk_vad_q8_pct": 97.5,
+        "lk_vad_q4_pct": 97.5,
+        "lk_vad_q8_given_raw_pct": 97.5,
+        "lk_int_q8_pct": 97.5,
+        "lk_int_q4_pct": 98.75,
+        "lk_int_q8_given_raw_pct": 97.5
+      },
+      "icsi_headset_cough_41": {
+        "n": 41,
+        "raw_silero_pct": 58.54,
+        "lk_vad_q8_pct": 29.27,
+        "lk_vad_q4_pct": 26.83,
+        "lk_vad_q8_given_raw_pct": 50.0,
+        "lk_int_q8_pct": 29.27,
+        "lk_int_q4_pct": 29.27,
+        "lk_int_q8_given_raw_pct": 50.0
+      },
+      "icsi_headset_laughter_60": {
+        "n": 60,
+        "raw_silero_pct": 60.0,
+        "lk_vad_q8_pct": 43.33,
+        "lk_vad_q4_pct": 41.67,
+        "lk_vad_q8_given_raw_pct": 72.22,
+        "lk_int_q8_pct": 45.0,
+        "lk_int_q4_pct": 41.67,
+        "lk_int_q8_given_raw_pct": 75.0
+      },
+      "ami_sdm_raw_80": {
+        "n": 80,
+        "raw_silero_pct": 93.75,
+        "lk_vad_q8_pct": 87.5,
+        "lk_vad_q4_pct": 88.75,
+        "lk_vad_q8_given_raw_pct": 93.33,
+        "lk_int_q8_pct": 90.0,
+        "lk_int_q4_pct": 90.0,
+        "lk_int_q8_given_raw_pct": 96.0
+      },
+      "ami_sdm_agc26_80": {
+        "n": 80,
+        "raw_silero_pct": 96.25,
+        "lk_vad_q8_pct": 90.0,
+        "lk_vad_q4_pct": 92.5,
+        "lk_vad_q8_given_raw_pct": 93.51,
+        "lk_int_q8_pct": 92.5,
+        "lk_int_q4_pct": 92.5,
+        "lk_int_q8_given_raw_pct": 96.1
+      }
+    }
+  },
+  "speech_tails_and_gain_sweep": {
+    "librispeech_test_clean": {
+      "n": 500,
+      "n_speakers": 25,
+      "sil_raw_64_pct": 100.0,
+      "sil_q8_60_pct": 100.0,
+      "sil_q4_60_pct": 100.0,
+      "cond_sil_q8_given_raw_pct": 100.0,
+      "cond_sil_q4_given_raw_pct": 100.0,
+      "fr_raw_60_pct": 100.0,
+      "fr_q8_60_pct": 100.0,
+      "cond_fr_q8_given_raw_pct": 100.0,
+      "cond_fr_q4_given_raw_pct": 100.0,
+      "dropped_sil_q8_count": 0,
+      "dropped_sil_q8_blame": {},
+      "added_sil_q8_ms": {
+        "p50": 48.0,
+        "p90": 216.4,
+        "p95": 308.0,
+        "mean": 97.7
+      },
+      "added_fr_q8_ms": {
+        "p50": 70.0,
+        "p90": 210.0,
+        "mean": 108.3
+      },
+      "worst_10pct_speakers_mean_q8_pct": 100.0,
+      "by_gender": {
+        "Female": {
+          "n": 200,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 100.0,
+          "sil_q4_given_raw_pct": 100.0,
+          "sil_q8_160_given_raw_pct": 100.0,
+          "fr_raw_60_pct": 100.0,
+          "fr_q8_given_raw_pct": 100.0,
+          "added_sil_q8_p50_ms": 44.0,
+          "added_sil_q8_p90_ms": 224.4,
+          "mean_active_dbfs": -20.9
+        },
+        "Male": {
+          "n": 300,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 100.0,
+          "sil_q4_given_raw_pct": 100.0,
+          "sil_q8_160_given_raw_pct": 100.0,
+          "fr_raw_60_pct": 100.0,
+          "fr_q8_given_raw_pct": 100.0,
+          "added_sil_q8_p50_ms": 52.0,
+          "added_sil_q8_p90_ms": 212.0,
+          "mean_active_dbfs": -20.2
+        }
+      },
+      "quietest_10pct_decile": {
+        "n": 50,
+        "max_active_dbfs": -25.1,
+        "min_active_dbfs": -28.9,
+        "sil_raw_64_pct": 100.0,
+        "sil_q8_given_raw_pct": 100.0,
+        "sil_q4_given_raw_pct": 100.0,
+        "added_sil_q8_p50_ms": 36.0,
+        "added_sil_q8_p90_ms": 176.8
+      }
+    },
+    "librispeech_test_other_unseen": {
+      "n": 660,
+      "n_speakers": 33,
+      "sil_raw_64_pct": 100.0,
+      "sil_q8_60_pct": 99.85,
+      "sil_q4_60_pct": 100.0,
+      "cond_sil_q8_given_raw_pct": 99.85,
+      "cond_sil_q4_given_raw_pct": 100.0,
+      "fr_raw_60_pct": 100.0,
+      "fr_q8_60_pct": 99.85,
+      "cond_fr_q8_given_raw_pct": 99.85,
+      "cond_fr_q4_given_raw_pct": 100.0,
+      "dropped_sil_q8_count": 1,
+      "dropped_sil_q8_blame": {
+        "sigh": 1
+      },
+      "added_sil_q8_ms": {
+        "p50": 84.0,
+        "p90": 476.8,
+        "p95": 784.0,
+        "mean": 191.8
+      },
+      "added_fr_q8_ms": {
+        "p50": 100.0,
+        "p90": 472.0,
+        "mean": 203.2
+      },
+      "worst_10pct_speakers_mean_q8_pct": 98.75,
+      "by_gender": {
+        "Female": {
+          "n": 340,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 100.0,
+          "sil_q4_given_raw_pct": 100.0,
+          "sil_q8_160_given_raw_pct": 100.0,
+          "fr_raw_60_pct": 100.0,
+          "fr_q8_given_raw_pct": 100.0,
+          "added_sil_q8_p50_ms": 80.0,
+          "added_sil_q8_p90_ms": 460.0,
+          "mean_active_dbfs": -21.6
+        },
+        "Male": {
+          "n": 320,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 99.69,
+          "sil_q4_given_raw_pct": 100.0,
+          "sil_q8_160_given_raw_pct": 99.38,
+          "fr_raw_60_pct": 100.0,
+          "fr_q8_given_raw_pct": 99.69,
+          "added_sil_q8_p50_ms": 88.0,
+          "added_sil_q8_p90_ms": 504.8,
+          "mean_active_dbfs": -20.9
+        }
+      },
+      "quietest_10pct_decile": {
+        "n": 66,
+        "max_active_dbfs": -24.8,
+        "min_active_dbfs": -31.5,
+        "sil_raw_64_pct": 100.0,
+        "sil_q8_given_raw_pct": 100.0,
+        "sil_q4_given_raw_pct": 100.0,
+        "added_sil_q8_p50_ms": 76.0,
+        "added_sil_q8_p90_ms": 296.0
+      }
+    },
+    "ami_ihm_full_1500": {
+      "n": 1500,
+      "sil_raw_64_pct": 100.0,
+      "cond_sil_q8_given_raw_pct": 99.87,
+      "cond_sil_q4_given_raw_pct": 99.87,
+      "dropped_q8_count": 2,
+      "dropped_q8_blame": {
+        "music_singing": 1,
+        "crying_sobbing": 1
+      },
+      "added_sil_q8_ms": {
+        "p50": 28.0,
+        "p90": 140.0,
+        "p95": 300.0,
+        "mean": 84.5
+      },
+      "by_meeting_worst5": [
+        {
+          "meeting": "EN2002a",
+          "n": 469,
+          "raw": 469,
+          "q8_given_raw_pct": 99.57,
+          "q4_given_raw_pct": 99.57,
+          "added_p50_ms": 28.0
+        },
+        {
+          "meeting": "EN2002b",
+          "n": 379,
+          "raw": 379,
+          "q8_given_raw_pct": 100.0,
+          "q4_given_raw_pct": 100.0,
+          "added_p50_ms": 28.0
+        },
+        {
+          "meeting": "EN2002c",
+          "n": 652,
+          "raw": 652,
+          "q8_given_raw_pct": 100.0,
+          "q4_given_raw_pct": 100.0,
+          "added_p50_ms": 28.0
+        }
+      ]
+    },
+    "fleurs_en_us_unseen": {
+      "n": 156,
+      "n_speakers": 120,
+      "sil_raw_64_pct": 100.0,
+      "sil_q8_60_pct": 98.72,
+      "sil_q4_60_pct": 98.72,
+      "cond_sil_q8_given_raw_pct": 98.72,
+      "cond_sil_q4_given_raw_pct": 98.72,
+      "fr_raw_60_pct": 97.44,
+      "fr_q8_60_pct": 94.87,
+      "cond_fr_q8_given_raw_pct": 97.37,
+      "cond_fr_q4_given_raw_pct": 97.37,
+      "dropped_sil_q8_count": 2,
+      "dropped_sil_q8_blame": {
+        "non_speech": 2
+      },
+      "added_sil_q8_ms": {
+        "p50": 152.0,
+        "p90": 548.0,
+        "p95": 1020.2,
+        "mean": 271.5
+      },
+      "added_fr_q8_ms": {
+        "p50": 145.0,
+        "p90": 749.0,
+        "mean": 282.4
+      },
+      "worst_10pct_speakers_mean_q8_pct": 83.33,
+      "by_gender": {
+        "Female": {
+          "n": 86,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 97.67,
+          "sil_q4_given_raw_pct": 97.67,
+          "sil_q8_160_given_raw_pct": 96.51,
+          "fr_raw_60_pct": 95.35,
+          "fr_q8_given_raw_pct": 95.12,
+          "added_sil_q8_p50_ms": 166.0,
+          "added_sil_q8_p90_ms": 480.4,
+          "mean_active_dbfs": -58.8
+        },
+        "Male": {
+          "n": 70,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 100.0,
+          "sil_q4_given_raw_pct": 100.0,
+          "sil_q8_160_given_raw_pct": 100.0,
+          "fr_raw_60_pct": 100.0,
+          "fr_q8_given_raw_pct": 100.0,
+          "added_sil_q8_p50_ms": 134.0,
+          "added_sil_q8_p90_ms": 1017.2,
+          "mean_active_dbfs": -29.8
+        }
+      },
+      "quietest_10pct_decile": {
+        "n": 16,
+        "max_active_dbfs": -61.5,
+        "min_active_dbfs": -66.1,
+        "sil_raw_64_pct": 100.0,
+        "sil_q8_given_raw_pct": 100.0,
+        "sil_q4_given_raw_pct": 100.0,
+        "added_sil_q8_p50_ms": 292.0,
+        "added_sil_q8_p90_ms": 504.0
+      }
+    },
+    "fleurs_hi_in_unseen": {
+      "n": 118,
+      "n_speakers": 97,
+      "sil_raw_64_pct": 100.0,
+      "sil_q8_60_pct": 98.31,
+      "sil_q4_60_pct": 100.0,
+      "cond_sil_q8_given_raw_pct": 98.31,
+      "cond_sil_q4_given_raw_pct": 100.0,
+      "fr_raw_60_pct": 100.0,
+      "fr_q8_60_pct": 98.31,
+      "cond_fr_q8_given_raw_pct": 98.31,
+      "cond_fr_q4_given_raw_pct": 100.0,
+      "dropped_sil_q8_count": 2,
+      "dropped_sil_q8_blame": {
+        "music_singing": 1,
+        "non_speech": 1
+      },
+      "added_sil_q8_ms": {
+        "p50": 92.0,
+        "p90": 402.0,
+        "p95": 560.0,
+        "mean": 164.9
+      },
+      "added_fr_q8_ms": {
+        "p50": 105.0,
+        "p90": 490.0,
+        "mean": 188.7
+      },
+      "worst_10pct_speakers_mean_q8_pct": 85.0,
+      "by_gender": {
+        "Female": {
+          "n": 53,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 96.23,
+          "sil_q4_given_raw_pct": 100.0,
+          "sil_q8_160_given_raw_pct": 96.23,
+          "fr_raw_60_pct": 100.0,
+          "fr_q8_given_raw_pct": 96.23,
+          "added_sil_q8_p50_ms": 64.0,
+          "added_sil_q8_p90_ms": 240.0,
+          "mean_active_dbfs": -30.5
+        },
+        "Male": {
+          "n": 65,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 100.0,
+          "sil_q4_given_raw_pct": 100.0,
+          "sil_q8_160_given_raw_pct": 100.0,
+          "fr_raw_60_pct": 100.0,
+          "fr_q8_given_raw_pct": 100.0,
+          "added_sil_q8_p50_ms": 120.0,
+          "added_sil_q8_p90_ms": 532.8,
+          "mean_active_dbfs": -23.4
+        }
+      },
+      "quietest_10pct_decile": {
+        "n": 12,
+        "max_active_dbfs": -36.1,
+        "min_active_dbfs": -56.4,
+        "sil_raw_64_pct": 100.0,
+        "sil_q8_given_raw_pct": 83.33,
+        "sil_q4_given_raw_pct": 100.0,
+        "added_sil_q8_p50_ms": 152.0,
+        "added_sil_q8_p90_ms": 347.2
+      }
+    },
+    "fleurs_cmn_hans_cn_unseen": {
+      "n": 133,
+      "n_speakers": 92,
+      "sil_raw_64_pct": 100.0,
+      "sil_q8_60_pct": 100.0,
+      "sil_q4_60_pct": 100.0,
+      "cond_sil_q8_given_raw_pct": 100.0,
+      "cond_sil_q4_given_raw_pct": 100.0,
+      "fr_raw_60_pct": 100.0,
+      "fr_q8_60_pct": 100.0,
+      "cond_fr_q8_given_raw_pct": 100.0,
+      "cond_fr_q4_given_raw_pct": 100.0,
+      "dropped_sil_q8_count": 0,
+      "dropped_sil_q8_blame": {},
+      "added_sil_q8_ms": {
+        "p50": 88.0,
+        "p90": 353.6,
+        "p95": 520.0,
+        "mean": 146.0
+      },
+      "added_fr_q8_ms": {
+        "p50": 110.0,
+        "p90": 376.0,
+        "mean": 167.8
+      },
+      "worst_10pct_speakers_mean_q8_pct": 100.0,
+      "by_gender": {
+        "Female": {
+          "n": 83,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 100.0,
+          "sil_q4_given_raw_pct": 100.0,
+          "sil_q8_160_given_raw_pct": 100.0,
+          "fr_raw_60_pct": 100.0,
+          "fr_q8_given_raw_pct": 100.0,
+          "added_sil_q8_p50_ms": 60.0,
+          "added_sil_q8_p90_ms": 115.2,
+          "mean_active_dbfs": -30.4
+        },
+        "Male": {
+          "n": 50,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 100.0,
+          "sil_q4_given_raw_pct": 100.0,
+          "sil_q8_160_given_raw_pct": 100.0,
+          "fr_raw_60_pct": 100.0,
+          "fr_q8_given_raw_pct": 100.0,
+          "added_sil_q8_p50_ms": 194.0,
+          "added_sil_q8_p90_ms": 578.4,
+          "mean_active_dbfs": -34.0
+        }
+      },
+      "quietest_10pct_decile": {
+        "n": 14,
+        "max_active_dbfs": -39.2,
+        "min_active_dbfs": -41.0,
+        "sil_raw_64_pct": 100.0,
+        "sil_q8_given_raw_pct": 100.0,
+        "sil_q4_given_raw_pct": 100.0,
+        "added_sil_q8_p50_ms": 56.0,
+        "added_sil_q8_p90_ms": 274.4
+      }
+    },
+    "openrir_test_rt60_quartiles": {
+      "lt_0.35s": {
+        "n_rirs_in_bin": 1,
+        "median_rt60_s": 0.34,
+        "metrics": {
+          "n": 60,
+          "n_speakers": 60,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_60_pct": 100.0,
+          "sil_q4_60_pct": 100.0,
+          "cond_sil_q8_given_raw_pct": 100.0,
+          "cond_sil_q4_given_raw_pct": 100.0,
+          "fr_raw_60_pct": 100.0,
+          "fr_q8_60_pct": 100.0,
+          "cond_fr_q8_given_raw_pct": 100.0,
+          "cond_fr_q4_given_raw_pct": 100.0,
+          "dropped_sil_q8_count": 0,
+          "dropped_sil_q8_blame": {},
+          "added_sil_q8_ms": {
+            "p50": 94.0,
+            "p90": 1014.0,
+            "p95": 1179.6,
+            "mean": 337.7
+          },
+          "added_fr_q8_ms": {
+            "p50": 125.0,
+            "p90": 1040.0,
+            "mean": 374.2
+          },
+          "worst_10pct_speakers_mean_q8_pct": 100.0,
+          "by_gender": {
+            "Female": {
+              "n": 32,
+              "sil_raw_64_pct": 100.0,
+              "sil_q8_given_raw_pct": 100.0,
+              "sil_q4_given_raw_pct": 100.0,
+              "sil_q8_160_given_raw_pct": 100.0,
+              "fr_raw_60_pct": 100.0,
+              "fr_q8_given_raw_pct": 100.0,
+              "added_sil_q8_p50_ms": 64.0,
+              "added_sil_q8_p90_ms": 158.8,
+              "mean_active_dbfs": -26.0
+            },
+            "Male": {
+              "n": 28,
+              "sil_raw_64_pct": 100.0,
+              "sil_q8_given_raw_pct": 100.0,
+              "sil_q4_given_raw_pct": 100.0,
+              "sil_q8_160_given_raw_pct": 100.0,
+              "fr_raw_60_pct": 100.0,
+              "fr_q8_given_raw_pct": 100.0,
+              "added_sil_q8_p50_ms": 322.0,
+              "added_sil_q8_p90_ms": 1297.6,
+              "mean_active_dbfs": -26.0
+            }
+          },
+          "quietest_10pct_decile": {
+            "n": 6,
+            "max_active_dbfs": -26.0,
+            "min_active_dbfs": -26.0,
+            "sil_raw_64_pct": 100.0,
+            "sil_q8_given_raw_pct": 100.0,
+            "sil_q4_given_raw_pct": 100.0,
+            "added_sil_q8_p50_ms": 68.0,
+            "added_sil_q8_p90_ms": 582.0
+          }
+        }
+      },
+      "0.35_0.70s": {
+        "n_rirs_in_bin": 102,
+        "median_rt60_s": 0.5,
+        "metrics": {
+          "n": 60,
+          "n_speakers": 60,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_60_pct": 96.67,
+          "sil_q4_60_pct": 96.67,
+          "cond_sil_q8_given_raw_pct": 96.67,
+          "cond_sil_q4_given_raw_pct": 96.67,
+          "fr_raw_60_pct": 100.0,
+          "fr_q8_60_pct": 96.67,
+          "cond_fr_q8_given_raw_pct": 96.67,
+          "cond_fr_q4_given_raw_pct": 96.67,
+          "dropped_sil_q8_count": 2,
+          "dropped_sil_q8_blame": {
+            "music_singing": 1,
+            "sigh": 1
+          },
+          "added_sil_q8_ms": {
+            "p50": 108.0,
+            "p90": 724.4,
+            "p95": 1410.0,
+            "mean": 309.6
+          },
+          "added_fr_q8_ms": {
+            "p50": 110.0,
+            "p90": 820.0,
+            "mean": 347.8
+          },
+          "worst_10pct_speakers_mean_q8_pct": 66.67,
+          "by_gender": {
+            "Female": {
+              "n": 32,
+              "sil_raw_64_pct": 100.0,
+              "sil_q8_given_raw_pct": 100.0,
+              "sil_q4_given_raw_pct": 100.0,
+              "sil_q8_160_given_raw_pct": 100.0,
+              "fr_raw_60_pct": 100.0,
+              "fr_q8_given_raw_pct": 100.0,
+              "added_sil_q8_p50_ms": 104.0,
+              "added_sil_q8_p90_ms": 229.2,
+              "mean_active_dbfs": -26.0
+            },
+            "Male": {
+              "n": 28,
+              "sil_raw_64_pct": 100.0,
+              "sil_q8_given_raw_pct": 92.86,
+              "sil_q4_given_raw_pct": 92.86,
+              "sil_q8_160_given_raw_pct": 92.86,
+              "fr_raw_60_pct": 100.0,
+              "fr_q8_given_raw_pct": 92.86,
+              "added_sil_q8_p50_ms": 228.0,
+              "added_sil_q8_p90_ms": 1648.0,
+              "mean_active_dbfs": -26.0
+            }
+          },
+          "quietest_10pct_decile": {
+            "n": 6,
+            "max_active_dbfs": -26.0,
+            "min_active_dbfs": -26.0,
+            "sil_raw_64_pct": 100.0,
+            "sil_q8_given_raw_pct": 100.0,
+            "sil_q4_given_raw_pct": 100.0,
+            "added_sil_q8_p50_ms": 68.0,
+            "added_sil_q8_p90_ms": 668.0
+          }
+        }
+      },
+      "0.70_1.50s": {
+        "n_rirs_in_bin": 92,
+        "median_rt60_s": 1.02,
+        "metrics": {
+          "n": 60,
+          "n_speakers": 60,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_60_pct": 100.0,
+          "sil_q4_60_pct": 98.33,
+          "cond_sil_q8_given_raw_pct": 100.0,
+          "cond_sil_q4_given_raw_pct": 98.33,
+          "fr_raw_60_pct": 100.0,
+          "fr_q8_60_pct": 100.0,
+          "cond_fr_q8_given_raw_pct": 100.0,
+          "cond_fr_q4_given_raw_pct": 98.33,
+          "dropped_sil_q8_count": 0,
+          "dropped_sil_q8_blame": {},
+          "added_sil_q8_ms": {
+            "p50": 72.0,
+            "p90": 1032.4,
+            "p95": 1110.6,
+            "mean": 312.3
+          },
+          "added_fr_q8_ms": {
+            "p50": 90.0,
+            "p90": 1054.0,
+            "mean": 338.3
+          },
+          "worst_10pct_speakers_mean_q8_pct": 100.0,
+          "by_gender": {
+            "Female": {
+              "n": 32,
+              "sil_raw_64_pct": 100.0,
+              "sil_q8_given_raw_pct": 100.0,
+              "sil_q4_given_raw_pct": 100.0,
+              "sil_q8_160_given_raw_pct": 100.0,
+              "fr_raw_60_pct": 100.0,
+              "fr_q8_given_raw_pct": 100.0,
+              "added_sil_q8_p50_ms": 54.0,
+              "added_sil_q8_p90_ms": 225.6,
+              "mean_active_dbfs": -26.0
+            },
+            "Male": {
+              "n": 28,
+              "sil_raw_64_pct": 100.0,
+              "sil_q8_given_raw_pct": 100.0,
+              "sil_q4_given_raw_pct": 96.43,
+              "sil_q8_160_given_raw_pct": 100.0,
+              "fr_raw_60_pct": 100.0,
+              "fr_q8_given_raw_pct": 100.0,
+              "added_sil_q8_p50_ms": 222.0,
+              "added_sil_q8_p90_ms": 1183.6,
+              "mean_active_dbfs": -26.0
+            }
+          },
+          "quietest_10pct_decile": {
+            "n": 6,
+            "max_active_dbfs": -26.0,
+            "min_active_dbfs": -26.0,
+            "sil_raw_64_pct": 100.0,
+            "sil_q8_given_raw_pct": 100.0,
+            "sil_q4_given_raw_pct": 100.0,
+            "added_sil_q8_p50_ms": 24.0,
+            "added_sil_q8_p90_ms": 300.0
+          }
+        }
+      },
+      "gt_1.50s": {
+        "n_rirs_in_bin": 52,
+        "median_rt60_s": 3.22,
+        "metrics": {
+          "n": 60,
+          "n_speakers": 60,
+          "sil_raw_64_pct": 91.67,
+          "sil_q8_60_pct": 81.67,
+          "sil_q4_60_pct": 80.0,
+          "cond_sil_q8_given_raw_pct": 89.09,
+          "cond_sil_q4_given_raw_pct": 87.27,
+          "fr_raw_60_pct": 100.0,
+          "fr_q8_60_pct": 91.67,
+          "cond_fr_q8_given_raw_pct": 91.67,
+          "cond_fr_q4_given_raw_pct": 90.0,
+          "dropped_sil_q8_count": 6,
+          "dropped_sil_q8_blame": {
+            "sneeze": 3,
+            "music_singing": 1,
+            "sigh": 1,
+            "crying_sobbing": 1
+          },
+          "added_sil_q8_ms": {
+            "p50": 60.0,
+            "p90": 860.8,
+            "p95": 960.8,
+            "mean": 239.8
+          },
+          "added_fr_q8_ms": {
+            "p50": 120.0,
+            "p90": 1016.0,
+            "mean": 429.5
+          },
+          "worst_10pct_speakers_mean_q8_pct": 0.0,
+          "by_gender": {
+            "Female": {
+              "n": 32,
+              "sil_raw_64_pct": 96.88,
+              "sil_q8_given_raw_pct": 87.1,
+              "sil_q4_given_raw_pct": 83.87,
+              "sil_q8_160_given_raw_pct": 86.21,
+              "fr_raw_60_pct": 100.0,
+              "fr_q8_given_raw_pct": 93.75,
+              "added_sil_q8_p50_ms": 48.0,
+              "added_sil_q8_p90_ms": 106.4,
+              "mean_active_dbfs": -26.0
+            },
+            "Male": {
+              "n": 28,
+              "sil_raw_64_pct": 85.71,
+              "sil_q8_given_raw_pct": 91.67,
+              "sil_q4_given_raw_pct": 91.67,
+              "sil_q8_160_given_raw_pct": 87.5,
+              "fr_raw_60_pct": 100.0,
+              "fr_q8_given_raw_pct": 89.29,
+              "added_sil_q8_p50_ms": 346.0,
+              "added_sil_q8_p90_ms": 975.2,
+              "mean_active_dbfs": -26.0
+            }
+          },
+          "quietest_10pct_decile": {
+            "n": 6,
+            "max_active_dbfs": -26.0,
+            "min_active_dbfs": -26.0,
+            "sil_raw_64_pct": 100.0,
+            "sil_q8_given_raw_pct": 100.0,
+            "sil_q4_given_raw_pct": 100.0,
+            "added_sil_q8_p50_ms": 74.0,
+            "added_sil_q8_p90_ms": 542.0
+          }
+        }
+      }
+    },
+    "quiet_gain_sweep_fleurs_100": {
+      "-20_dbfs": {
+        "n": 100,
+        "n_speakers": 100,
+        "sil_raw_64_pct": 100.0,
+        "sil_q8_60_pct": 100.0,
+        "sil_q4_60_pct": 100.0,
+        "cond_sil_q8_given_raw_pct": 100.0,
+        "cond_sil_q4_given_raw_pct": 100.0,
+        "fr_raw_60_pct": 100.0,
+        "fr_q8_60_pct": 100.0,
+        "cond_fr_q8_given_raw_pct": 100.0,
+        "cond_fr_q4_given_raw_pct": 100.0,
+        "dropped_sil_q8_count": 0,
+        "dropped_sil_q8_blame": {},
+        "added_sil_q8_ms": {
+          "p50": 54.0,
+          "p90": 511.2,
+          "p95": 1032.2,
+          "mean": 190.7
+        },
+        "added_fr_q8_ms": {
+          "p50": 80.0,
+          "p90": 561.0,
+          "mean": 225.2
+        },
+        "worst_10pct_speakers_mean_q8_pct": 100.0,
+        "by_gender": {
+          "Female": {
+            "n": 50,
+            "sil_raw_64_pct": 100.0,
+            "sil_q8_given_raw_pct": 100.0,
+            "sil_q4_given_raw_pct": 100.0,
+            "sil_q8_160_given_raw_pct": 100.0,
+            "fr_raw_60_pct": 100.0,
+            "fr_q8_given_raw_pct": 100.0,
+            "added_sil_q8_p50_ms": 36.0,
+            "added_sil_q8_p90_ms": 73.6,
+            "mean_active_dbfs": -20.0
+          },
+          "Male": {
+            "n": 50,
+            "sil_raw_64_pct": 100.0,
+            "sil_q8_given_raw_pct": 100.0,
+            "sil_q4_given_raw_pct": 100.0,
+            "sil_q8_160_given_raw_pct": 100.0,
+            "fr_raw_60_pct": 100.0,
+            "fr_q8_given_raw_pct": 100.0,
+            "added_sil_q8_p50_ms": 120.0,
+            "added_sil_q8_p90_ms": 1036.4,
+            "mean_active_dbfs": -20.0
+          }
+        },
+        "quietest_10pct_decile": {
+          "n": 10,
+          "max_active_dbfs": -20.0,
+          "min_active_dbfs": -20.0,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 100.0,
+          "sil_q4_given_raw_pct": 100.0,
+          "added_sil_q8_p50_ms": 60.0,
+          "added_sil_q8_p90_ms": 1033.2
+        }
+      },
+      "-26_dbfs": {
+        "n": 100,
+        "n_speakers": 100,
+        "sil_raw_64_pct": 100.0,
+        "sil_q8_60_pct": 100.0,
+        "sil_q4_60_pct": 100.0,
+        "cond_sil_q8_given_raw_pct": 100.0,
+        "cond_sil_q4_given_raw_pct": 100.0,
+        "fr_raw_60_pct": 100.0,
+        "fr_q8_60_pct": 100.0,
+        "cond_fr_q8_given_raw_pct": 100.0,
+        "cond_fr_q4_given_raw_pct": 100.0,
+        "dropped_sil_q8_count": 0,
+        "dropped_sil_q8_blame": {},
+        "added_sil_q8_ms": {
+          "p50": 60.0,
+          "p90": 583.2,
+          "p95": 1097.2,
+          "mean": 225.4
+        },
+        "added_fr_q8_ms": {
+          "p50": 80.0,
+          "p90": 561.0,
+          "mean": 247.6
+        },
+        "worst_10pct_speakers_mean_q8_pct": 100.0,
+        "by_gender": {
+          "Female": {
+            "n": 50,
+            "sil_raw_64_pct": 100.0,
+            "sil_q8_given_raw_pct": 100.0,
+            "sil_q4_given_raw_pct": 100.0,
+            "sil_q8_160_given_raw_pct": 100.0,
+            "fr_raw_60_pct": 100.0,
+            "fr_q8_given_raw_pct": 100.0,
+            "added_sil_q8_p50_ms": 36.0,
+            "added_sil_q8_p90_ms": 84.0,
+            "mean_active_dbfs": -26.0
+          },
+          "Male": {
+            "n": 50,
+            "sil_raw_64_pct": 100.0,
+            "sil_q8_given_raw_pct": 100.0,
+            "sil_q4_given_raw_pct": 100.0,
+            "sil_q8_160_given_raw_pct": 100.0,
+            "fr_raw_60_pct": 100.0,
+            "fr_q8_given_raw_pct": 100.0,
+            "added_sil_q8_p50_ms": 110.0,
+            "added_sil_q8_p90_ms": 1102.4,
+            "mean_active_dbfs": -26.0
+          }
+        },
+        "quietest_10pct_decile": {
+          "n": 10,
+          "max_active_dbfs": -26.0,
+          "min_active_dbfs": -26.0,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 100.0,
+          "sil_q4_given_raw_pct": 100.0,
+          "added_sil_q8_p50_ms": 60.0,
+          "added_sil_q8_p90_ms": 1151.2
+        }
+      },
+      "-32_dbfs": {
+        "n": 100,
+        "n_speakers": 100,
+        "sil_raw_64_pct": 100.0,
+        "sil_q8_60_pct": 100.0,
+        "sil_q4_60_pct": 100.0,
+        "cond_sil_q8_given_raw_pct": 100.0,
+        "cond_sil_q4_given_raw_pct": 100.0,
+        "fr_raw_60_pct": 100.0,
+        "fr_q8_60_pct": 100.0,
+        "cond_fr_q8_given_raw_pct": 100.0,
+        "cond_fr_q4_given_raw_pct": 100.0,
+        "dropped_sil_q8_count": 0,
+        "dropped_sil_q8_blame": {},
+        "added_sil_q8_ms": {
+          "p50": 62.0,
+          "p90": 972.0,
+          "p95": 1476.0,
+          "mean": 283.8
+        },
+        "added_fr_q8_ms": {
+          "p50": 80.0,
+          "p90": 831.0,
+          "mean": 297.1
+        },
+        "worst_10pct_speakers_mean_q8_pct": 100.0,
+        "by_gender": {
+          "Female": {
+            "n": 50,
+            "sil_raw_64_pct": 100.0,
+            "sil_q8_given_raw_pct": 100.0,
+            "sil_q4_given_raw_pct": 100.0,
+            "sil_q8_160_given_raw_pct": 100.0,
+            "fr_raw_60_pct": 100.0,
+            "fr_q8_given_raw_pct": 100.0,
+            "added_sil_q8_p50_ms": 34.0,
+            "added_sil_q8_p90_ms": 104.8,
+            "mean_active_dbfs": -32.0
+          },
+          "Male": {
+            "n": 50,
+            "sil_raw_64_pct": 100.0,
+            "sil_q8_given_raw_pct": 100.0,
+            "sil_q4_given_raw_pct": 100.0,
+            "sil_q8_160_given_raw_pct": 100.0,
+            "fr_raw_60_pct": 100.0,
+            "fr_q8_given_raw_pct": 100.0,
+            "added_sil_q8_p50_ms": 188.0,
+            "added_sil_q8_p90_ms": 1476.0,
+            "mean_active_dbfs": -32.0
+          }
+        },
+        "quietest_10pct_decile": {
+          "n": 10,
+          "max_active_dbfs": -32.0,
+          "min_active_dbfs": -32.0,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 100.0,
+          "sil_q4_given_raw_pct": 100.0,
+          "added_sil_q8_p50_ms": 88.0,
+          "added_sil_q8_p90_ms": 1285.6
+        }
+      },
+      "-38_dbfs": {
+        "n": 100,
+        "n_speakers": 100,
+        "sil_raw_64_pct": 100.0,
+        "sil_q8_60_pct": 100.0,
+        "sil_q4_60_pct": 100.0,
+        "cond_sil_q8_given_raw_pct": 100.0,
+        "cond_sil_q4_given_raw_pct": 100.0,
+        "fr_raw_60_pct": 100.0,
+        "fr_q8_60_pct": 100.0,
+        "cond_fr_q8_given_raw_pct": 100.0,
+        "cond_fr_q4_given_raw_pct": 100.0,
+        "dropped_sil_q8_count": 0,
+        "dropped_sil_q8_blame": {},
+        "added_sil_q8_ms": {
+          "p50": 84.0,
+          "p90": 933.2,
+          "p95": 1221.2,
+          "mean": 295.8
+        },
+        "added_fr_q8_ms": {
+          "p50": 90.0,
+          "p90": 810.0,
+          "mean": 296.7
+        },
+        "worst_10pct_speakers_mean_q8_pct": 100.0,
+        "by_gender": {
+          "Female": {
+            "n": 50,
+            "sil_raw_64_pct": 100.0,
+            "sil_q8_given_raw_pct": 100.0,
+            "sil_q4_given_raw_pct": 100.0,
+            "sil_q8_160_given_raw_pct": 100.0,
+            "fr_raw_60_pct": 100.0,
+            "fr_q8_given_raw_pct": 100.0,
+            "added_sil_q8_p50_ms": 42.0,
+            "added_sil_q8_p90_ms": 160.0,
+            "mean_active_dbfs": -38.0
+          },
+          "Male": {
+            "n": 50,
+            "sil_raw_64_pct": 100.0,
+            "sil_q8_given_raw_pct": 100.0,
+            "sil_q4_given_raw_pct": 100.0,
+            "sil_q8_160_given_raw_pct": 98.0,
+            "fr_raw_60_pct": 100.0,
+            "fr_q8_given_raw_pct": 100.0,
+            "added_sil_q8_p50_ms": 220.0,
+            "added_sil_q8_p90_ms": 1230.4,
+            "mean_active_dbfs": -38.0
+          }
+        },
+        "quietest_10pct_decile": {
+          "n": 10,
+          "max_active_dbfs": -38.0,
+          "min_active_dbfs": -38.0,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 100.0,
+          "sil_q4_given_raw_pct": 100.0,
+          "added_sil_q8_p50_ms": 54.0,
+          "added_sil_q8_p90_ms": 960.0
+        },
+        "diagnostic_ablation_given_sil_raw_pct": {
+          "n_sil_raw": 100,
+          "shipped_default_q8": 100.0,
+          "speech_confirm_None": 100.0,
+          "idle_reset_0": 99.0,
+          "both_None_and_0": 100.0
+        }
+      },
+      "-42_dbfs": {
+        "n": 100,
+        "n_speakers": 100,
+        "sil_raw_64_pct": 100.0,
+        "sil_q8_60_pct": 98.0,
+        "sil_q4_60_pct": 99.0,
+        "cond_sil_q8_given_raw_pct": 98.0,
+        "cond_sil_q4_given_raw_pct": 99.0,
+        "fr_raw_60_pct": 100.0,
+        "fr_q8_60_pct": 98.0,
+        "cond_fr_q8_given_raw_pct": 98.0,
+        "cond_fr_q4_given_raw_pct": 99.0,
+        "dropped_sil_q8_count": 2,
+        "dropped_sil_q8_blame": {
+          "sigh": 1,
+          "non_speech": 1
+        },
+        "added_sil_q8_ms": {
+          "p50": 90.0,
+          "p90": 648.0,
+          "p95": 1036.2,
+          "mean": 227.4
+        },
+        "added_fr_q8_ms": {
+          "p50": 100.0,
+          "p90": 656.0,
+          "mean": 233.3
+        },
+        "worst_10pct_speakers_mean_q8_pct": 80.0,
+        "by_gender": {
+          "Female": {
+            "n": 50,
+            "sil_raw_64_pct": 100.0,
+            "sil_q8_given_raw_pct": 100.0,
+            "sil_q4_given_raw_pct": 100.0,
+            "sil_q8_160_given_raw_pct": 100.0,
+            "fr_raw_60_pct": 100.0,
+            "fr_q8_given_raw_pct": 100.0,
+            "added_sil_q8_p50_ms": 58.0,
+            "added_sil_q8_p90_ms": 201.2,
+            "mean_active_dbfs": -42.0
+          },
+          "Male": {
+            "n": 50,
+            "sil_raw_64_pct": 100.0,
+            "sil_q8_given_raw_pct": 96.0,
+            "sil_q4_given_raw_pct": 98.0,
+            "sil_q8_160_given_raw_pct": 94.0,
+            "fr_raw_60_pct": 100.0,
+            "fr_q8_given_raw_pct": 96.0,
+            "added_sil_q8_p50_ms": 130.0,
+            "added_sil_q8_p90_ms": 1040.4,
+            "mean_active_dbfs": -42.0
+          }
+        },
+        "quietest_10pct_decile": {
+          "n": 10,
+          "max_active_dbfs": -42.0,
+          "min_active_dbfs": -42.0,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 100.0,
+          "sil_q4_given_raw_pct": 100.0,
+          "added_sil_q8_p50_ms": 108.0,
+          "added_sil_q8_p90_ms": 1040.8
+        },
+        "diagnostic_ablation_given_sil_raw_pct": {
+          "n_sil_raw": 100,
+          "shipped_default_q8": 98.0,
+          "speech_confirm_None": 100.0,
+          "idle_reset_0": 98.0,
+          "both_None_and_0": 100.0
+        }
+      },
+      "-46_dbfs": {
+        "n": 100,
+        "n_speakers": 100,
+        "sil_raw_64_pct": 100.0,
+        "sil_q8_60_pct": 98.0,
+        "sil_q4_60_pct": 98.0,
+        "cond_sil_q8_given_raw_pct": 98.0,
+        "cond_sil_q4_given_raw_pct": 98.0,
+        "fr_raw_60_pct": 100.0,
+        "fr_q8_60_pct": 98.0,
+        "cond_fr_q8_given_raw_pct": 98.0,
+        "cond_fr_q4_given_raw_pct": 98.0,
+        "dropped_sil_q8_count": 2,
+        "dropped_sil_q8_blame": {
+          "non_speech": 2
+        },
+        "added_sil_q8_ms": {
+          "p50": 100.0,
+          "p90": 629.2,
+          "p95": 1100.6,
+          "mean": 265.1
+        },
+        "added_fr_q8_ms": {
+          "p50": 100.0,
+          "p90": 581.0,
+          "mean": 267.6
+        },
+        "worst_10pct_speakers_mean_q8_pct": 80.0,
+        "by_gender": {
+          "Female": {
+            "n": 50,
+            "sil_raw_64_pct": 100.0,
+            "sil_q8_given_raw_pct": 100.0,
+            "sil_q4_given_raw_pct": 100.0,
+            "sil_q8_160_given_raw_pct": 100.0,
+            "fr_raw_60_pct": 100.0,
+            "fr_q8_given_raw_pct": 100.0,
+            "added_sil_q8_p50_ms": 76.0,
+            "added_sil_q8_p90_ms": 253.2,
+            "mean_active_dbfs": -46.0
+          },
+          "Male": {
+            "n": 50,
+            "sil_raw_64_pct": 100.0,
+            "sil_q8_given_raw_pct": 96.0,
+            "sil_q4_given_raw_pct": 96.0,
+            "sil_q8_160_given_raw_pct": 94.0,
+            "fr_raw_60_pct": 100.0,
+            "fr_q8_given_raw_pct": 96.0,
+            "added_sil_q8_p50_ms": 140.0,
+            "added_sil_q8_p90_ms": 1101.2,
+            "mean_active_dbfs": -46.0
+          }
+        },
+        "quietest_10pct_decile": {
+          "n": 10,
+          "max_active_dbfs": -46.0,
+          "min_active_dbfs": -46.0,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 100.0,
+          "sil_q4_given_raw_pct": 100.0,
+          "added_sil_q8_p50_ms": 128.0,
+          "added_sil_q8_p90_ms": 930.8
+        },
+        "diagnostic_ablation_given_sil_raw_pct": {
+          "n_sil_raw": 100,
+          "shipped_default_q8": 98.0,
+          "speech_confirm_None": 100.0,
+          "idle_reset_0": 98.0,
+          "both_None_and_0": 100.0
+        }
+      },
+      "-50_dbfs": {
+        "n": 100,
+        "n_speakers": 100,
+        "sil_raw_64_pct": 100.0,
+        "sil_q8_60_pct": 98.0,
+        "sil_q4_60_pct": 98.0,
+        "cond_sil_q8_given_raw_pct": 98.0,
+        "cond_sil_q4_given_raw_pct": 98.0,
+        "fr_raw_60_pct": 100.0,
+        "fr_q8_60_pct": 98.0,
+        "cond_fr_q8_given_raw_pct": 98.0,
+        "cond_fr_q4_given_raw_pct": 98.0,
+        "dropped_sil_q8_count": 2,
+        "dropped_sil_q8_blame": {
+          "non_speech": 1,
+          "music_singing": 1
+        },
+        "added_sil_q8_ms": {
+          "p50": 124.0,
+          "p90": 925.6,
+          "p95": 1175.8,
+          "mean": 317.3
+        },
+        "added_fr_q8_ms": {
+          "p50": 120.0,
+          "p90": 927.0,
+          "mean": 318.5
+        },
+        "worst_10pct_speakers_mean_q8_pct": 80.0,
+        "by_gender": {
+          "Female": {
+            "n": 50,
+            "sil_raw_64_pct": 100.0,
+            "sil_q8_given_raw_pct": 100.0,
+            "sil_q4_given_raw_pct": 100.0,
+            "sil_q8_160_given_raw_pct": 98.0,
+            "fr_raw_60_pct": 100.0,
+            "fr_q8_given_raw_pct": 100.0,
+            "added_sil_q8_p50_ms": 92.0,
+            "added_sil_q8_p90_ms": 321.2,
+            "mean_active_dbfs": -50.0
+          },
+          "Male": {
+            "n": 50,
+            "sil_raw_64_pct": 100.0,
+            "sil_q8_given_raw_pct": 96.0,
+            "sil_q4_given_raw_pct": 96.0,
+            "sil_q8_160_given_raw_pct": 88.0,
+            "fr_raw_60_pct": 100.0,
+            "fr_q8_given_raw_pct": 96.0,
+            "added_sil_q8_p50_ms": 184.0,
+            "added_sil_q8_p90_ms": 1165.2,
+            "mean_active_dbfs": -50.0
+          }
+        },
+        "quietest_10pct_decile": {
+          "n": 10,
+          "max_active_dbfs": -50.0,
+          "min_active_dbfs": -50.0,
+          "sil_raw_64_pct": 100.0,
+          "sil_q8_given_raw_pct": 90.0,
+          "sil_q4_given_raw_pct": 90.0,
+          "added_sil_q8_p50_ms": 152.0,
+          "added_sil_q8_p90_ms": 882.4
+        },
+        "diagnostic_ablation_given_sil_raw_pct": {
+          "n_sil_raw": 100,
+          "shipped_default_q8": 98.0,
+          "speech_confirm_None": 100.0,
+          "idle_reset_0": 97.0,
+          "both_None_and_0": 100.0
+        }
+      }
+    },
+    "quiet_gain_sweep_livekit_40_part4": {
+      "-26_dbfs": {
+        "n": 40,
+        "raw_silero_pct": 100.0,
+        "lk_vad_q8_pct": 100.0,
+        "lk_vad_q4_pct": 100.0,
+        "lk_vad_q8_given_raw_pct": 100.0,
+        "lk_int_q8_pct": 100.0,
+        "lk_int_q4_pct": 100.0,
+        "lk_int_q8_given_raw_pct": 100.0
+      },
+      "-38_dbfs": {
+        "n": 40,
+        "raw_silero_pct": 100.0,
+        "lk_vad_q8_pct": 100.0,
+        "lk_vad_q4_pct": 100.0,
+        "lk_vad_q8_given_raw_pct": 100.0,
+        "lk_int_q8_pct": 100.0,
+        "lk_int_q4_pct": 100.0,
+        "lk_int_q8_given_raw_pct": 100.0
+      },
+      "-42_dbfs": {
+        "n": 40,
+        "raw_silero_pct": 100.0,
+        "lk_vad_q8_pct": 100.0,
+        "lk_vad_q4_pct": 100.0,
+        "lk_vad_q8_given_raw_pct": 100.0,
+        "lk_int_q8_pct": 100.0,
+        "lk_int_q4_pct": 100.0,
+        "lk_int_q8_given_raw_pct": 100.0
+      },
+      "-46_dbfs": {
+        "n": 40,
+        "raw_silero_pct": 100.0,
+        "lk_vad_q8_pct": 100.0,
+        "lk_vad_q4_pct": 100.0,
+        "lk_vad_q8_given_raw_pct": 100.0,
+        "lk_int_q8_pct": 100.0,
+        "lk_int_q4_pct": 100.0,
+        "lk_int_q8_given_raw_pct": 100.0
+      },
+      "-50_dbfs": {
+        "n": 40,
+        "raw_silero_pct": 100.0,
+        "lk_vad_q8_pct": 100.0,
+        "lk_vad_q4_pct": 97.5,
+        "lk_vad_q8_given_raw_pct": 100.0,
+        "lk_int_q8_pct": 100.0,
+        "lk_int_q4_pct": 100.0,
+        "lk_int_q8_given_raw_pct": 100.0
+      }
+    },
+    "ultra_quiet_cliff_fleurs_40": {
+      "-46_dbfs": {
+        "sil_raw_pct": 100.0,
+        "sil_q8_pct": 100.0,
+        "sil_q8_given_raw_pct": 100.0,
+        "sil_q4_given_raw_pct": 100.0,
+        "sil_q8_nosc_given_raw_pct": 100.0,
+        "female_q8_given_raw_pct": 100.0,
+        "male_q8_given_raw_pct": 100.0,
+        "fr_raw_pct": 100.0,
+        "fr_q8_given_raw_pct": 100.0
+      },
+      "-50_dbfs": {
+        "sil_raw_pct": 100.0,
+        "sil_q8_pct": 97.5,
+        "sil_q8_given_raw_pct": 97.5,
+        "sil_q4_given_raw_pct": 97.5,
+        "sil_q8_nosc_given_raw_pct": 100.0,
+        "female_q8_given_raw_pct": 100.0,
+        "male_q8_given_raw_pct": 95.0,
+        "fr_raw_pct": 100.0,
+        "fr_q8_given_raw_pct": 97.5
+      },
+      "-54_dbfs": {
+        "sil_raw_pct": 100.0,
+        "sil_q8_pct": 95.0,
+        "sil_q8_given_raw_pct": 95.0,
+        "sil_q4_given_raw_pct": 87.5,
+        "sil_q8_nosc_given_raw_pct": 100.0,
+        "female_q8_given_raw_pct": 100.0,
+        "male_q8_given_raw_pct": 90.0,
+        "fr_raw_pct": 100.0,
+        "fr_q8_given_raw_pct": 95.0
+      },
+      "-58_dbfs": {
+        "sil_raw_pct": 100.0,
+        "sil_q8_pct": 97.5,
+        "sil_q8_given_raw_pct": 97.5,
+        "sil_q4_given_raw_pct": 92.5,
+        "sil_q8_nosc_given_raw_pct": 100.0,
+        "female_q8_given_raw_pct": 100.0,
+        "male_q8_given_raw_pct": 95.0,
+        "fr_raw_pct": 100.0,
+        "fr_q8_given_raw_pct": 97.5
+      },
+      "-62_dbfs": {
+        "sil_raw_pct": 100.0,
+        "sil_q8_pct": 100.0,
+        "sil_q8_given_raw_pct": 100.0,
+        "sil_q4_given_raw_pct": 100.0,
+        "sil_q8_nosc_given_raw_pct": 100.0,
+        "female_q8_given_raw_pct": 100.0,
+        "male_q8_given_raw_pct": 100.0,
+        "fr_raw_pct": 92.5,
+        "fr_q8_given_raw_pct": 97.3
+      },
+      "-66_dbfs": {
+        "sil_raw_pct": 100.0,
+        "sil_q8_pct": 100.0,
+        "sil_q8_given_raw_pct": 100.0,
+        "sil_q4_given_raw_pct": 100.0,
+        "sil_q8_nosc_given_raw_pct": 100.0,
+        "female_q8_given_raw_pct": 100.0,
+        "male_q8_given_raw_pct": 100.0,
+        "fr_raw_pct": 80.0,
+        "fr_q8_given_raw_pct": 96.9
+      }
+    },
+    "clean_gain_cliff_librispeech_20": {
+      "-26_dbfs": {
+        "sil_raw_pct": 100.0,
+        "sil_q8_pct": 100.0,
+        "sil_q4_pct": 100.0,
+        "median_max_sp": 0.906
+      },
+      "-38_dbfs": {
+        "sil_raw_pct": 100.0,
+        "sil_q8_pct": 100.0,
+        "sil_q4_pct": 100.0,
+        "median_max_sp": 0.866
+      },
+      "-46_dbfs": {
+        "sil_raw_pct": 100.0,
+        "sil_q8_pct": 100.0,
+        "sil_q4_pct": 100.0,
+        "median_max_sp": 0.816
+      },
+      "-50_dbfs": {
+        "sil_raw_pct": 100.0,
+        "sil_q8_pct": 100.0,
+        "sil_q4_pct": 100.0,
+        "median_max_sp": 0.778
+      },
+      "-54_dbfs": {
+        "sil_raw_pct": 100.0,
+        "sil_q8_pct": 100.0,
+        "sil_q4_pct": 100.0,
+        "median_max_sp": 0.737
+      },
+      "-58_dbfs": {
+        "sil_raw_pct": 100.0,
+        "sil_q8_pct": 100.0,
+        "sil_q4_pct": 100.0,
+        "median_max_sp": 0.706
+      },
+      "-62_dbfs": {
+        "sil_raw_pct": 100.0,
+        "sil_q8_pct": 100.0,
+        "sil_q4_pct": 100.0,
+        "median_max_sp": 0.701
+      },
+      "-66_dbfs": {
+        "sil_raw_pct": 100.0,
+        "sil_q8_pct": 95.0,
+        "sil_q4_pct": 90.0,
+        "median_max_sp": 0.697
+      },
+      "-70_dbfs": {
+        "sil_raw_pct": 100.0,
+        "sil_q8_pct": 85.0,
+        "sil_q4_pct": 85.0,
+        "median_max_sp": 0.696
+      },
+      "-74_dbfs": {
+        "sil_raw_pct": 95.0,
+        "sil_q8_pct": 60.0,
+        "sil_q4_pct": 65.0,
+        "median_max_sp": 0.685
+      }
+    },
+    "noise_floor_sweep": {
+      "zero": {
+        "q8_sp_mean": 0.033,
+        "q8_sp_max": 0.079,
+        "q8_allow_of_100": 0,
+        "q4_allow_of_100": 0
+      },
+      "-80dB": {
+        "q8_sp_mean": 0.034,
+        "q8_sp_max": 0.08,
+        "q8_allow_of_100": 0,
+        "q4_allow_of_100": 0
+      },
+      "-70dB": {
+        "q8_sp_mean": 0.042,
+        "q8_sp_max": 0.092,
+        "q8_allow_of_100": 0,
+        "q4_allow_of_100": 0
+      },
+      "-66dB": {
+        "q8_sp_mean": 0.078,
+        "q8_sp_max": 0.149,
+        "q8_allow_of_100": 0,
+        "q4_allow_of_100": 0
+      },
+      "-62dB": {
+        "q8_sp_mean": 0.118,
+        "q8_sp_max": 0.216,
+        "q8_allow_of_100": 0,
+        "q4_allow_of_100": 0
+      },
+      "-58dB": {
+        "q8_sp_mean": 0.137,
+        "q8_sp_max": 0.245,
+        "q8_allow_of_100": 0,
+        "q4_allow_of_100": 0
+      },
+      "-54dB": {
+        "q8_sp_mean": 0.149,
+        "q8_sp_max": 0.267,
+        "q8_allow_of_100": 0,
+        "q4_allow_of_100": 0
+      },
+      "-46dB": {
+        "q8_sp_mean": 0.163,
+        "q8_sp_max": 0.323,
+        "q8_allow_of_100": 0,
+        "q4_allow_of_100": 0
+      }
+    },
+    "cough_gain_sweep_n40": {
+      "-26_dbfs": {
+        "sil_raw_pct": 60.0,
+        "sil_q8_pct": 0.0,
+        "sil_q4_pct": 0.0
+      },
+      "-38_dbfs": {
+        "sil_raw_pct": 55.0,
+        "sil_q8_pct": 2.5,
+        "sil_q4_pct": 2.5
+      },
+      "-46_dbfs": {
+        "sil_raw_pct": 52.5,
+        "sil_q8_pct": 2.5,
+        "sil_q4_pct": 2.5
+      },
+      "-54_dbfs": {
+        "sil_raw_pct": 40.0,
+        "sil_q8_pct": 2.5,
+        "sil_q4_pct": 2.5
+      },
+      "-58_dbfs": {
+        "sil_raw_pct": 32.5,
+        "sil_q8_pct": 2.5,
+        "sil_q4_pct": 2.5
+      },
+      "-62_dbfs": {
+        "sil_raw_pct": 25.0,
+        "sil_q8_pct": 2.5,
+        "sil_q4_pct": 2.5
+      },
+      "-66_dbfs": {
+        "sil_raw_pct": 10.0,
+        "sil_q8_pct": 2.5,
+        "sil_q4_pct": 2.5
+      }
+    },
+    "boosted_clip_traces": {
+      "fleurs_en_us_drop_0_en_us_1742_1832087167_Female_non_speech.wav": {
+        "whole_rms_dbfs": -61.96,
+        "active_rms_dbfs": -58.33,
+        "raw_no_pad": {
+          "max_sp": 0.6756,
+          "p90_sp": 0.6419,
+          "mean_sp": 0.5319
+        },
+        "raw_024s_pad_5s": {
+          "max_sp": 0.6427,
+          "p90_sp": 0.6145,
+          "mean_sp": 0.4633
+        },
+        "whole_26dbfs_no_pad": {
+          "max_sp": 0.8893,
+          "p90_sp": 0.8703,
+          "mean_sp": 0.7068
+        },
+        "active_26dbfs_no_pad": {
+          "max_sp": 0.8702,
+          "p90_sp": 0.8503,
+          "mean_sp": 0.6941
+        }
+      },
+      "fleurs_en_us_drop_1_en_us_1680_1089461624_Female_non_speech.wav": {
+        "whole_rms_dbfs": -62.58,
+        "active_rms_dbfs": -59.17,
+        "raw_no_pad": {
+          "max_sp": 0.6664,
+          "p90_sp": 0.6204,
+          "mean_sp": 0.5186
+        },
+        "raw_024s_pad_5s": {
+          "max_sp": 0.6477,
+          "p90_sp": 0.6095,
+          "mean_sp": 0.4251
+        },
+        "whole_26dbfs_no_pad": {
+          "max_sp": 0.9123,
+          "p90_sp": 0.8854,
+          "mean_sp": 0.6788
+        },
+        "active_26dbfs_no_pad": {
+          "max_sp": 0.8934,
+          "p90_sp": 0.8653,
+          "mean_sp": 0.672
+        }
+      },
+      "fleurs_hi_in_drop_0_hi_in_1839_1819464363_Female_non_speech.wav": {
+        "whole_rms_dbfs": -61.55,
+        "active_rms_dbfs": -56.94,
+        "raw_no_pad": {
+          "max_sp": 0.6512,
+          "p90_sp": 0.6159,
+          "mean_sp": 0.469
+        },
+        "raw_024s_pad_5s": {
+          "max_sp": 0.6349,
+          "p90_sp": 0.5961,
+          "mean_sp": 0.3675
+        },
+        "whole_26dbfs_no_pad": {
+          "max_sp": 0.9316,
+          "p90_sp": 0.9002,
+          "mean_sp": 0.6029
+        },
+        "active_26dbfs_no_pad": {
+          "max_sp": 0.9113,
+          "p90_sp": 0.8778,
+          "mean_sp": 0.6146
+        }
+      },
+      "ls_other_drop_0_1688-142285-0023_Male_sigh.wav": {
+        "whole_rms_dbfs": -25.79,
+        "active_rms_dbfs": -22.46,
+        "raw_no_pad": {
+          "max_sp": 0.4633,
+          "p90_sp": 0.436,
+          "mean_sp": 0.2736
+        },
+        "raw_024s_pad_5s": {
+          "max_sp": 0.6223,
+          "p90_sp": 0.5855,
+          "mean_sp": 0.3571
+        },
+        "whole_26dbfs_no_pad": {
+          "max_sp": 0.4669,
+          "p90_sp": 0.4394,
+          "mean_sp": 0.276
+        },
+        "active_26dbfs_no_pad": {
+          "max_sp": 0.5162,
+          "p90_sp": 0.5014,
+          "mean_sp": 0.3196
+        }
+      }
+    }
+  },
+  "trelis_barge_in_detector_vs_vocal_cues": {
+    "artifacts": {
+      "trelis_onnx_bytes": 110573053,
+      "trelis_onnx_mib": 105.45,
+      "vc_q8_vcbin_kib": 2028.3,
+      "vc_q4_vcbin_kib": 858.2,
+      "size_ratio_trelis_vs_vc_q4": 125.8,
+      "size_ratio_trelis_vs_vc_q8": 53.2
+    },
+    "cpu_1core_speed": {
+      "trelis_2s_window_p50_ms": 15.49,
+      "trelis_2s_window_p95_ms": 18.27,
+      "trelis_actual_eval_calls_p50_ms": 14.6,
+      "vocal_cues": {
+        "q8": {
+          "p50_ms_per_20ms_frame": 0.0809,
+          "p95_ms": 0.0942
+        },
+        "q4": {
+          "p50_ms_per_20ms_frame": 0.0571,
+          "p95_ms": 0.0635
+        }
+      }
+    },
+    "slices": {
+      "vs_cough": {
+        "n": 80,
+        "trelis_onnx_raw_ge_0.5_pct": 17.5,
+        "trelis_onnx_mean_score": 0.289,
+        "trelis_silero_160ms_0.8_guard_pct": 16.25,
+        "trelis_pipeline_classifier_only_pct": 10.0,
+        "trelis_pipeline_default_1s_reflex_pct": 10.0,
+        "silero_raw_64ms_0.5_pct": 58.75,
+        "silero_plus_vc_q8_pct": 2.5,
+        "silero_plus_vc_q4_pct": 2.5
+      },
+      "vs_throat_clearing": {
+        "n": 80,
+        "trelis_onnx_raw_ge_0.5_pct": 7.5,
+        "trelis_onnx_mean_score": 0.216,
+        "trelis_silero_160ms_0.8_guard_pct": 32.5,
+        "trelis_pipeline_classifier_only_pct": 7.5,
+        "trelis_pipeline_default_1s_reflex_pct": 11.25,
+        "silero_raw_64ms_0.5_pct": 72.5,
+        "silero_plus_vc_q8_pct": 1.25,
+        "silero_plus_vc_q4_pct": 1.25
+      },
+      "vs_sneeze": {
+        "n": 80,
+        "trelis_onnx_raw_ge_0.5_pct": 15.0,
+        "trelis_onnx_mean_score": 0.278,
+        "trelis_silero_160ms_0.8_guard_pct": 53.75,
+        "trelis_pipeline_classifier_only_pct": 28.75,
+        "trelis_pipeline_default_1s_reflex_pct": 31.25,
+        "silero_raw_64ms_0.5_pct": 83.75,
+        "silero_plus_vc_q8_pct": 3.75,
+        "silero_plus_vc_q4_pct": 3.75
+      },
+      "vs_sniff": {
+        "n": 80,
+        "trelis_onnx_raw_ge_0.5_pct": 3.75,
+        "trelis_onnx_mean_score": 0.215,
+        "trelis_silero_160ms_0.8_guard_pct": 2.5,
+        "trelis_pipeline_classifier_only_pct": 1.25,
+        "trelis_pipeline_default_1s_reflex_pct": 1.25,
+        "silero_raw_64ms_0.5_pct": 37.5,
+        "silero_plus_vc_q8_pct": 0.0,
+        "silero_plus_vc_q4_pct": 0.0
+      },
+      "vs_sigh": {
+        "n": 80,
+        "trelis_onnx_raw_ge_0.5_pct": 10.0,
+        "trelis_onnx_mean_score": 0.231,
+        "trelis_silero_160ms_0.8_guard_pct": 31.25,
+        "trelis_pipeline_classifier_only_pct": 10.0,
+        "trelis_pipeline_default_1s_reflex_pct": 11.25,
+        "silero_raw_64ms_0.5_pct": 62.5,
+        "silero_plus_vc_q8_pct": 2.5,
+        "silero_plus_vc_q4_pct": 2.5
+      },
+      "vs_laughter": {
+        "n": 80,
+        "trelis_onnx_raw_ge_0.5_pct": 8.75,
+        "trelis_onnx_mean_score": 0.215,
+        "trelis_silero_160ms_0.8_guard_pct": 70.0,
+        "trelis_pipeline_classifier_only_pct": 23.75,
+        "trelis_pipeline_default_1s_reflex_pct": 36.25,
+        "silero_raw_64ms_0.5_pct": 92.5,
+        "silero_plus_vc_q8_pct": 77.5,
+        "silero_plus_vc_q4_pct": 78.75
+      },
+      "fsd_singing": {
+        "n": 50,
+        "trelis_onnx_raw_ge_0.5_pct": 50.0,
+        "trelis_onnx_mean_score": 0.538,
+        "trelis_silero_160ms_0.8_guard_pct": 52.0,
+        "trelis_pipeline_classifier_only_pct": 38.0,
+        "trelis_pipeline_default_1s_reflex_pct": 44.0,
+        "silero_raw_64ms_0.5_pct": 74.0,
+        "silero_plus_vc_q8_pct": 14.0,
+        "silero_plus_vc_q4_pct": 16.0
+      },
+      "fsd_crying": {
+        "n": 21,
+        "trelis_onnx_raw_ge_0.5_pct": 0.0,
+        "trelis_onnx_mean_score": 0.206,
+        "trelis_silero_160ms_0.8_guard_pct": 19.05,
+        "trelis_pipeline_classifier_only_pct": 9.52,
+        "trelis_pipeline_default_1s_reflex_pct": 9.52,
+        "silero_raw_64ms_0.5_pct": 33.33,
+        "silero_plus_vc_q8_pct": 9.52,
+        "silero_plus_vc_q4_pct": 4.76
+      },
+      "fsd_dog_bark": {
+        "n": 50,
+        "trelis_onnx_raw_ge_0.5_pct": 20.0,
+        "trelis_onnx_mean_score": 0.337,
+        "trelis_silero_160ms_0.8_guard_pct": 4.0,
+        "trelis_pipeline_classifier_only_pct": 2.0,
+        "trelis_pipeline_default_1s_reflex_pct": 4.0,
+        "silero_raw_64ms_0.5_pct": 24.0,
+        "silero_plus_vc_q8_pct": 4.0,
+        "silero_plus_vc_q4_pct": 2.0
+      },
+      "musan_music_vocal": {
+        "n": 50,
+        "trelis_onnx_raw_ge_0.5_pct": 6.0,
+        "trelis_onnx_mean_score": 0.3,
+        "trelis_silero_160ms_0.8_guard_pct": 12.0,
+        "trelis_pipeline_classifier_only_pct": 8.0,
+        "trelis_pipeline_default_1s_reflex_pct": 10.0,
+        "silero_raw_64ms_0.5_pct": 34.0,
+        "silero_plus_vc_q8_pct": 6.0,
+        "silero_plus_vc_q4_pct": 6.0
+      },
+      "musan_music_instr": {
+        "n": 50,
+        "trelis_onnx_raw_ge_0.5_pct": 8.0,
+        "trelis_onnx_mean_score": 0.275,
+        "trelis_silero_160ms_0.8_guard_pct": 8.0,
+        "trelis_pipeline_classifier_only_pct": 6.0,
+        "trelis_pipeline_default_1s_reflex_pct": 6.0,
+        "silero_raw_64ms_0.5_pct": 30.0,
+        "silero_plus_vc_q8_pct": 2.0,
+        "silero_plus_vc_q4_pct": 2.0
+      },
+      "ls_clean_speech": {
+        "n": 80,
+        "trelis_onnx_raw_ge_0.5_pct": 91.25,
+        "trelis_onnx_mean_score": 0.857,
+        "trelis_silero_160ms_0.8_guard_pct": 100.0,
+        "trelis_pipeline_classifier_only_pct": 100.0,
+        "trelis_pipeline_default_1s_reflex_pct": 100.0,
+        "silero_raw_64ms_0.5_pct": 100.0,
+        "silero_plus_vc_q8_pct": 100.0,
+        "silero_plus_vc_q4_pct": 100.0
+      },
+      "icsi_unseen_speech": {
+        "n": 80,
+        "trelis_onnx_raw_ge_0.5_pct": 88.75,
+        "trelis_onnx_mean_score": 0.825,
+        "trelis_silero_160ms_0.8_guard_pct": 100.0,
+        "trelis_pipeline_classifier_only_pct": 98.75,
+        "trelis_pipeline_default_1s_reflex_pct": 100.0,
+        "silero_raw_64ms_0.5_pct": 100.0,
+        "silero_plus_vc_q8_pct": 100.0,
+        "silero_plus_vc_q4_pct": 100.0
+      },
+      "icsi_quiet_42dbfs": {
+        "n": 50,
+        "trelis_onnx_raw_ge_0.5_pct": 96.0,
+        "trelis_onnx_mean_score": 0.887,
+        "trelis_silero_160ms_0.8_guard_pct": 100.0,
+        "trelis_pipeline_classifier_only_pct": 98.0,
+        "trelis_pipeline_default_1s_reflex_pct": 100.0,
+        "silero_raw_64ms_0.5_pct": 100.0,
+        "silero_plus_vc_q8_pct": 100.0,
+        "silero_plus_vc_q4_pct": 100.0
+      },
+      "icsi_quiet_46dbfs": {
+        "n": 50,
+        "trelis_onnx_raw_ge_0.5_pct": 96.0,
+        "trelis_onnx_mean_score": 0.888,
+        "trelis_silero_160ms_0.8_guard_pct": 100.0,
+        "trelis_pipeline_classifier_only_pct": 96.0,
+        "trelis_pipeline_default_1s_reflex_pct": 98.0,
+        "silero_raw_64ms_0.5_pct": 100.0,
+        "silero_plus_vc_q8_pct": 100.0,
+        "silero_plus_vc_q4_pct": 100.0
+      }
+    },
+    "unloaded_1core_speed": {
+      "trelis_2s_p50_ms": 9.37,
+      "trelis_2s_p95_ms": 9.9,
+      "vocal_cues": {
+        "q8": {
+          "p50_ms": 0.0473,
+          "p95_ms": 0.0504
+        },
+        "q4": {
+          "p50_ms": 0.0328,
+          "p95_ms": 0.0352
+        }
+      }
+    }
+  },
+  "eval_denominators_and_rivals": {
+    "gate1_v02_int8_rivals": {
+      "total_clips": 5331,
+      "real_recordings_count": 4831,
+      "synthetic_convolved_or_mixed_count": 500,
+      "synthetic_share_pct": 9.38,
+      "small_n_le_50_with_wilson_ci": {
+        "fsd_cough": {
+          "n": 50,
+          "silero_vc_64_pct": 0.0,
+          "silero_vc_64_wilson95": [
+            0.0,
+            7.14
+          ],
+          "ten_vc_64_pct": 4.0,
+          "ten_vc_64_wilson95": [
+            1.1,
+            13.46
+          ]
+        },
+        "fsd_sneeze": {
+          "n": 45,
+          "silero_vc_64_pct": 6.67,
+          "silero_vc_64_wilson95": [
+            2.29,
+            17.86
+          ],
+          "ten_vc_64_pct": 8.89,
+          "ten_vc_64_wilson95": [
+            3.51,
+            20.73
+          ]
+        },
+        "fsd_sigh_gasp": {
+          "n": 50,
+          "silero_vc_64_pct": 0.0,
+          "silero_vc_64_wilson95": [
+            0.0,
+            7.14
+          ],
+          "ten_vc_64_pct": 2.0,
+          "ten_vc_64_wilson95": [
+            0.35,
+            10.5
+          ]
+        },
+        "fsd_breathing": {
+          "n": 50,
+          "silero_vc_64_pct": 0.0,
+          "silero_vc_64_wilson95": [
+            0.0,
+            7.14
+          ],
+          "ten_vc_64_pct": 0.0,
+          "ten_vc_64_wilson95": [
+            0.0,
+            7.14
+          ]
+        },
+        "fsd_crying_sobbing": {
+          "n": 21,
+          "silero_vc_64_pct": 9.52,
+          "silero_vc_64_wilson95": [
+            2.65,
+            28.91
+          ],
+          "ten_vc_64_pct": 23.81,
+          "ten_vc_64_wilson95": [
+            10.63,
+            45.09
+          ]
+        },
+        "dog_bark": {
+          "n": 50,
+          "silero_vc_64_pct": 6.0,
+          "silero_vc_64_wilson95": [
+            2.06,
+            16.22
+          ],
+          "ten_vc_64_pct": 4.0,
+          "ten_vc_64_wilson95": [
+            1.1,
+            13.46
+          ]
+        },
+        "alarm_siren": {
+          "n": 50,
+          "silero_vc_64_pct": 0.0,
+          "silero_vc_64_wilson95": [
+            0.0,
+            7.14
+          ],
+          "ten_vc_64_pct": 2.0,
+          "ten_vc_64_wilson95": [
+            0.35,
+            10.5
+          ]
+        },
+        "singing": {
+          "n": 50,
+          "silero_vc_64_pct": 12.0,
+          "silero_vc_64_wilson95": [
+            5.62,
+            23.81
+          ],
+          "ten_vc_64_pct": 12.0,
+          "ten_vc_64_wilson95": [
+            5.62,
+            23.81
+          ]
+        },
+        "piano": {
+          "n": 50,
+          "silero_vc_64_pct": 6.0,
+          "silero_vc_64_wilson95": [
+            2.06,
+            16.22
+          ],
+          "ten_vc_64_pct": 6.0,
+          "ten_vc_64_wilson95": [
+            2.06,
+            16.22
+          ]
+        },
+        "guitar": {
+          "n": 50,
+          "silero_vc_64_pct": 2.0,
+          "silero_vc_64_wilson95": [
+            0.35,
+            10.5
+          ],
+          "ten_vc_64_pct": 0.0,
+          "ten_vc_64_wilson95": [
+            0.0,
+            7.14
+          ]
+        },
+        "keyboard_typing": {
+          "n": 50,
+          "silero_vc_64_pct": 0.0,
+          "silero_vc_64_wilson95": [
+            0.0,
+            7.14
+          ],
+          "ten_vc_64_pct": 0.0,
+          "ten_vc_64_wilson95": [
+            0.0,
+            7.14
+          ]
+        },
+        "door_slam": {
+          "n": 50,
+          "silero_vc_64_pct": 2.0,
+          "silero_vc_64_wilson95": [
+            0.35,
+            10.5
+          ],
+          "ten_vc_64_pct": 0.0,
+          "ten_vc_64_wilson95": [
+            0.0,
+            7.14
+          ]
+        },
+        "doorbell": {
+          "n": 24,
+          "silero_vc_64_pct": 0.0,
+          "silero_vc_64_wilson95": [
+            0.0,
+            13.8
+          ],
+          "ten_vc_64_pct": 0.0,
+          "ten_vc_64_wilson95": [
+            0.0,
+            13.8
+          ]
+        },
+        "mic_tap_knock": {
+          "n": 50,
+          "silero_vc_64_pct": 0.0,
+          "silero_vc_64_wilson95": [
+            0.0,
+            7.14
+          ],
+          "ten_vc_64_pct": 2.0,
+          "ten_vc_64_wilson95": [
+            0.35,
+            10.5
+          ]
+        },
+        "applause_clapping": {
+          "n": 50,
+          "silero_vc_64_pct": 0.0,
+          "silero_vc_64_wilson95": [
+            0.0,
+            7.14
+          ],
+          "ten_vc_64_pct": 0.0,
+          "ten_vc_64_wilson95": [
+            0.0,
+            7.14
+          ]
+        },
+        "finger_snapping": {
+          "n": 50,
+          "silero_vc_64_pct": 0.0,
+          "silero_vc_64_wilson95": [
+            0.0,
+            7.14
+          ],
+          "ten_vc_64_pct": 0.0,
+          "ten_vc_64_wilson95": [
+            0.0,
+            7.14
+          ]
+        },
+        "musan_music_instr": {
+          "n": 50,
+          "silero_vc_64_pct": 2.0,
+          "silero_vc_64_wilson95": [
+            0.35,
+            10.5
+          ],
+          "ten_vc_64_pct": 4.0,
+          "ten_vc_64_wilson95": [
+            1.1,
+            13.46
+          ]
+        },
+        "musan_music_vocal": {
+          "n": 50,
+          "silero_vc_64_pct": 8.0,
+          "silero_vc_64_wilson95": [
+            3.15,
+            18.84
+          ],
+          "ten_vc_64_pct": 6.0,
+          "ten_vc_64_wilson95": [
+            2.06,
+            16.22
+          ]
+        }
+      }
+    },
+    "bargein_torture_v1": {
+      "total_scenarios": 440,
+      "real_recording_count": 80,
+      "synthetic_mix_or_splice_count": 360,
+      "synthetic_share_pct": 81.8,
+      "known_upstream_bug": "eval/bench_bargein_torture.py:363-364 filters 'throatclearing' while vocalsound/manifest_test.json stores 'throat_clearing', omitting all 599 throat_clearing test clips from bargein-torture-v1 nonlaughter_bursts_suppress.",
+      "clean_turn_taking_skew": "turn_taking_latency_clean (n=40) is 100% AMI IHM headset English; zero AMI SDM tabletop, zero ICSI, zero non-English, zero low-gain <-38 dBFS clips.",
+      "per_scenario": {
+        "aec_residual_pure": {
+          "n": 60,
+          "kind": "synthetic_mix_or_splice",
+          "small_n_le_40": false
+        },
+        "aec_residual_doubletalk": {
+          "n": 60,
+          "kind": "synthetic_mix_or_splice",
+          "small_n_le_40": false
+        },
+        "tv_podcast_crosstalk_bg": {
+          "n": 60,
+          "kind": "synthetic_mix_or_splice",
+          "small_n_le_40": false
+        },
+        "tv_podcast_user_bargein": {
+          "n": 60,
+          "kind": "synthetic_mix_or_splice",
+          "small_n_le_40": false
+        },
+        "cough_prespeech_bleed": {
+          "n": 40,
+          "kind": "synthetic_mix_or_splice",
+          "small_n_le_40": true
+        },
+        "cough_midsentence_overlap": {
+          "n": 40,
+          "kind": "synthetic_mix_or_splice",
+          "small_n_le_40": true
+        },
+        "nonlaughter_bursts_suppress": {
+          "n": 20,
+          "kind": "real_recording",
+          "small_n_le_40": true
+        },
+        "laughter_preserved_control": {
+          "n": 20,
+          "kind": "real_recording",
+          "small_n_le_40": true
+        },
+        "turn_taking_latency_clean": {
+          "n": 40,
+          "kind": "real_recording",
+          "small_n_le_40": true
+        },
+        "turn_taking_latency_reverb": {
+          "n": 40,
+          "kind": "synthetic_mix_or_splice",
+          "small_n_le_40": true
+        }
+      }
+    },
+    "firered_companion_bench": {
+      "key_slices_total_real": 850,
+      "key_slices_detail": {
+        "slice_cough": {
+          "n": 215,
+          "firered_vc_q8_60ms_pct": 4.65,
+          "wilson95": [
+            2.55,
+            8.35
+          ],
+          "small_n_le_40": false
+        },
+        "slice_singing_music": {
+          "n": 160,
+          "firered_vc_q8_60ms_pct": 20.0,
+          "wilson95": [
+            14.54,
+            26.87
+          ],
+          "small_n_le_40": false
+        },
+        "slice_crying": {
+          "n": 25,
+          "firered_vc_q8_60ms_pct": 16.0,
+          "wilson95": [
+            6.4,
+            34.65
+          ],
+          "small_n_le_40": true
+        },
+        "slice_other_vocal_cues": {
+          "n": 200,
+          "firered_vc_q8_60ms_pct": 2.5,
+          "wilson95": [
+            1.07,
+            5.72
+          ],
+          "small_n_le_40": false
+        },
+        "slice_clean_speech": {
+          "n": 250,
+          "firered_vc_q8_60ms_pct": 99.2,
+          "wilson95": [
+            97.13,
+            99.78
+          ],
+          "small_n_le_40": false
+        }
+      },
+      "bargein_torture_v1_included": 440,
+      "combined_total": 1290,
+      "combined_real": 930,
+      "combined_synthetic": 360,
+      "combined_synthetic_share_pct": 27.9
+    },
+    "rival_coverage_2027_01_01": {
+      "already_benchmarked_in_BENCHMARKS_md": [
+        "Silero VAD v5.1.2 & v6.3 (MIT)",
+        "TEN-VAD v1.0.6 (Apache-2.0)",
+        "FireRedVAD Stream-VAD & AED (Apache-2.0, Feb 2026)",
+        "mispeech/ced-tiny (Apache-2.0)",
+        "Google YAMNet (Apache-2.0)",
+        "pipecat-ai/backchannel-detector (BSD-2)",
+        "tetiai/euphon-vad-r v1.1.1 (Apache-2.0)"
+      ],
+      "newly_discovered_or_omitted_rivals": [
+        {
+          "name": "Trelis/barge-in-detector (Dec 23, 2026, Apache-2.0)",
+          "status": "OMITTED from BENCHMARKS.md; benchmarked live in this audit!",
+          "architecture": "110.6 MB Moonshine-Tiny LoRA ONNX + x86-64-Linux-only libweya_nc.so FT8 voice isolator + Silero VAD (160 ms @ 0.8 guard + 1s early-reply reflex)",
+          "scope": "Trained for spoken backchannel vs interruption (TurnBench), NOT vocal-cue/room-distractor suppression."
+        },
+        {
+          "name": "Microsoft BEATs (MIT, ~90M ViT, ~360 MB FP32)",
+          "status": "Not benchmarked in BENCHMARKS.md",
+          "reason_and_note": "Non-streaming full-clip ViT (~360 MB, >100 ms/clip CPU) \u2014 unsuitable for 20 ms streaming voice-agent gating; should be explicitly cited as out-of-envelope offline tagger in BENCHMARKS.md."
+        },
+        {
+          "name": "PANNs CNN14 (MIT, ~81M params, ~327 MB FP32)",
+          "status": "Not benchmarked in BENCHMARKS.md",
+          "reason_and_note": "Non-streaming 2020 AudioSet tagger strictly dominated on both AudioSet mAP and CPU latency by CED-Tiny (already benchmarked in BENCHMARKS.md Sec. 4); should be explicitly noted."
+        },
+        {
+          "name": "LiveKit turn-detector / Cloud BVC (Krisp)",
+          "status": "Cloud BVC is closed-source commercial; LiveKit EOU turn-detector is text-only (post-ASR)."
+        }
+      ]
+    }
+  }
+}

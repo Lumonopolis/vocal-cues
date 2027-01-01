@@ -1,0 +1,407 @@
+{
+  "summary": {
+    "int8_size_mib": 2.437,
+    "int8_ms_per_20ms_1core": 0.28,
+    "vs_non_laughter_cut_silero_64ms_pct": 96.54,
+    "vs_non_laughter_cut_silero_160ms_pct": 98.09,
+    "vs_non_laughter_cut_ten_64ms_pct": 97.96,
+    "music_singing_cut_silero_64ms_pct": 82.76,
+    "music_singing_cut_silero_160ms_pct": 87.5,
+    "music_singing_cut_ten_64ms_pct": 92.18,
+    "music_singing_cut_ten_160ms_pct": 94.38,
+    "crying_sobbing_silero_64ms_pct": 9.52,
+    "crying_sobbing_ten_64ms_pct": 23.81,
+    "non_speech_alert_silero_64ms_pct": 3.0,
+    "non_speech_alert_ten_64ms_pct": 3.0,
+    "clean_speech_400_kept_silero_64ms_pct": 99.75,
+    "clean_speech_400_kept_ten_64ms_pct": 99.75,
+    "clean_speech_delay_median_ms": 32.0,
+    "clean_speech_delay_p95_ms": 259.2,
+    "unseen_openrir_200_kept_silero_64ms_pct": 98.49,
+    "unseen_openrir_200_kept_ten_64ms_pct": 98.5,
+    "unseen_openrir_8khz_200_kept_silero_64ms_pct": 97.93,
+    "speech_over_music_100_kept_silero_64ms_pct": 99.0,
+    "speech_over_music_100_kept_ten_64ms_pct": 99.0
+  },
+  "categories": {
+    "vs_full_cough": {
+      "n": 598,
+      "pct": {
+        "silero_64": 65.89,
+        "silero_160": 40.97,
+        "silero_vc_64": 1.67,
+        "silero_vc_160": 1.17,
+        "ten_64": 99.33,
+        "ten_160": 96.15,
+        "ten_vc_64": 1.84,
+        "ten_vc_160": 1.0
+      }
+    },
+    "vs_full_laughter": {
+      "n": 599,
+      "pct": {
+        "silero_64": 93.82,
+        "silero_160": 85.14,
+        "silero_vc_64": 83.47,
+        "silero_vc_160": 72.29,
+        "ten_64": 99.83,
+        "ten_160": 98.5,
+        "ten_vc_64": 94.16,
+        "ten_vc_160": 90.82
+      }
+    },
+    "vs_full_sigh": {
+      "n": 598,
+      "pct": {
+        "silero_64": 64.21,
+        "silero_160": 52.51,
+        "silero_vc_64": 3.01,
+        "silero_vc_160": 1.51,
+        "ten_64": 94.48,
+        "ten_160": 88.46,
+        "ten_vc_64": 2.68,
+        "ten_vc_160": 1.51
+      }
+    },
+    "vs_full_sneeze": {
+      "n": 598,
+      "pct": {
+        "silero_64": 78.6,
+        "silero_160": 66.72,
+        "silero_vc_64": 3.51,
+        "silero_vc_160": 1.17,
+        "ten_64": 97.83,
+        "ten_160": 93.31,
+        "ten_vc_64": 2.84,
+        "ten_vc_160": 1.51
+      }
+    },
+    "vs_full_sniff": {
+      "n": 599,
+      "pct": {
+        "silero_64": 36.39,
+        "silero_160": 14.69,
+        "silero_vc_64": 1.5,
+        "silero_vc_160": 0.33,
+        "ten_64": 76.13,
+        "ten_160": 57.26,
+        "ten_vc_64": 0.83,
+        "ten_vc_160": 0.33
+      }
+    },
+    "vs_full_throat_clearing": {
+      "n": 599,
+      "pct": {
+        "silero_64": 78.8,
+        "silero_160": 61.44,
+        "silero_vc_64": 1.5,
+        "silero_vc_160": 0.33,
+        "ten_64": 99.67,
+        "ten_160": 98.0,
+        "ten_vc_64": 1.34,
+        "ten_vc_160": 0.67
+      }
+    },
+    "fsd_cough": {
+      "n": 50,
+      "pct": {
+        "silero_64": 64.0,
+        "silero_160": 36.0,
+        "silero_vc_64": 0.0,
+        "silero_vc_160": 0.0,
+        "ten_64": 92.0,
+        "ten_160": 88.0,
+        "ten_vc_64": 4.0,
+        "ten_vc_160": 0.0
+      }
+    },
+    "fsd_sneeze": {
+      "n": 45,
+      "pct": {
+        "silero_64": 77.78,
+        "silero_160": 68.89,
+        "silero_vc_64": 6.67,
+        "silero_vc_160": 2.22,
+        "ten_64": 100.0,
+        "ten_160": 100.0,
+        "ten_vc_64": 8.89,
+        "ten_vc_160": 4.44
+      }
+    },
+    "fsd_sigh_gasp": {
+      "n": 50,
+      "pct": {
+        "silero_64": 44.0,
+        "silero_160": 18.0,
+        "silero_vc_64": 0.0,
+        "silero_vc_160": 0.0,
+        "ten_64": 90.0,
+        "ten_160": 88.0,
+        "ten_vc_64": 2.0,
+        "ten_vc_160": 0.0
+      }
+    },
+    "fsd_breathing": {
+      "n": 50,
+      "pct": {
+        "silero_64": 26.0,
+        "silero_160": 8.0,
+        "silero_vc_64": 0.0,
+        "silero_vc_160": 0.0,
+        "ten_64": 66.0,
+        "ten_160": 64.0,
+        "ten_vc_64": 0.0,
+        "ten_vc_160": 0.0
+      }
+    },
+    "fsd_crying_sobbing": {
+      "n": 21,
+      "pct": {
+        "silero_64": 28.57,
+        "silero_160": 23.81,
+        "silero_vc_64": 9.52,
+        "silero_vc_160": 9.52,
+        "ten_64": 90.48,
+        "ten_160": 90.48,
+        "ten_vc_64": 23.81,
+        "ten_vc_160": 19.05
+      }
+    },
+    "dog_bark": {
+      "n": 50,
+      "pct": {
+        "silero_64": 22.0,
+        "silero_160": 10.0,
+        "silero_vc_64": 6.0,
+        "silero_vc_160": 2.0,
+        "ten_64": 82.0,
+        "ten_160": 82.0,
+        "ten_vc_64": 4.0,
+        "ten_vc_160": 2.0
+      }
+    },
+    "alarm_siren": {
+      "n": 50,
+      "pct": {
+        "silero_64": 8.0,
+        "silero_160": 4.0,
+        "silero_vc_64": 0.0,
+        "silero_vc_160": 0.0,
+        "ten_64": 50.0,
+        "ten_160": 46.0,
+        "ten_vc_64": 2.0,
+        "ten_vc_160": 2.0
+      }
+    },
+    "singing": {
+      "n": 50,
+      "pct": {
+        "silero_64": 76.0,
+        "silero_160": 62.0,
+        "silero_vc_64": 12.0,
+        "silero_vc_160": 8.0,
+        "ten_64": 98.0,
+        "ten_160": 98.0,
+        "ten_vc_64": 12.0,
+        "ten_vc_160": 10.0
+      }
+    },
+    "piano": {
+      "n": 50,
+      "pct": {
+        "silero_64": 16.0,
+        "silero_160": 8.0,
+        "silero_vc_64": 6.0,
+        "silero_vc_160": 2.0,
+        "ten_64": 54.0,
+        "ten_160": 44.0,
+        "ten_vc_64": 6.0,
+        "ten_vc_160": 0.0
+      }
+    },
+    "guitar": {
+      "n": 50,
+      "pct": {
+        "silero_64": 22.0,
+        "silero_160": 16.0,
+        "silero_vc_64": 2.0,
+        "silero_vc_160": 0.0,
+        "ten_64": 68.0,
+        "ten_160": 58.0,
+        "ten_vc_64": 0.0,
+        "ten_vc_160": 0.0
+      }
+    },
+    "keyboard_typing": {
+      "n": 50,
+      "pct": {
+        "silero_64": 2.0,
+        "silero_160": 0.0,
+        "silero_vc_64": 0.0,
+        "silero_vc_160": 0.0,
+        "ten_64": 14.0,
+        "ten_160": 2.0,
+        "ten_vc_64": 0.0,
+        "ten_vc_160": 0.0
+      }
+    },
+    "door_slam": {
+      "n": 50,
+      "pct": {
+        "silero_64": 6.0,
+        "silero_160": 4.0,
+        "silero_vc_64": 2.0,
+        "silero_vc_160": 0.0,
+        "ten_64": 42.0,
+        "ten_160": 22.0,
+        "ten_vc_64": 0.0,
+        "ten_vc_160": 0.0
+      }
+    },
+    "doorbell": {
+      "n": 24,
+      "pct": {
+        "silero_64": 0.0,
+        "silero_160": 0.0,
+        "silero_vc_64": 0.0,
+        "silero_vc_160": 0.0,
+        "ten_64": 33.33,
+        "ten_160": 25.0,
+        "ten_vc_64": 0.0,
+        "ten_vc_160": 0.0
+      }
+    },
+    "mic_tap_knock": {
+      "n": 50,
+      "pct": {
+        "silero_64": 4.0,
+        "silero_160": 0.0,
+        "silero_vc_64": 0.0,
+        "silero_vc_160": 0.0,
+        "ten_64": 34.0,
+        "ten_160": 8.0,
+        "ten_vc_64": 2.0,
+        "ten_vc_160": 0.0
+      }
+    },
+    "applause_clapping": {
+      "n": 50,
+      "pct": {
+        "silero_64": 2.0,
+        "silero_160": 0.0,
+        "silero_vc_64": 0.0,
+        "silero_vc_160": 0.0,
+        "ten_64": 24.0,
+        "ten_160": 10.0,
+        "ten_vc_64": 0.0,
+        "ten_vc_160": 0.0
+      }
+    },
+    "finger_snapping": {
+      "n": 50,
+      "pct": {
+        "silero_64": 0.0,
+        "silero_160": 0.0,
+        "silero_vc_64": 0.0,
+        "silero_vc_160": 0.0,
+        "ten_64": 8.0,
+        "ten_160": 0.0,
+        "ten_vc_64": 0.0,
+        "ten_vc_160": 0.0
+      }
+    },
+    "musan_music_instr": {
+      "n": 50,
+      "pct": {
+        "silero_64": 26.0,
+        "silero_160": 16.0,
+        "silero_vc_64": 2.0,
+        "silero_vc_160": 2.0,
+        "ten_64": 64.0,
+        "ten_160": 56.0,
+        "ten_vc_64": 4.0,
+        "ten_vc_160": 4.0
+      }
+    },
+    "musan_music_vocal": {
+      "n": 50,
+      "pct": {
+        "silero_64": 34.0,
+        "silero_160": 26.0,
+        "silero_vc_64": 8.0,
+        "silero_vc_160": 4.0,
+        "ten_64": 74.0,
+        "ten_160": 64.0,
+        "ten_vc_64": 6.0,
+        "ten_vc_160": 4.0
+      }
+    },
+    "SPEECH_clean_400": {
+      "n": 400,
+      "pct": {
+        "silero_64": 100.0,
+        "silero_160": 100.0,
+        "silero_vc_64": 99.75,
+        "silero_vc_160": 99.5,
+        "ten_64": 100.0,
+        "ten_160": 100.0,
+        "ten_vc_64": 99.75,
+        "ten_vc_160": 99.5
+      }
+    },
+    "SPEECH_unseen_openrir_200": {
+      "n": 200,
+      "pct": {
+        "silero_64": 99.5,
+        "silero_160": 99.5,
+        "silero_vc_64": 98.0,
+        "silero_vc_160": 96.5,
+        "ten_64": 100.0,
+        "ten_160": 100.0,
+        "ten_vc_64": 98.5,
+        "ten_vc_160": 97.5
+      }
+    },
+    "SPEECH_openrir_8khz_200": {
+      "n": 200,
+      "pct": {
+        "silero_64": 96.5,
+        "silero_160": 94.5,
+        "silero_vc_64": 94.5,
+        "silero_vc_160": 92.5,
+        "ten_64": 97.5,
+        "ten_160": 96.0,
+        "ten_vc_64": 94.5,
+        "ten_vc_160": 91.0
+      }
+    },
+    "SPEECH_over_musan_music_100": {
+      "n": 100,
+      "pct": {
+        "silero_64": 100.0,
+        "silero_160": 100.0,
+        "silero_vc_64": 99.0,
+        "silero_vc_160": 99.0,
+        "ten_64": 100.0,
+        "ten_160": 100.0,
+        "ten_vc_64": 99.0,
+        "ten_vc_160": 99.0
+      }
+    }
+  },
+  "calibration": {
+    "class_thresholds": {
+      "cough": 0.06,
+      "sigh": 0.14,
+      "throat_clearing": 0.06,
+      "sneeze": 0.06,
+      "sniff": 0.08,
+      "breathing": 0.16,
+      "music_singing": 0.16,
+      "crying_sobbing": 0.08,
+      "non_speech_alert": 0.18
+    },
+    "speech_confirm_threshold": 0.63,
+    "speech_override_threshold": 0.86
+  }
+}

@@ -1,4 +1,4 @@
-name: Deploy Showcase Player to GitHub Pages
+name: Deploy Playground & Showcase to GitHub Pages
 
 on:
   push:
@@ -23,15 +23,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Stage static showcase watch site
+      - name: Stage zero-ORT WASM Playground and 30 s Showcase Player
         run: |
-          mkdir -p _site/showcase _site/assets
+          mkdir -p _site/audio _site/assets _site/showcase
+          cp playground/index.html _site/index.html
+          cp playground/style.css _site/style.css
+          cp playground/app.js _site/app.js
+          cp playground/clips.json _site/clips.json
+          cp playground/audio/*.wav _site/audio/
+          cp packages/vocal-cues-web/wasm/vocal_cues_kernel.wasm _site/assets/vocal_cues_kernel.wasm
+          curl -fsSL -o _site/assets/vocal_cues_v02_q8.vcbin \
+            https://huggingface.co/Lumonopolis/vocal-cues/resolve/main/vocal_cues_v02_q8.vcbin
+          echo "d826c1bd56e2177bc29597460f17cf7ee410c1f477518025b5518716e4356cfc  _site/assets/vocal_cues_v02_q8.vcbin" | sha256sum -c -
           cp docs/showcase/index.html _site/showcase/index.html
-          printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=showcase/"><title>vocal-cues Showcase</title>\n' > _site/index.html
           cp docs/assets/vocal-cues.mp4 _site/assets/vocal-cues.mp4
-          cp docs/assets/pipecat-demo.mp4 _site/assets/pipecat-demo.mp4
           cp docs/assets/vocal-cues.vtt _site/assets/vocal-cues.vtt
-          cp docs/assets/vocal-cues-hero.png _site/assets/vocal-cues-hero.png
+          cp docs/assets/vocal-cues.jpg _site/assets/vocal-cues.jpg
+          cp docs/assets/vocal-cues-hero.webp _site/assets/vocal-cues-hero.webp
+          if [ -f docs/assets/pipecat-demo.mp4 ]; then
+            cp docs/assets/pipecat-demo.mp4 _site/assets/pipecat-demo.mp4
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

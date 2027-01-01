@@ -1,0 +1,1320 @@
+{
+  "schema_version": "causal-gate-ablation-v1",
+  "base_commit": "579e7aa",
+  "zero_test_leakage_guard": {
+    "design_and_threshold_splits": [
+      "vocalsound/manifest_val.json",
+      "librispeech/manifest_dev_clean.json",
+      "ami/manifest_val.json",
+      "musan_music/manifest_val.json",
+      "fsd50k/manifest_val.json",
+      "rirs_val/manifest.json"
+    ],
+    "held_out_eval_only_splits": [
+      "bargein-torture-v1 (440 scenarios, manifest_sha256_16=43cc32387e288889)",
+      "5,331-clip held-out Gate-1 (PYTHONHASHSEED=0)",
+      "LibriSpeech test_clean (40 clips) vs AMI test (40 clips) clean-turn split"
+    ]
+  },
+  "causal_state_machine": {
+    "stage1_silence_gru_reset": {
+      "frames": 8,
+      "duration_ms": 160,
+      "rms_floor": 0.005,
+      "rms_floor_dbfs": -46.0,
+      "cue_mask_hex": "0x37E",
+      "cue_trigger_min": 0.35,
+      "speech_disarm": "sp >= 0.75 and mx_imp_cue < 0.08",
+      "scope": "zeros gru_h only (preserves ConvNeXt dilated ring, STFT pcm_buf, and Stage-2 cue_seen)"
+    },
+    "stage2_idle_full_reset": {
+      "frames": 25,
+      "duration_ms": 500,
+      "condition": "mx_sup_cue < 0.05 and sp < 0.15",
+      "scope": "full vc_reset_model_state (gru_h + ring_data + ring_pos)"
+    },
+    "hysteresis_off_hangover_release": {
+      "moderate_speech_threshold": 0.75,
+      "off_ratio": 0.5,
+      "high_speech_threshold": 0.84,
+      "music_protected_by_off_ratio_only": true
+    },
+    "silence_armed_onset_ramp": {
+      "arm_quiet_frames": 4,
+      "arm_quiet_rms": 0.012,
+      "disarm_non_speech_rms": 0.025,
+      "chunk1_speech_confirm": 0.5,
+      "chunk1_strong_impulsive_clamp": 0.18,
+      "chunk1_strong_music_clamp": 0.35,
+      "chunk2_music_only_defer_speech": 0.68,
+      "chunk2_speech_rise_min": 0.03,
+      "chunk2_impulsive_defer": false
+    },
+    "stream_struct_bytes_unchanged": {
+      "q4_v4": 18000,
+      "q4q8_v4": 32384,
+      "q8_v3": 32384
+    }
+  },
+  "artifacts": {
+    "wasm_bytes": 35091,
+    "wasm_kib": 34.27,
+    "wasm_gzip9_bytes": 13944,
+    "wasm_gzip9_kib": 13.62,
+    "native_dylib_bytes": 84608,
+    "wheel_bytes": 97564,
+    "wheel_kib": 95.28,
+    "q4_wheel_plus_vcbin_kib": 953.53
+  },
+  "forensic_root_cause_audit": {
+    "turn_taking_latency_clean_source_composition": {
+      "ami": 40
+    },
+    "missed_ami_turns_3_of_40": [
+      {
+        "suite_index": 16,
+        "clip": "ami_test_00041.wav",
+        "dataset": "ami",
+        "max_speech_prob": 0.866,
+        "median_speech_prob": 0.345,
+        "dominant_cue": "music_singing",
+        "dominant_cue_mean": 0.429,
+        "dominant_cue_max": 0.963,
+        "human_audio_audit": "Exaggerated high-pitched falsetto/sing-song male speech + giggle; model-acoustic music_singing confusion (0.963 max).",
+        "category": "model_acoustic_wall"
+      },
+      {
+        "suite_index": 17,
+        "clip": "ami_test_00042.wav",
+        "dataset": "ami",
+        "max_speech_prob": 0.688,
+        "median_speech_prob": 0.269,
+        "dominant_cue": "music_singing",
+        "dominant_cue_mean": 0.619,
+        "dominant_cue_max": 0.854,
+        "human_audio_audit": "Soft distant murmur behind room drone; low sp (0.269 median) + room-colored music_singing (0.854 max).",
+        "category": "model_acoustic_wall"
+      },
+      {
+        "suite_index": 38,
+        "clip": "ami_test_00064.wav",
+        "dataset": "ami",
+        "max_speech_prob": 0.787,
+        "median_speech_prob": 0.577,
+        "dominant_cue": "throat_clearing",
+        "dominant_cue_mean": 0.392,
+        "dominant_cue_max": 0.82,
+        "human_audio_audit": "Literal throat-clearing/groan with zero spoken words; ground-truth AMI label noise (vocal-cues correctly suppressed at throat_clearing=0.820).",
+        "category": "ground_truth_label_noise"
+      }
+    ],
+    "laughter_160ms_dropped_3_of_20": [
+      {
+        "suite_index": 0,
+        "clip": "f1349_1_laughter.wav",
+        "active_raw_sup_frame_counts": {
+          "music_singing": 7,
+          "sneeze": 39,
+          "sigh": 13,
+          "breathing": 6,
+          "throat_clearing": 6,
+          "sniff": 4,
+          "cough": 5
+        },
+        "active_raw_sup_peaks": {
+          "music_singing": 0.25,
+          "sneeze": 0.339,
+          "sigh": 0.196,
+          "breathing": 0.204,
+          "throat_clearing": 0.074,
+          "sniff": 0.119,
+          "cough": 0.079
+        }
+      },
+      {
+        "suite_index": 6,
+        "clip": "m0431_0_laughter.wav",
+        "active_raw_sup_frame_counts": {
+          "cough": 14,
+          "throat_clearing": 15,
+          "music_singing": 1,
+          "sneeze": 8
+        },
+        "active_raw_sup_peaks": {
+          "cough": 0.135,
+          "throat_clearing": 0.226,
+          "music_singing": 0.233,
+          "sneeze": 0.114
+        }
+      },
+      {
+        "suite_index": 14,
+        "clip": "m2041_0_laughter.wav",
+        "active_raw_sup_frame_counts": {
+          "cough": 13,
+          "throat_clearing": 13,
+          "music_singing": 2
+        },
+        "active_raw_sup_peaks": {
+          "cough": 0.234,
+          "throat_clearing": 0.347,
+          "music_singing": 0.287
+        }
+      }
+    ],
+    "laughter_root_cause": "All 3 dropped laughter clips emit 13-39 peak single-class active raw suppressible frames (28-80 total class-frame hits across classes; sneeze=0.339, cough=0.135-0.234, throat_clearing=0.226-0.347); validation (raw_l, other_max) distributions overlap identically across vs_laugh, vs_nl, and crying, proving a model-acoustic chuckle/cough overlap for v0.3.0 training rather than gate hysteresis."
+  },
+  "clean_turn_close_mic_vs_meeting_room": {
+    "LibriSpeech_test_clean_40_close_mic": {
+      "baseline_v02_q8": {
+        "kept_vc": 40,
+        "kept_silero": 40,
+        "silero_p50_ms": 52.0,
+        "vc_p50_ms": 116.0,
+        "vc_p95_ms": 412.0,
+        "added_p50_ms": 64.0,
+        "added_mean_ms": 68.0,
+        "zero_added_pct": 25.0,
+        "within_150ms_pct": 77.5
+      },
+      "causal_gate_q8": {
+        "kept_vc": 40,
+        "kept_silero": 40,
+        "silero_p50_ms": 52.0,
+        "vc_p50_ms": 84.0,
+        "vc_p95_ms": 344.8,
+        "added_p50_ms": 0.0,
+        "added_mean_ms": 25.6,
+        "zero_added_pct": 52.5,
+        "within_150ms_pct": 82.5
+      },
+      "causal_gate_q4q8": {
+        "kept_vc": 40,
+        "kept_silero": 40,
+        "silero_p50_ms": 52.0,
+        "vc_p50_ms": 84.0,
+        "vc_p95_ms": 344.8,
+        "added_p50_ms": 0.0,
+        "added_mean_ms": 24.8,
+        "zero_added_pct": 52.5,
+        "within_150ms_pct": 82.5
+      },
+      "causal_gate_q4": {
+        "kept_vc": 40,
+        "kept_silero": 40,
+        "silero_p50_ms": 52.0,
+        "vc_p50_ms": 84.0,
+        "vc_p95_ms": 344.8,
+        "added_p50_ms": 0.0,
+        "added_mean_ms": 24.0,
+        "zero_added_pct": 62.5,
+        "within_150ms_pct": 82.5
+      }
+    },
+    "AMI_test_40_torture_s4a_meeting": {
+      "baseline_v02_q8": {
+        "kept_vc": 37,
+        "kept_silero": 40,
+        "silero_p50_ms": 52.0,
+        "vc_p50_ms": 116.0,
+        "vc_p95_ms": 384.8,
+        "added_p50_ms": 64.0,
+        "added_mean_ms": 115.9,
+        "zero_added_pct": 24.3,
+        "within_150ms_pct": 64.9
+      },
+      "causal_gate_q8": {
+        "kept_vc": 37,
+        "kept_silero": 40,
+        "silero_p50_ms": 52.0,
+        "vc_p50_ms": 116.0,
+        "vc_p95_ms": 359.2,
+        "added_p50_ms": 32.0,
+        "added_mean_ms": 90.8,
+        "zero_added_pct": 45.9,
+        "within_150ms_pct": 73.0
+      },
+      "causal_gate_q4q8": {
+        "kept_vc": 37,
+        "kept_silero": 40,
+        "silero_p50_ms": 52.0,
+        "vc_p50_ms": 116.0,
+        "vc_p95_ms": 359.2,
+        "added_p50_ms": 32.0,
+        "added_mean_ms": 87.4,
+        "zero_added_pct": 45.9,
+        "within_150ms_pct": 73.0
+      },
+      "causal_gate_q4": {
+        "kept_vc": 37,
+        "kept_silero": 40,
+        "silero_p50_ms": 52.0,
+        "vc_p50_ms": 116.0,
+        "vc_p95_ms": 359.2,
+        "added_p50_ms": 32.0,
+        "added_mean_ms": 89.9,
+        "zero_added_pct": 48.6,
+        "within_150ms_pct": 73.0
+      }
+    }
+  },
+  "torture_440_before_after": {
+    "cough_prespeech_bleed": {
+      "silero_raw": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 52.5,
+        "onset_latency_p50_ms": 77.9,
+        "onset_latency_p90_ms": 97.7,
+        "onset_latency_p95_ms": 110.6,
+        "onset_within_150ms_pct": 100.0
+      },
+      "ten_raw": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 100.0,
+        "onset_latency_p50_ms": 77.5,
+        "onset_latency_p90_ms": 92.4,
+        "onset_latency_p95_ms": 94.1,
+        "onset_within_150ms_pct": 100.0
+      },
+      "before_579e7aa_silero_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "onset_latency_p50_ms": 200.5,
+        "onset_latency_p90_ms": 351.6,
+        "onset_latency_p95_ms": 438.4,
+        "onset_within_150ms_pct": 5.0
+      },
+      "after_causal_gate_silero_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "onset_latency_p50_ms": 93.8,
+        "onset_latency_p90_ms": 152.7,
+        "onset_latency_p95_ms": 241.1,
+        "onset_within_150ms_pct": 87.5
+      },
+      "before_579e7aa_silero_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "onset_latency_p50_ms": 195.0,
+        "onset_latency_p90_ms": 360.3,
+        "onset_latency_p95_ms": 438.4,
+        "onset_within_150ms_pct": 5.0
+      },
+      "after_causal_gate_silero_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "onset_latency_p50_ms": 93.8,
+        "onset_latency_p90_ms": 152.7,
+        "onset_latency_p95_ms": 242.7,
+        "onset_within_150ms_pct": 87.5
+      },
+      "before_579e7aa_silero_q4": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "onset_latency_p50_ms": 206.0,
+        "onset_latency_p90_ms": 360.3,
+        "onset_latency_p95_ms": 436.8,
+        "onset_within_150ms_pct": 5.0
+      },
+      "after_causal_gate_silero_q4": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "onset_latency_p50_ms": 93.8,
+        "onset_latency_p90_ms": 152.7,
+        "onset_latency_p95_ms": 244.3,
+        "onset_within_150ms_pct": 87.5
+      },
+      "before_579e7aa_ten_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "onset_latency_p50_ms": 205.5,
+        "onset_latency_p90_ms": 360.3,
+        "onset_latency_p95_ms": 438.4,
+        "onset_within_150ms_pct": 2.5
+      },
+      "after_causal_gate_ten_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "onset_latency_p50_ms": 100.3,
+        "onset_latency_p90_ms": 168.7,
+        "onset_latency_p95_ms": 242.7,
+        "onset_within_150ms_pct": 87.5
+      },
+      "before_579e7aa_ten_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "onset_latency_p50_ms": 206.0,
+        "onset_latency_p90_ms": 358.7,
+        "onset_latency_p95_ms": 438.4,
+        "onset_within_150ms_pct": 2.5
+      },
+      "after_causal_gate_ten_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "onset_latency_p50_ms": 100.3,
+        "onset_latency_p90_ms": 168.7,
+        "onset_latency_p95_ms": 241.9,
+        "onset_within_150ms_pct": 87.5
+      }
+    },
+    "cough_midsentence_overlap": {
+      "silero_raw": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 100.0,
+        "onset_latency_p50_ms": 76.0,
+        "onset_latency_p90_ms": 108.0,
+        "onset_latency_p95_ms": 184.8,
+        "onset_within_150ms_pct": 92.5
+      },
+      "ten_raw": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 100.0,
+        "onset_latency_p50_ms": 76.0,
+        "onset_latency_p90_ms": 93.6,
+        "onset_latency_p95_ms": 109.6,
+        "onset_within_150ms_pct": 97.5
+      },
+      "before_579e7aa_silero_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 95.0,
+        "onset_latency_p50_ms": 124.0,
+        "onset_latency_p90_ms": 303.2,
+        "onset_latency_p95_ms": 461.6,
+        "onset_within_150ms_pct": 70.0
+      },
+      "after_causal_gate_silero_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 95.0,
+        "onset_latency_p50_ms": 76.0,
+        "onset_latency_p90_ms": 242.4,
+        "onset_latency_p95_ms": 461.6,
+        "onset_within_150ms_pct": 77.5
+      },
+      "before_579e7aa_silero_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 95.0,
+        "onset_latency_p50_ms": 140.0,
+        "onset_latency_p90_ms": 303.2,
+        "onset_latency_p95_ms": 461.6,
+        "onset_within_150ms_pct": 70.0
+      },
+      "after_causal_gate_silero_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 95.0,
+        "onset_latency_p50_ms": 76.0,
+        "onset_latency_p90_ms": 178.4,
+        "onset_latency_p95_ms": 461.6,
+        "onset_within_150ms_pct": 82.5
+      },
+      "before_579e7aa_silero_q4": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 97.5,
+        "onset_latency_p50_ms": 140.0,
+        "onset_latency_p90_ms": 303.2,
+        "onset_latency_p95_ms": 461.6,
+        "onset_within_150ms_pct": 72.5
+      },
+      "after_causal_gate_silero_q4": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 97.5,
+        "onset_latency_p50_ms": 76.0,
+        "onset_latency_p90_ms": 178.4,
+        "onset_latency_p95_ms": 461.6,
+        "onset_within_150ms_pct": 82.5
+      },
+      "before_579e7aa_ten_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 97.5,
+        "onset_latency_p50_ms": 140.0,
+        "onset_latency_p90_ms": 303.2,
+        "onset_latency_p95_ms": 476.8,
+        "onset_within_150ms_pct": 55.0
+      },
+      "after_causal_gate_ten_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 97.5,
+        "onset_latency_p50_ms": 92.0,
+        "onset_latency_p90_ms": 194.4,
+        "onset_latency_p95_ms": 476.8,
+        "onset_within_150ms_pct": 67.5
+      },
+      "before_579e7aa_ten_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 97.5,
+        "onset_latency_p50_ms": 124.0,
+        "onset_latency_p90_ms": 303.2,
+        "onset_latency_p95_ms": 476.8,
+        "onset_within_150ms_pct": 57.5
+      },
+      "after_causal_gate_ten_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 97.5,
+        "onset_latency_p50_ms": 92.0,
+        "onset_latency_p90_ms": 256.8,
+        "onset_latency_p95_ms": 476.8,
+        "onset_within_150ms_pct": 62.5
+      }
+    },
+    "turn_taking_latency_clean": {
+      "silero_raw": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "onset_latency_p50_ms": 52.0,
+        "onset_latency_p90_ms": 84.0,
+        "onset_latency_p95_ms": 88.8,
+        "onset_within_150ms_pct": 95.0
+      },
+      "ten_raw": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "onset_latency_p50_ms": 52.0,
+        "onset_latency_p90_ms": 85.6,
+        "onset_latency_p95_ms": 104.8,
+        "onset_within_150ms_pct": 95.0
+      },
+      "before_579e7aa_silero_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 116.0,
+        "onset_latency_p90_ms": 301.6,
+        "onset_latency_p95_ms": 384.8,
+        "onset_within_150ms_pct": 64.86
+      },
+      "after_causal_gate_silero_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 116.0,
+        "onset_latency_p90_ms": 288.8,
+        "onset_latency_p95_ms": 359.2,
+        "onset_within_150ms_pct": 72.97
+      },
+      "before_579e7aa_silero_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 116.0,
+        "onset_latency_p90_ms": 301.6,
+        "onset_latency_p95_ms": 384.8,
+        "onset_within_150ms_pct": 64.86
+      },
+      "after_causal_gate_silero_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 116.0,
+        "onset_latency_p90_ms": 288.8,
+        "onset_latency_p95_ms": 359.2,
+        "onset_within_150ms_pct": 72.97
+      },
+      "before_579e7aa_silero_q4": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 116.0,
+        "onset_latency_p90_ms": 301.6,
+        "onset_latency_p95_ms": 384.8,
+        "onset_within_150ms_pct": 64.86
+      },
+      "after_causal_gate_silero_q4": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 116.0,
+        "onset_latency_p90_ms": 288.8,
+        "onset_latency_p95_ms": 359.2,
+        "onset_within_150ms_pct": 72.97
+      },
+      "before_579e7aa_ten_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 132.0,
+        "onset_latency_p90_ms": 282.4,
+        "onset_latency_p95_ms": 346.4,
+        "onset_within_150ms_pct": 64.86
+      },
+      "after_causal_gate_ten_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 132.0,
+        "onset_latency_p90_ms": 282.4,
+        "onset_latency_p95_ms": 314.4,
+        "onset_within_150ms_pct": 70.27
+      },
+      "before_579e7aa_ten_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 132.0,
+        "onset_latency_p90_ms": 301.6,
+        "onset_latency_p95_ms": 388.0,
+        "onset_within_150ms_pct": 64.86
+      },
+      "after_causal_gate_ten_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 116.0,
+        "onset_latency_p90_ms": 288.8,
+        "onset_latency_p95_ms": 362.4,
+        "onset_within_150ms_pct": 70.27
+      }
+    },
+    "turn_taking_latency_reverb": {
+      "silero_raw": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 97.5,
+        "trigger_rate_160ms_pct": 95.0,
+        "onset_latency_p50_ms": 52.0,
+        "onset_latency_p90_ms": 90.4,
+        "onset_latency_p95_ms": 151.2,
+        "onset_within_150ms_pct": 94.87
+      },
+      "ten_raw": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "onset_latency_p50_ms": 52.0,
+        "onset_latency_p90_ms": 135.2,
+        "onset_latency_p95_ms": 257.6,
+        "onset_within_150ms_pct": 90.0
+      },
+      "before_579e7aa_silero_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 292.0,
+        "onset_latency_p90_ms": 1124.0,
+        "onset_latency_p95_ms": 1252.0,
+        "onset_within_150ms_pct": 27.78
+      },
+      "after_causal_gate_silero_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 244.0,
+        "onset_latency_p90_ms": 948.0,
+        "onset_latency_p95_ms": 1308.0,
+        "onset_within_150ms_pct": 33.33
+      },
+      "before_579e7aa_silero_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 292.0,
+        "onset_latency_p90_ms": 1108.0,
+        "onset_latency_p95_ms": 1252.0,
+        "onset_within_150ms_pct": 27.78
+      },
+      "after_causal_gate_silero_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 276.0,
+        "onset_latency_p90_ms": 932.0,
+        "onset_latency_p95_ms": 1316.0,
+        "onset_within_150ms_pct": 33.33
+      },
+      "before_579e7aa_silero_q4": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 308.0,
+        "onset_latency_p90_ms": 1124.0,
+        "onset_latency_p95_ms": 1284.0,
+        "onset_within_150ms_pct": 30.56
+      },
+      "after_causal_gate_silero_q4": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 244.0,
+        "onset_latency_p90_ms": 932.0,
+        "onset_latency_p95_ms": 1284.0,
+        "onset_within_150ms_pct": 36.11
+      },
+      "before_579e7aa_ten_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 95.0,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 324.0,
+        "onset_latency_p90_ms": 1255.2,
+        "onset_latency_p95_ms": 1448.8,
+        "onset_within_150ms_pct": 26.32
+      },
+      "after_causal_gate_ten_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 95.0,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 308.0,
+        "onset_latency_p90_ms": 1328.8,
+        "onset_latency_p95_ms": 1462.4,
+        "onset_within_150ms_pct": 28.95
+      },
+      "before_579e7aa_ten_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 95.0,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 324.0,
+        "onset_latency_p90_ms": 1255.2,
+        "onset_latency_p95_ms": 1448.8,
+        "onset_within_150ms_pct": 26.32
+      },
+      "after_causal_gate_ten_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 95.0,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 308.0,
+        "onset_latency_p90_ms": 1328.8,
+        "onset_latency_p95_ms": 1462.4,
+        "onset_within_150ms_pct": 28.95
+      }
+    },
+    "tv_podcast_crosstalk_bg": {
+      "silero_raw": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 38.33,
+        "trigger_rate_160ms_pct": 25.0
+      },
+      "ten_raw": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 61.67,
+        "trigger_rate_160ms_pct": 51.67
+      },
+      "before_579e7aa_silero_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "after_causal_gate_silero_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "before_579e7aa_silero_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "after_causal_gate_silero_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "before_579e7aa_silero_q4": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "after_causal_gate_silero_q4": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "before_579e7aa_ten_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "after_causal_gate_ten_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "before_579e7aa_ten_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "after_causal_gate_ten_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      }
+    },
+    "tv_podcast_user_bargein": {
+      "silero_raw": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 23.33,
+        "onset_latency_p50_ms": 64.0,
+        "onset_latency_p90_ms": 96.0,
+        "onset_latency_p95_ms": 96.0,
+        "onset_within_150ms_pct": 96.67
+      },
+      "ten_raw": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 35.0,
+        "onset_latency_p50_ms": 96.0,
+        "onset_latency_p90_ms": 225.6,
+        "onset_latency_p95_ms": 258.4,
+        "onset_within_150ms_pct": 78.33
+      },
+      "before_579e7aa_silero_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 192.0,
+        "onset_latency_p90_ms": 518.4,
+        "onset_latency_p95_ms": 867.2,
+        "onset_within_150ms_pct": 18.64
+      },
+      "after_causal_gate_silero_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 192.0,
+        "onset_latency_p90_ms": 492.8,
+        "onset_latency_p95_ms": 867.2,
+        "onset_within_150ms_pct": 25.42
+      },
+      "before_579e7aa_silero_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 192.0,
+        "onset_latency_p90_ms": 518.4,
+        "onset_latency_p95_ms": 806.4,
+        "onset_within_150ms_pct": 22.03
+      },
+      "after_causal_gate_silero_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 192.0,
+        "onset_latency_p90_ms": 518.4,
+        "onset_latency_p95_ms": 806.4,
+        "onset_within_150ms_pct": 28.81
+      },
+      "before_579e7aa_silero_q4": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 192.0,
+        "onset_latency_p90_ms": 550.4,
+        "onset_latency_p95_ms": 883.2,
+        "onset_within_150ms_pct": 16.95
+      },
+      "after_causal_gate_silero_q4": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 192.0,
+        "onset_latency_p90_ms": 550.4,
+        "onset_latency_p95_ms": 876.8,
+        "onset_within_150ms_pct": 22.03
+      },
+      "before_579e7aa_ten_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 192.0,
+        "onset_latency_p90_ms": 566.4,
+        "onset_latency_p95_ms": 822.4,
+        "onset_within_150ms_pct": 22.03
+      },
+      "after_causal_gate_ten_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 192.0,
+        "onset_latency_p90_ms": 566.4,
+        "onset_latency_p95_ms": 822.4,
+        "onset_within_150ms_pct": 27.12
+      },
+      "before_579e7aa_ten_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 192.0,
+        "onset_latency_p90_ms": 566.4,
+        "onset_latency_p95_ms": 883.2,
+        "onset_within_150ms_pct": 18.64
+      },
+      "after_causal_gate_ten_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 192.0,
+        "onset_latency_p90_ms": 566.4,
+        "onset_latency_p95_ms": 883.2,
+        "onset_within_150ms_pct": 25.42
+      }
+    },
+    "nonlaughter_bursts_suppress": {
+      "silero_raw": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 55.0,
+        "trigger_rate_160ms_pct": 50.0
+      },
+      "ten_raw": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 95.0
+      },
+      "before_579e7aa_silero_q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 5.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "after_causal_gate_silero_q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 5.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "before_579e7aa_silero_q4q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 0.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "after_causal_gate_silero_q4q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 0.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "before_579e7aa_silero_q4": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 0.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "after_causal_gate_silero_q4": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 0.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "before_579e7aa_ten_q4q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 0.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "after_causal_gate_ten_q4q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 0.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "before_579e7aa_ten_q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 5.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "after_causal_gate_ten_q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 5.0,
+        "trigger_rate_160ms_pct": 0.0
+      }
+    },
+    "laughter_preserved_control": {
+      "silero_raw": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 85.0,
+        "trigger_rate_160ms_pct": 85.0
+      },
+      "ten_raw": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0
+      },
+      "before_579e7aa_silero_q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 85.0,
+        "trigger_rate_160ms_pct": 70.0
+      },
+      "after_causal_gate_silero_q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 85.0,
+        "trigger_rate_160ms_pct": 70.0
+      },
+      "before_579e7aa_silero_q4q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 85.0,
+        "trigger_rate_160ms_pct": 70.0
+      },
+      "after_causal_gate_silero_q4q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 85.0,
+        "trigger_rate_160ms_pct": 70.0
+      },
+      "before_579e7aa_silero_q4": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 85.0,
+        "trigger_rate_160ms_pct": 70.0
+      },
+      "after_causal_gate_silero_q4": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 85.0,
+        "trigger_rate_160ms_pct": 70.0
+      },
+      "before_579e7aa_ten_q4q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0
+      },
+      "after_causal_gate_ten_q4q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0
+      },
+      "before_579e7aa_ten_q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0
+      },
+      "after_causal_gate_ten_q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0
+      }
+    },
+    "aec_residual_pure": {
+      "silero_raw": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 96.67,
+        "trigger_rate_160ms_pct": 90.0
+      },
+      "ten_raw": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 71.67,
+        "trigger_rate_160ms_pct": 50.0
+      },
+      "before_579e7aa_silero_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 80.0,
+        "trigger_rate_160ms_pct": 73.33
+      },
+      "after_causal_gate_silero_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 81.67,
+        "trigger_rate_160ms_pct": 73.33
+      },
+      "before_579e7aa_silero_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 78.33,
+        "trigger_rate_160ms_pct": 73.33
+      },
+      "after_causal_gate_silero_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 81.67,
+        "trigger_rate_160ms_pct": 73.33
+      },
+      "before_579e7aa_silero_q4": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 76.67,
+        "trigger_rate_160ms_pct": 71.67
+      },
+      "after_causal_gate_silero_q4": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 78.33,
+        "trigger_rate_160ms_pct": 71.67
+      },
+      "before_579e7aa_ten_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 35.0,
+        "trigger_rate_160ms_pct": 26.67
+      },
+      "after_causal_gate_ten_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 36.67,
+        "trigger_rate_160ms_pct": 28.33
+      },
+      "before_579e7aa_ten_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 36.67,
+        "trigger_rate_160ms_pct": 25.0
+      },
+      "after_causal_gate_ten_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 38.33,
+        "trigger_rate_160ms_pct": 26.67
+      }
+    },
+    "aec_residual_doubletalk": {
+      "silero_raw": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 90.0,
+        "onset_latency_p50_ms": 64.0,
+        "onset_latency_p90_ms": 67.2,
+        "onset_latency_p95_ms": 96.0,
+        "onset_within_150ms_pct": 96.67
+      },
+      "ten_raw": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 81.67,
+        "onset_latency_p50_ms": 80.0,
+        "onset_latency_p90_ms": 160.0,
+        "onset_latency_p95_ms": 179.2,
+        "onset_within_150ms_pct": 88.33
+      },
+      "before_579e7aa_silero_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 78.33,
+        "trigger_rate_160ms_pct": 65.0,
+        "pre_window_false_trigger_pct": 35.0,
+        "onset_latency_p50_ms": 960.0,
+        "onset_latency_p90_ms": 1676.8,
+        "onset_latency_p95_ms": 1894.4,
+        "onset_within_150ms_pct": 6.38
+      },
+      "after_causal_gate_silero_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 80.0,
+        "trigger_rate_160ms_pct": 65.0,
+        "pre_window_false_trigger_pct": 35.0,
+        "onset_latency_p50_ms": 944.0,
+        "onset_latency_p90_ms": 1673.6,
+        "onset_latency_p95_ms": 1884.8,
+        "onset_within_150ms_pct": 12.5
+      },
+      "before_579e7aa_silero_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 83.33,
+        "trigger_rate_160ms_pct": 70.0,
+        "pre_window_false_trigger_pct": 35.0,
+        "onset_latency_p50_ms": 896.0,
+        "onset_latency_p90_ms": 1696.0,
+        "onset_latency_p95_ms": 1830.4,
+        "onset_within_150ms_pct": 6.0
+      },
+      "after_causal_gate_silero_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 85.0,
+        "trigger_rate_160ms_pct": 70.0,
+        "pre_window_false_trigger_pct": 35.0,
+        "onset_latency_p50_ms": 896.0,
+        "onset_latency_p90_ms": 1696.0,
+        "onset_latency_p95_ms": 1824.0,
+        "onset_within_150ms_pct": 11.76
+      },
+      "before_579e7aa_silero_q4": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 80.0,
+        "trigger_rate_160ms_pct": 70.0,
+        "pre_window_false_trigger_pct": 33.33,
+        "onset_latency_p50_ms": 912.0,
+        "onset_latency_p90_ms": 1536.0,
+        "onset_latency_p95_ms": 1619.2,
+        "onset_within_150ms_pct": 6.25
+      },
+      "after_causal_gate_silero_q4": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 83.33,
+        "trigger_rate_160ms_pct": 73.33,
+        "pre_window_false_trigger_pct": 33.33,
+        "onset_latency_p50_ms": 864.0,
+        "onset_latency_p90_ms": 1536.0,
+        "onset_latency_p95_ms": 1606.4,
+        "onset_within_150ms_pct": 12.0
+      },
+      "before_579e7aa_ten_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 83.33,
+        "trigger_rate_160ms_pct": 63.33,
+        "pre_window_false_trigger_pct": 20.0,
+        "onset_latency_p50_ms": 976.0,
+        "onset_latency_p90_ms": 1652.8,
+        "onset_latency_p95_ms": 1747.2,
+        "onset_within_150ms_pct": 4.0
+      },
+      "after_causal_gate_ten_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 85.0,
+        "trigger_rate_160ms_pct": 66.67,
+        "pre_window_false_trigger_pct": 20.0,
+        "onset_latency_p50_ms": 960.0,
+        "onset_latency_p90_ms": 1648.0,
+        "onset_latency_p95_ms": 1744.0,
+        "onset_within_150ms_pct": 9.8
+      },
+      "before_579e7aa_ten_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 78.33,
+        "trigger_rate_160ms_pct": 58.33,
+        "pre_window_false_trigger_pct": 18.33,
+        "onset_latency_p50_ms": 976.0,
+        "onset_latency_p90_ms": 1654.4,
+        "onset_latency_p95_ms": 1899.2,
+        "onset_within_150ms_pct": 4.26
+      },
+      "after_causal_gate_ten_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 80.0,
+        "trigger_rate_160ms_pct": 61.67,
+        "pre_window_false_trigger_pct": 18.33,
+        "onset_latency_p50_ms": 968.0,
+        "onset_latency_p90_ms": 1644.8,
+        "onset_latency_p95_ms": 1890.4,
+        "onset_within_150ms_pct": 10.42
+      }
+    }
+  },
+  "gate1_5331_paired_same_seed": {
+    "n_clips": 5331,
+    "seed_note": "PYTHONHASHSEED=0, identical clip noise pads vs 579e7aa v4_q4_frontier_bench.json",
+    "before_579e7aa_q8": {
+      "vs_non_laughter_cut_silero_64ms_pct": 96.59,
+      "vs_non_laughter_cut_silero_160ms_pct": 97.8,
+      "vs_non_laughter_cut_ten_64ms_pct": 97.64,
+      "music_singing_cut_silero_64ms_pct": 81.18,
+      "music_singing_cut_ten_64ms_pct": 91.62,
+      "crying_sobbing_silero_64ms_pct": 9.52,
+      "non_speech_alert_silero_64ms_pct": 2.0,
+      "clean_speech_400_kept_silero_64ms_pct": 99.75,
+      "clean_speech_400_kept_ten_64ms_pct": 99.75,
+      "clean_speech_delay_median_ms": 32.0,
+      "clean_speech_delay_p95_ms": 256.0,
+      "unseen_openrir_200_kept_silero_64ms_pct": 98.49,
+      "unseen_openrir_8khz_200_kept_silero_64ms_pct": 98.45,
+      "speech_over_music_100_kept_silero_64ms_pct": 99.0,
+      "speech_over_music_100_kept_ten_64ms_pct": 99.0
+    },
+    "after_causal_gate_q8": {
+      "vs_non_laughter_cut_silero_64ms_pct": 96.28,
+      "vs_non_laughter_cut_silero_160ms_pct": 97.16,
+      "vs_non_laughter_cut_ten_64ms_pct": 97.25,
+      "music_singing_cut_silero_64ms_pct": 81.18,
+      "music_singing_cut_ten_64ms_pct": 91.06,
+      "crying_sobbing_silero_64ms_pct": 9.52,
+      "non_speech_alert_silero_64ms_pct": 2.0,
+      "clean_speech_400_kept_silero_64ms_pct": 99.75,
+      "clean_speech_400_kept_ten_64ms_pct": 99.75,
+      "clean_speech_delay_median_ms": 32.0,
+      "clean_speech_delay_p95_ms": 256.0,
+      "unseen_openrir_200_kept_silero_64ms_pct": 98.49,
+      "unseen_openrir_8khz_200_kept_silero_64ms_pct": 98.45,
+      "speech_over_music_100_kept_silero_64ms_pct": 99.0,
+      "speech_over_music_100_kept_ten_64ms_pct": 99.0
+    },
+    "before_579e7aa_fp16": {
+      "vs_non_laughter_cut_silero_64ms_pct": 96.59,
+      "vs_non_laughter_cut_silero_160ms_pct": 97.87,
+      "vs_non_laughter_cut_ten_64ms_pct": 97.64,
+      "music_singing_cut_silero_64ms_pct": 81.18,
+      "music_singing_cut_ten_64ms_pct": 91.62,
+      "crying_sobbing_silero_64ms_pct": 9.52,
+      "non_speech_alert_silero_64ms_pct": 2.0,
+      "clean_speech_400_kept_silero_64ms_pct": 99.75,
+      "clean_speech_400_kept_ten_64ms_pct": 99.75,
+      "clean_speech_delay_median_ms": 32.0,
+      "clean_speech_delay_p95_ms": 256.0,
+      "unseen_openrir_200_kept_silero_64ms_pct": 98.49,
+      "unseen_openrir_8khz_200_kept_silero_64ms_pct": 98.45,
+      "speech_over_music_100_kept_silero_64ms_pct": 99.0,
+      "speech_over_music_100_kept_ten_64ms_pct": 99.0
+    },
+    "after_causal_gate_fp16": {
+      "vs_non_laughter_cut_silero_64ms_pct": 96.28,
+      "vs_non_laughter_cut_silero_160ms_pct": 97.3,
+      "vs_non_laughter_cut_ten_64ms_pct": 97.21,
+      "music_singing_cut_silero_64ms_pct": 81.18,
+      "music_singing_cut_ten_64ms_pct": 91.06,
+      "crying_sobbing_silero_64ms_pct": 9.52,
+      "non_speech_alert_silero_64ms_pct": 2.0,
+      "clean_speech_400_kept_silero_64ms_pct": 99.75,
+      "clean_speech_400_kept_ten_64ms_pct": 99.75,
+      "clean_speech_delay_median_ms": 32.0,
+      "clean_speech_delay_p95_ms": 256.0,
+      "unseen_openrir_200_kept_silero_64ms_pct": 98.49,
+      "unseen_openrir_8khz_200_kept_silero_64ms_pct": 98.45,
+      "speech_over_music_100_kept_silero_64ms_pct": 99.0,
+      "speech_over_music_100_kept_ten_64ms_pct": 99.0
+    },
+    "deltas_q8_pp_or_ms": {
+      "vs_non_laughter_cut_silero_64ms_pct": -0.31,
+      "vs_non_laughter_cut_silero_160ms_pct": -0.64,
+      "vs_non_laughter_cut_ten_64ms_pct": -0.39,
+      "music_singing_cut_silero_64ms_pct": 0.0,
+      "music_singing_cut_ten_64ms_pct": -0.56,
+      "crying_sobbing_silero_64ms_pct": 0.0,
+      "non_speech_alert_silero_64ms_pct": 0.0,
+      "clean_speech_400_kept_silero_64ms_pct": 0.0,
+      "clean_speech_400_kept_ten_64ms_pct": 0.0,
+      "clean_speech_delay_median_ms": 0.0,
+      "clean_speech_delay_p95_ms": 0.0,
+      "unseen_openrir_200_kept_silero_64ms_pct": 0.0,
+      "unseen_openrir_8khz_200_kept_silero_64ms_pct": 0.0,
+      "speech_over_music_100_kept_silero_64ms_pct": 0.0,
+      "speech_over_music_100_kept_ten_64ms_pct": 0.0
+    }
+  }
+}

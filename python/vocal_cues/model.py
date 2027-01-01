@@ -16,20 +16,20 @@ N_ENV_AUX: int = 3  # Training-only auxiliary multi-label teacher head: [speech,
 @dataclass(frozen=True)
 class VocalCuesConfig:
     n_mels: int = 80
-    channels: int = 256
-    mlp_ratio: float = 2.5  # 256 -> 640 -> 256 (~3.90M params, 4.28 MiB / 4.49 MB INT8, exact h=[1,1,256] cc=[1,256,248])
+    channels: int = 208
+    mlp_ratio: float = 2.5  # 208 -> 520 -> 208 (~1.84M params, 2.43 MiB INT8, 0.20 ms / 20 ms on 1 core)
     kernel_size: int = 5
-    dilations: tuple[int, ...] = (1, 2, 4, 8, 16, 1, 2, 4, 8, 16)
-    gru_hidden: int = 256
-    gru_layers: int = 1
+    dilations: tuple[int, ...] = (1, 2, 4, 8, 16)
+    gru_hidden: int = 224
+    gru_layers: int = 2
     lookahead_frames: int = 2  # 40 ms bounded lookahead at 50 Hz
     n_classes: int = N_CLASSES
     n_aux: int = N_AUX
-    dropout: float = 0.20
-    drop_path: float = 0.14
-    head_dropout: float = 0.25
-    use_bg_softmax: bool = True  # Mutually-exclusive softmax head -> drop-in 7-class log-odds
-    use_speech_bg_softmax: bool = True  # Iter-4: 9-way [bg_noise, speech, 7 cues] -> drop-in 7-class log-odds
+    dropout: float = 0.15
+    drop_path: float = 0.10
+    head_dropout: float = 0.20
+    use_bg_softmax: bool = True
+    use_speech_bg_softmax: bool = True  # 12-way [bg_noise, speech, 10 cues] -> drop-in 10-class log-odds
     distill_embed_dim: int = 768  # Training-only teacher embedding projector (omitted from ONNX export)
 
     @property
@@ -101,20 +101,14 @@ class CausalConvNeXtBlock(nn.Module):
 
 
 class SpectralFreqStem(nn.Module):
-    """Per-20ms chunk-stateless frequency-equivariant Conv1d stem (80 mels -> channels)."""
+    """Lean per-20ms chunk-stateless frequency-equivariant Conv1d stem (80 mels -> channels)."""
 
-    def __init__(self, n_mels: int = 80, out_channels: int = 256) -> None:
+    def __init__(self, n_mels: int = 80, out_channels: int = 208) -> None:
         super().__init__()
         self.conv1 = nn.Conv1d(2, 32, kernel_size=5, stride=2, padding=2)
         self.gn1 = nn.GroupNorm(8, 32)
-        self.res1 = nn.Conv1d(32, 32, kernel_size=5, padding=2)
-        self.gn1r = nn.GroupNorm(8, 32)
-
         self.conv2 = nn.Conv1d(32, 48, kernel_size=3, stride=2, padding=1)
         self.gn2 = nn.GroupNorm(8, 48)
-        self.res2 = nn.Conv1d(48, 48, kernel_size=3, padding=1)
-        self.gn2r = nn.GroupNorm(8, 48)
-
         self.conv3 = nn.Conv1d(48, 64, kernel_size=3, stride=2, padding=1)
         self.gn3 = nn.GroupNorm(8, 64)
 
@@ -129,9 +123,7 @@ class SpectralFreqStem(nn.Module):
         t50 = t_in // 2
         x = mel[:, : t50 * 2, :].reshape(b * t50, 2, f)
         x = self.act(self.gn1(self.conv1(x)))
-        x = x + self.act(self.gn1r(self.res1(x)))
         x = self.act(self.gn2(self.conv2(x)))
-        x = x + self.act(self.gn2r(self.res2(x)))
         x = self.act(self.gn3(self.conv3(x)))
         x = x.reshape(b, t50, -1)
         x = self.act(self.out_norm(self.proj(x)))
@@ -170,6 +162,7 @@ class VocalCuesNet(nn.Module):
                 num_layers=self.config.gru_layers,
                 batch_first=True,
                 bidirectional=False,
+                dropout=self.config.dropout if self.config.gru_layers > 1 else 0.0,
             )
             out_dim = self.config.gru_hidden
         else:

@@ -1,0 +1,191 @@
+{
+  "host": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.12.12"
+  },
+  "python_c_api_zero_ort": {
+    "wheel_bytes": 93084,
+    "wheel_kib": 90.9,
+    "pkg_unpacked_bytes": 294591,
+    "pkg_unpacked_kib": 287.69,
+    "weights_q8_bytes": 2076992,
+    "total_with_q8_mib": 2.262,
+    "stream_struct_kib": 31.62,
+    "ort_imported": false,
+    "numpy_imported": false,
+    "latency_pcore": {
+      "f32_cpu_min_ms": 0.0921,
+      "f32_cpu_med_ms": 0.1229,
+      "f32_wall_min_ms": 0.1048,
+      "i16_cpu_min_ms": 0.0811,
+      "i16_cpu_med_ms": 0.1181,
+      "rt_x_at_min": 217.2
+    },
+    "concurrent_100_calls": {
+      "n_streams": 100,
+      "worker_threads": 16,
+      "cold_first_ms": 0.265,
+      "connect_per_call_ms": 0.137,
+      "rss_delta_connect_kib": 3184,
+      "rss_delta_active_kib": 2864,
+      "rss_delta_active_mib": 2.8,
+      "rss_per_call_active_kib": 28.64,
+      "concurrent_run_total_ms": 153.13,
+      "concurrent_ms_per_frame": 0.051,
+      "bit_exact_checked_streams": 100,
+      "max_abs_diff_vs_isolated": 0.0
+    }
+  },
+  "parity_c_api_vs_ctypes": {
+    "q8": {
+      "n_chunks": 821,
+      "max_abs_diff": 0.0,
+      "gate_mismatches": 0
+    },
+    "fp16": {
+      "n_chunks": 821,
+      "max_abs_diff": 0.0,
+      "gate_mismatches": 0
+    }
+  },
+  "python_rivals_same_host": {
+    "ten_vad": {
+      "ten_vad_pkg_unpacked_mib": 1.97,
+      "latency_pcore": {
+        "cpu_min_ms_per_16ms": 0.3031,
+        "cpu_med_ms_per_16ms": 0.3288,
+        "cpu_min_ms_per_20ms_equiv": 0.3788,
+        "rt_x_at_min": 52.8
+      },
+      "rss_100_calls_active_mib": 70.22,
+      "rss_per_call_kib": 719.0
+    },
+    "silero_ort": {
+      "ort_version": "1.32.0",
+      "ort_unpacked_mib": 79.31,
+      "numpy_unpacked_mib": 22.89,
+      "livekit_silero_unpacked_mib": 2.25,
+      "silero_onnx_latency_pcore": {
+        "cpu_min_ms_per_32ms": 0.1854,
+        "cpu_med_ms_per_32ms": 0.2259,
+        "cpu_min_ms_per_20ms_equiv": 0.1159,
+        "rt_x_at_min": 172.6
+      }
+    }
+  },
+  "live_pipecat_native_smoke": {
+    "pipecat_version": "1.19.0",
+    "backend": "native",
+    "vocal_cues_runtime_imported": false,
+    "clip": "01_gauntlet_cc0.wav",
+    "silero_raw_start_times_s": [
+      1.41,
+      2.3,
+      3.97,
+      5.5,
+      7.26,
+      13.18,
+      14.3
+    ],
+    "vocal_cues_native_start_times_s": [
+      13.25,
+      14.34,
+      14.85,
+      14.91
+    ],
+    "suppressed_frames": 138
+  },
+  "live_livekit_native_smoke": {
+    "livekit_agents_version": "1.9.7",
+    "backend": "native",
+    "vocal_cues_runtime_imported": false,
+    "clip": "01_gauntlet_cc0.wav",
+    "silero_raw_start_times_s": [
+      0.9,
+      3.9,
+      5.34,
+      9.02,
+      11.71,
+      13.02
+    ],
+    "vocal_cues_native_start_times_s": [
+      13.15
+    ],
+    "suppressed_starts": 6
+  },
+  "vocal_cues_edge_js": {
+    "npm_tarball_bytes": 18597,
+    "npm_tarball_kib": 18.16,
+    "npm_unpacked_bytes": 52479,
+    "npm_unpacked_kib": 51.25,
+    "npm_total_files": 7,
+    "npm_dependencies": 0,
+    "node": {
+      "version": "v24.24.0",
+      "init_ms": 14.46,
+      "f32_min_ms": 0.295,
+      "f32_med_ms": 0.3499,
+      "i16_min_ms": 0.3121,
+      "rt_x_at_min": 67.8,
+      "heap_delta_bytes": 0,
+      "linear_mem_mib": 2.13
+    },
+    "deno": {
+      "version": "2.9.6",
+      "init_ms": 15.08,
+      "f32_min_ms": 0.335,
+      "f32_med_ms": 0.3972,
+      "rt_x_at_min": 59.7,
+      "heap_delta_bytes": 0,
+      "linear_mem_mib": 2.13
+    }
+  },
+  "vocal_cues_edge_browser_playwright": {
+    "chromium": {
+      "cold_from_url_ms": 37.7,
+      "main_sup": 136,
+      "main_allow": 64,
+      "main_heap_delta": 0,
+      "worklet_init_ms": 0,
+      "worklet_frames": 100,
+      "worklet_suppressed_cb": 48,
+      "worklet_bargein_cb": 52,
+      "worklet_heap_delta": 0,
+      "worklet_mem_mib": 2.13,
+      "browser_version": "161.0.8219.4",
+      "page_errors": 0,
+      "ort_requests": 0
+    },
+    "webkit": {
+      "cold_from_url_ms": 28,
+      "main_sup": 136,
+      "main_allow": 64,
+      "main_heap_delta": 0,
+      "worklet_init_ms": 0,
+      "worklet_frames": 100,
+      "worklet_suppressed_cb": 48,
+      "worklet_bargein_cb": 52,
+      "worklet_heap_delta": 0,
+      "worklet_mem_mib": 2.13,
+      "browser_version": "27.2",
+      "page_errors": 0,
+      "ort_requests": 0
+    }
+  },
+  "npm_live_registry_sizes_2026": {
+    "onnxruntime_web_1_31_1_unpacked_mb": 150.6,
+    "onnxruntime_node_1_31_1_unpacked_mb": 307.6,
+    "ricky0123_vad_web_0_0_31_pkg_mb": 6.76,
+    "ricky0123_vad_web_total_with_ort_mb": 157.4,
+    "ricky0123_vad_node_0_0_3_pkg_mb": 1.86,
+    "ricky0123_vad_node_total_with_ort_mb": 309.5,
+    "livekit_agents_js_1_12_1_mb": 44.6
+  },
+  "gate1_locked_5331_clips_parity": {
+    "non_laughter_false_bargein_cut_pct": 96.6,
+    "clean_speech_preservation_pct": 99.75,
+    "silero_raw_non_laughter_cut_pct": 16.46,
+    "c_api_vs_audited_c99_max_abs_diff": 0.0
+  }
+}

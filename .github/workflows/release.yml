@@ -6,21 +6,58 @@ on:
   workflow_dispatch:
 
 jobs:
+  build-sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build Python sdist
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build --sdist --outdir dist-py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-sdist
+          path: dist-py/*.tar.gz
+
+  build-wheels:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-14]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build native C99 wheels via cibuildwheel
+        uses: pypa/cibuildwheel@v2.22
+        env:
+          CIBW_BUILD: "cp310-* cp311-* cp312-* cp313-*"
+          CIBW_SKIP: "*-musllinux_* *-manylinux_i686"
+          CIBW_ARCHS_LINUX: "x86_64"
+          CIBW_ARCHS_MACOS: "arm64"
+          CIBW_TEST_COMMAND: 'python -c "import vocal_cues, vocal_cues.native_runtime as nr; assert nr.has_native_extension(); print(vocal_cues.__version__)"'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
+
   publish-pypi:
+    needs: [build-sdist, build-wheels]
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/download-artifact@v4
         with:
-          python-version: "3.12"
-      - name: Build Python sdist and wheel
-        run: |
-          python -m pip install --upgrade pip build
-          python -m build --outdir dist-py
+          pattern: dist-*
+          path: dist-py
+          merge-multiple: true
+      - name: List built Python distributions
+        run: ls -lh dist-py
       - name: Publish to PyPI (OIDC Trusted Publishing)
         uses: pypa/gh-action-pypi-publish@release/v1
         with:

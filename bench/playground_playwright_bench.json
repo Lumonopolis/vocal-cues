@@ -1,0 +1,215 @@
+{
+  "payload": {
+    "files": {
+      "index.html": {
+        "raw_bytes": 2111,
+        "gzip_bytes": 887,
+        "brotli_bytes": 678
+      },
+      "style.css": {
+        "raw_bytes": 6284,
+        "gzip_bytes": 1801,
+        "brotli_bytes": 1547
+      },
+      "app.js": {
+        "raw_bytes": 37655,
+        "gzip_bytes": 11159,
+        "brotli_bytes": 9836
+      },
+      "clips.json": {
+        "raw_bytes": 3917,
+        "gzip_bytes": 1947,
+        "brotli_bytes": 1923
+      },
+      "vocal_cues_kernel.wasm": {
+        "raw_bytes": 22872,
+        "gzip_bytes": 9834,
+        "brotli_bytes": 8784
+      }
+    },
+    "total_raw_bytes": 72839,
+    "total_gzip_bytes": 25628,
+    "total_brotli_bytes": 22768,
+    "total_brotli_kib": 22.23
+  },
+  "browsers": {
+    "chromium": {
+      "version": "161.0.8219.4",
+      "mobile_uncached_cold_ms_runs": [
+        20.6,
+        21.3,
+        21
+      ],
+      "mobile_uncached_cold_ms_median": 21,
+      "desktop_1280x860": {
+        "viewport": {
+          "width": 1280,
+          "height": 860
+        },
+        "ready_cold_ms": 22.1,
+        "overflow_x": false,
+        "btn_heights_px": [
+          48,
+          48,
+          48
+        ],
+        "console_errors": 0,
+        "page_errors": 0,
+        "http_errors": 0,
+        "ort_requests": 0,
+        "live_play_frames": 17,
+        "gauntlet_frames": 821,
+        "gauntlet_counts": {
+          "defFalse": 5,
+          "defTotal": 7,
+          "vcFalse": 0,
+          "vcSpeech": 2
+        },
+        "gauntlet_median_ms_per_20ms": 0.1094,
+        "gauntlet_heap_delta_bytes": 0,
+        "clip2_counts": {
+          "defFalse": 1,
+          "defTotal": 1,
+          "vcFalse": 0,
+          "vcSpeech": 1
+        },
+        "worklet_48k_cough": {
+          "frames": 100,
+          "heapDeltaBytes": 0,
+          "defTriggered": 72,
+          "vcBlocked": 72
+        },
+        "mic_denied_label": "Mic blocked"
+      },
+      "mobile_390x844": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "ready_cold_ms": 19.2,
+        "overflow_x": false,
+        "btn_heights_px": [
+          48,
+          48,
+          48
+        ],
+        "console_errors": 0,
+        "page_errors": 0,
+        "http_errors": 0,
+        "ort_requests": 0,
+        "live_play_frames": 18,
+        "gauntlet_frames": 821,
+        "gauntlet_counts": {
+          "defFalse": 5,
+          "defTotal": 7,
+          "vcFalse": 0,
+          "vcSpeech": 2
+        },
+        "gauntlet_median_ms_per_20ms": 0.1097,
+        "gauntlet_heap_delta_bytes": 0,
+        "clip2_counts": {
+          "defFalse": 1,
+          "defTotal": 1,
+          "vcFalse": 0,
+          "vcSpeech": 1
+        },
+        "worklet_48k_cough": {
+          "frames": 100,
+          "heapDeltaBytes": 0,
+          "defTriggered": 72,
+          "vcBlocked": 72
+        },
+        "mic_denied_label": "Mic blocked"
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "mobile_uncached_cold_ms_runs": [
+        22,
+        14,
+        12
+      ],
+      "mobile_uncached_cold_ms_median": 14,
+      "desktop_1280x860": {
+        "viewport": {
+          "width": 1280,
+          "height": 860
+        },
+        "ready_cold_ms": 15,
+        "overflow_x": false,
+        "btn_heights_px": [
+          48,
+          48,
+          48
+        ],
+        "console_errors": 0,
+        "page_errors": 0,
+        "http_errors": 0,
+        "ort_requests": 0,
+        "live_play_frames": 10,
+        "gauntlet_frames": 821,
+        "gauntlet_counts": {
+          "defFalse": 5,
+          "defTotal": 7,
+          "vcFalse": 0,
+          "vcSpeech": 2
+        },
+        "gauntlet_median_ms_per_20ms": 0.084,
+        "gauntlet_heap_delta_bytes": 0,
+        "clip2_counts": {
+          "defFalse": 1,
+          "defTotal": 1,
+          "vcFalse": 0,
+          "vcSpeech": 1
+        },
+        "worklet_48k_cough": {
+          "frames": 100,
+          "heapDeltaBytes": 0,
+          "defTriggered": 72,
+          "vcBlocked": 72
+        },
+        "mic_denied_label": "Mic blocked"
+      },
+      "mobile_390x844": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "ready_cold_ms": 15,
+        "overflow_x": false,
+        "btn_heights_px": [
+          48,
+          48,
+          48
+        ],
+        "console_errors": 0,
+        "page_errors": 0,
+        "http_errors": 0,
+        "ort_requests": 0,
+        "live_play_frames": 10,
+        "gauntlet_frames": 821,
+        "gauntlet_counts": {
+          "defFalse": 5,
+          "defTotal": 7,
+          "vcFalse": 0,
+          "vcSpeech": 2
+        },
+        "gauntlet_median_ms_per_20ms": 0.2024,
+        "gauntlet_heap_delta_bytes": 0,
+        "clip2_counts": {
+          "defFalse": 1,
+          "defTotal": 1,
+          "vcFalse": 0,
+          "vcSpeech": 1
+        },
+        "worklet_48k_cough": {
+          "frames": 100,
+          "heapDeltaBytes": 0,
+          "defTriggered": 72,
+          "vcBlocked": 72
+        },
+        "mic_denied_label": "Mic blocked"
+      }
+    }
+  }
+}

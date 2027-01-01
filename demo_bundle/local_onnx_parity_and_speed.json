@@ -1,20 +1,23 @@
 {
   "streaming_fp32": {
-    "size_mib": 14.92,
-    "ms_per_20ms_frame": 0.629,
-    "rtf": 0.0314,
-    "max_abs_diff_vs_offline_fp32": 1.4901161193847656e-08
+    "size_mib": 7.051,
+    "ms_per_20ms_frame": 0.264,
+    "rtf": 0.0132,
+    "max_abs_diff_vs_offline_fp32": 1.4901161193847656e-08,
+    "speech_present_max_abs_diff_vs_offline_fp32": 0.0
   },
   "streaming_fp16": {
-    "size_mib": 7.48,
-    "ms_per_20ms_frame": 0.726,
-    "rtf": 0.0363,
-    "max_abs_diff_vs_offline_fp32": 0.000789344310760498
+    "size_mib": 3.541,
+    "ms_per_20ms_frame": 0.261,
+    "rtf": 0.013,
+    "max_abs_diff_vs_offline_fp32": 0.0014390945434570312,
+    "speech_present_max_abs_diff_vs_offline_fp32": 0.0006516873836517334
   },
   "streaming_int8": {
-    "size_mib": 4.31,
-    "ms_per_20ms_frame": 0.514,
-    "rtf": 0.0257,
-    "max_abs_diff_vs_offline_fp32": 0.003124535083770752
+    "size_mib": 2.437,
+    "ms_per_20ms_frame": 0.19,
+    "rtf": 0.0095,
+    "max_abs_diff_vs_offline_fp32": 0.008823692798614502,
+    "speech_present_max_abs_diff_vs_offline_fp32": 0.00375211238861084
   }
 }

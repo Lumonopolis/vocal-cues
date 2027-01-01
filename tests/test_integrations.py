@@ -377,47 +377,82 @@ def test_python_ts_barge_in_gate_hangover_and_worklet_parity() -> None:
     dist_js = ROOT / "packages" / "vocal-cues-web" / "dist" / "index.js"
     assert dist_js.is_file(), "Build packages/vocal-cues-web (npm run build) before running tests"
 
-    # Build a 24-frame sequence exercising cough (hangover=8) vs breathing (hangover=3) + per-class thresholds
-    seq = np.zeros((24, len(CLASSES)), dtype=np.float32)
-    seq[1, 2] = 0.05   # cough impulse (threshold 0.04 -> active for 8 frames: idx 1..8, clears at idx 9!)
-    seq[12, 6] = 0.25  # breathing spike (threshold 0.18 -> active for 3 frames: idx 12..14, clears at idx 15!)
+    # Build a 32-frame sequence exercising cough (4f), breathing (2f), causal hangover release (sp>=0.75),
+    # speech_confirm, dominant laughter, speech_override, and silence-armed onset hysteresis
+    seq = np.zeros((32, len(CLASSES)), dtype=np.float32)
+    seq[1, 2] = 0.05   # cough impulse (threshold 0.04 -> active for 4 frames: idx 1..4, clears at idx 5!)
+    seq[7, 2] = 0.05   # cough impulse followed immediately by strong speech (sp=0.78 >= 0.75 -> releases at idx 8!)
+    seq[12, 6] = 0.25  # breathing spike (threshold 0.18 -> active for 2 frames: idx 12..13, clears at idx 14!)
     seq[18, 1] = 0.12  # soft sigh (threshold 0.20 -> must NOT block breathy speech!)
-    vads = [0.90] * 24
+    seq[20, 7] = 0.85  # pure music_singing (speech_prob=0.10 -> suppressed!)
+    seq[22, 7] = 0.85  # music_singing WITH human speaking over it (speech_prob=0.88 -> ALLOWED!)
+    seq[24, 0] = 0.82  # dominant allowed laughter at low speech_prob -> ALLOWED!
+    seq[30, 2] = 0.10  # weak impulsive cue on C1 fresh speech onset after 4 quiet frames -> deferred!
+    vads = [0.90] * 32
     vads[0] = 0.20  # low VAD -> blocked by VAD, not cue
+    sp_seq = [0.68] * 32  # above speech_confirm (0.55) and below hangover_release (0.75)
+    sp_seq[8] = 0.78      # strong clean speech releases prior cough hangover immediately
+    sp_seq[15] = 0.10
+    sp_seq[16] = 0.10     # low speech_prob with zero cues -> blocked by speech_confirm as "non_speech"!
+    sp_seq[17] = 0.68
+    sp_seq[18] = 0.68
+    sp_seq[19] = 0.10
+    sp_seq[20] = 0.10
+    sp_seq[21] = 0.88
+    sp_seq[22] = 0.88
+    sp_seq[23] = 0.10
+    sp_seq[24] = 0.10
+    sp_seq[25] = 0.10
+    rms_seq: list[float | None] = [None] * 26 + [0.002, 0.002, 0.002, 0.002, 0.08, 0.08]
 
-    class_th = {"cough": 0.04, "breathing": 0.18, "sigh": 0.20}
+    class_th = {"cough": 0.04, "breathing": 0.18, "sigh": 0.20, "music_singing": 0.12}
     py_gate = BargeInGate(
         vad_threshold=0.50,
         cue_suppress_threshold=0.06,
         class_thresholds=class_th,
         class_hangover_frames=DEFAULT_CLASS_HANGOVER_FRAMES,
+        speech_confirm_threshold=0.55,
+        speech_override_threshold=0.80,
     )
     py_out = []
-    for t in range(24):
-        allow, eff = py_gate.allow_barge_in_step(vads[t], seq[t])
+    for t in range(32):
+        allow, eff = py_gate.allow_barge_in_step(vads[t], seq[t], speech_prob=sp_seq[t], pcm_rms=rms_seq[t])
         cue, prob = py_gate.suppressing_cue(eff)
         py_out.append({"allow": allow, "cue": cue, "prob": round(prob, 6), "eff": [round(float(v), 6) for v in eff]})
 
-    # Sanity-check exact impulse vs breath hangover physics in Python first (cough=6f, breathing=2f)
-    assert all(not py_out[t]["allow"] and py_out[t]["cue"] == "cough" for t in range(1, 7))
-    assert py_out[7]["allow"] is True
+    # Sanity-check exact impulse (4f) vs breath (2f) hangover, causal hangover release, speech_confirm,
+    # dominant laughter, speech-over-music override, and silence-armed onset hysteresis
+    assert all(not py_out[t]["allow"] and py_out[t]["cue"] == "cough" for t in range(1, 5))
+    assert py_out[5]["allow"] is True
+    assert py_out[7]["allow"] is False and py_out[7]["cue"] == "cough"
+    assert py_out[8]["allow"] is True and py_out[8]["cue"] is None  # causal hangover release at sp=0.78 >= 0.75!
     assert all(not py_out[t]["allow"] and py_out[t]["cue"] == "breathing" for t in range(12, 14))
     assert py_out[14]["allow"] is True
+    assert py_out[16]["allow"] is False and py_out[16]["cue"] == "non_speech"
     assert py_out[18]["allow"] is True  # soft sigh below 0.20 does NOT clip breathy speech!
+    assert py_out[20]["allow"] is False and py_out[20]["cue"] == "music_singing"
+    assert py_out[22]["allow"] is True and py_out[22]["cue"] is None  # speech_override lets speech-over-music barge in!
+    assert py_out[24]["allow"] is True and py_out[24]["cue"] is None  # dominant allowed laughter passes!
+    assert py_out[25]["allow"] is False  # laughter hangover alone does NOT hijack next frame!
+    assert py_out[30]["allow"] is True and py_out[30]["cue"] is None  # C1 onset hysteresis defers weak impulsive cue!
 
     node_script = f"""
 import {{ BargeInGate, DEFAULT_CLASS_HANGOVER_FRAMES, PcmResamplerRingBuffer, VOCAL_CUES_WORKLET_SOURCE }} from {str(dist_js)!r};
 const seq = {json.dumps(seq.tolist())};
 const vads = {json.dumps(vads)};
+const spSeq = {json.dumps(sp_seq)};
+const rmsSeq = {json.dumps(rms_seq)};
 const gate = new BargeInGate({{
   vadThreshold: 0.50,
   cueSuppressThreshold: 0.06,
   classThresholds: {json.dumps(class_th)},
   classHangoverFrames: DEFAULT_CLASS_HANGOVER_FRAMES,
+  speechConfirmThreshold: 0.55,
+  speechOverrideThreshold: 0.80,
 }});
 const tsOut = [];
 for (let t = 0; t < seq.length; t++) {{
-  const {{ allowBargeIn, effectiveProbs }} = gate.allowBargeInStep(vads[t], new Float32Array(seq[t]));
+  const {{ allowBargeIn, effectiveProbs }} = gate.allowBargeInStep(vads[t], new Float32Array(seq[t]), spSeq[t], rmsSeq[t]);
   const sup = gate.suppressingCue(effectiveProbs);
   tsOut.push({{
     allow: allowBargeIn,
@@ -440,8 +475,14 @@ let frames44 = [];
 for (let q = 0; q < 40; q++) {{
   frames44.push(...rb44.push(new Float32Array(128).fill(0.5)));
 }}
-// Verify AudioWorklet source parses cleanly as valid JS
-new Function("AudioWorkletProcessor", "registerProcessor", "sampleRate", VOCAL_CUES_WORKLET_SOURCE);
+// Verify AudioWorklet source executes cleanly in an isolated scope with zero module globals
+let workletCtor = null;
+class _FakeProc {{ constructor() {{ this.port = {{ postMessage: (f) => workletPosted.push(f) }}; }} }}
+const workletPosted = [];
+const runWorklet = new Function("AudioWorkletProcessor", "registerProcessor", "sampleRate", VOCAL_CUES_WORKLET_SOURCE);
+runWorklet(_FakeProc, (_name, ctor) => {{ workletCtor = ctor; }}, 48000);
+const procInst = new workletCtor({{}});
+for (let q = 0; q < 30; q++) procInst.process([[new Float32Array(128).fill(0.25), new Float32Array(128).fill(0.75)]]);
 console.log(JSON.stringify({{
   tsOut,
   n48: frames48.length,
@@ -449,6 +490,9 @@ console.log(JSON.stringify({{
   val48: frames48[0]?.[0] ?? 0,
   n44: frames44.length,
   val44: frames44[0]?.[10] ?? 0,
+  wlPosted: workletPosted.length,
+  wlLen: workletPosted[0]?.length ?? 0,
+  wlVal: workletPosted[0]?.[0] ?? 0,
 }}));
 """
     raw = subprocess.check_output(["node", "--input-type=module", "-e", node_script], text=True)
@@ -456,6 +500,7 @@ console.log(JSON.stringify({{
     assert res["tsOut"] == py_out, f"Python<->TS BargeInGate mismatch!\nPY={py_out}\nTS={res['tsOut']}"
     assert res["n48"] == 4 and res["len48"] == 320 and abs(res["val48"] - 0.5) < 1e-6
     assert res["n44"] >= 5 and abs(res["val44"] - 0.5) < 1e-5
+    assert res["wlPosted"] == 4 and res["wlLen"] == 320 and abs(res["wlVal"] - 0.5) < 1e-6
 
 
 def test_cli_analyze_json_and_text() -> None:
@@ -493,6 +538,25 @@ def _has_module(name: str) -> bool:
         if importlib.util.find_spec(".".join(parts[:i])) is None:
             return False
     return True
+
+
+def test_pipecat_cleanup_and_livekit_min_silence_forwarding() -> None:
+    """Verify VocalCuesVADAnalyzer.cleanup() forwarding and VocalCuesVAD.min_silence_duration forwarding."""
+    cleaned: list[str] = []
+
+    class _BasePc(_SileroPipecatBase):
+        async def cleanup(self) -> None:
+            cleaned.append("base_cleaned")
+
+    an = VocalCuesVADAnalyzer(_BasePc(SILERO_ONNX), STREAMING_INT8)
+    asyncio.run(an.cleanup())
+    assert cleaned == ["base_cleaned"]
+
+    class _BaseLk(_SileroLiveKitVAD):
+        min_silence_duration = 0.42
+
+    lk_v = VocalCuesVAD.load(_BaseLk(SILERO_ONNX), STREAMING_INT8)
+    assert abs(lk_v.min_silence_duration - 0.42) < 1e-6
 
 
 def test_real_livekit_and_pipecat_frameworks_end_to_end() -> None:
@@ -617,3 +681,87 @@ def test_real_livekit_and_pipecat_frameworks_end_to_end() -> None:
         assert proc.suppressed_turns >= 1, f"Expected cough turn suppressed, got {proc.suppressed_turns}"
         assert len(kept_starts) == 2, f"Expected 2 speech starts forwarded (cough dropped, speech kept), got {len(kept_starts)}"
         assert len(kept_stops) == 2, f"Expected 2 speech stops forwarded, got {len(kept_stops)}"
+
+
+def test_shared_session_pool_100_concurrent_streams_and_invalidation(tmp_path: Path) -> None:
+    """Verify thread-safe ONNX session pool, mtime invalidation, adapter cleanup, and 100-stream bit-exact isolation."""
+    import concurrent.futures
+    import os
+    import shutil
+    from vocal_cues.features import CHUNK_SAMPLES
+    from vocal_cues.runtime import StreamingVocalCuesSession, clear_session_cache, session_cache_info
+
+    clear_session_cache()
+    # 1. Thundering-herd cold start: 16 concurrent threads incur exactly 1 ONNX graph load
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
+        herd = list(ex.map(lambda _: StreamingVocalCuesSession(STREAMING_INT8), range(16)))
+    assert all(s.sess is herd[0].sess for s in herd)
+    info = session_cache_info()
+    assert info["size"] == 1 and info["misses"] == 1 and info["hits"] == 15
+
+    # Opt-out share_session=False allocates a dedicated session
+    unshared = StreamingVocalCuesSession(STREAMING_INT8, share_session=False)
+    assert unshared.sess is not herd[0].sess
+
+    # 2. Disk mtime invalidation loads a fresh session automatically
+    tmp_model = tmp_path / "copied_int8.onnx"
+    shutil.copy2(STREAMING_INT8, tmp_model)
+    s_a = StreamingVocalCuesSession(tmp_model)
+    st = tmp_model.stat()
+    os.utime(tmp_model, ns=(st.st_atime_ns, st.st_mtime_ns + 5_000_000))
+    s_b = StreamingVocalCuesSession(tmp_model)
+    assert s_b.sess is not s_a.sess
+
+    # 3. 100 concurrent distinct streams across 16 OS threads: bit-exact (max abs diff == 0.0) vs isolated runs
+    n_streams, n_chunks = 100, 20
+    audio_bank = []
+    for i in range(n_streams):
+        rng = np.random.default_rng(7000 + i)
+        t = np.arange(n_chunks * CHUNK_SAMPLES, dtype=np.float32) / 16000.0
+        wav = ((0.06 + 0.001 * i) * np.sin(2.0 * np.pi * (200.0 + (i % 20) * 41.0) * t) + 0.02 * rng.standard_normal(t.size)).astype(np.float32)
+        audio_bank.append([wav[k * CHUNK_SAMPLES : (k + 1) * CHUNK_SAMPLES] for k in range(n_chunks)])
+
+    sessions = [StreamingVocalCuesSession(STREAMING_INT8) for _ in range(n_streams)]
+    assert all(s.sess is herd[0].sess for s in sessions)
+
+    def _run_one(idx: int) -> np.ndarray:
+        rows = []
+        for ch in audio_bank[idx]:
+            for f in sessions[idx].push_pcm(ch):
+                rows.append(np.append(f.raw_probs, f.speech_prob if f.speech_prob is not None else -1.0))
+        return np.stack(rows, axis=0)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
+        conc = list(ex.map(_run_one, range(n_streams)))
+
+    max_diff = 0.0
+    for idx in range(n_streams):
+        iso = StreamingVocalCuesSession(STREAMING_INT8)
+        iso_rows = []
+        for ch in audio_bank[idx]:
+            for f in iso.push_pcm(ch):
+                iso_rows.append(np.append(f.raw_probs, f.speech_prob if f.speech_prob is not None else -1.0))
+        max_diff = max(max_diff, float(np.max(np.abs(conc[idx] - np.stack(iso_rows, axis=0)))))
+    assert max_diff == 0.0, f"Cross-call state bleed detected: max_diff={max_diff}"
+
+    # 4. Pipecat & LiveKit adapters share the pooled session and clean up per-call state safely
+    base_pc1 = _SileroPipecatBase(SILERO_ONNX)
+    base_pc2 = _SileroPipecatBase(SILERO_ONNX)
+    pc1 = VocalCuesVADAnalyzer(base_pc1, STREAMING_INT8, sample_rate=16000)
+    pc2 = VocalCuesVADAnalyzer(base_pc2, STREAMING_INT8, sample_rate=16000)
+    assert pc1.companion.session.sess is pc2.companion.session.sess is herd[0].sess
+    pcm_chunk = (np.clip(audio_bank[0][0] * 32767.0, -32768, 32767).astype("<i2")).tobytes()
+    pc1.voice_confidence(pcm_chunk)
+    asyncio.run(pc1.cleanup())
+    assert float(np.linalg.norm(pc1.companion.session._h)) == 0.0
+    # Sibling call keeps running cleanly on the same shared ONNX session after pc1.cleanup()
+    conf2 = pc2.voice_confidence(pcm_chunk)
+    assert 0.0 <= conf2 <= 1.0
+
+    lk_vad = VocalCuesVAD(_SileroLiveKitVAD(SILERO_ONNX), STREAMING_INT8)
+    lk_s1 = lk_vad.stream()
+    lk_s2 = lk_vad.stream()
+    assert lk_s1.companion.session.sess is lk_s2.companion.session.sess is herd[0].sess
+    asyncio.run(lk_s1.aclose())
+    assert float(np.linalg.norm(lk_s1.companion.session._h)) == 0.0
+    asyncio.run(lk_s2.aclose())

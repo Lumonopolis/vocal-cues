@@ -1,0 +1,78 @@
+{
+  "params": 1840566,
+  "calibration": {
+    "class_thresholds": {
+      "cough": 0.132,
+      "sigh": 0.05,
+      "throat_clearing": 0.132,
+      "sneeze": 0.132,
+      "sniff": 0.132,
+      "breathing": 0.308,
+      "music_singing": 0.352,
+      "crying_sobbing": 0.176,
+      "non_speech_alert": 0.396
+    },
+    "speech_confirm_threshold": 0.52,
+    "speech_override_threshold": 0.8,
+    "val_metrics": {
+      "r_clean": 100.0,
+      "r_rev": 100.0,
+      "r_tele": 100.0,
+      "r_som": 100.0,
+      "dly_med_ms": 32.0,
+      "dly_p95_ms": 161.6,
+      "c_vs": 96.6,
+      "c_mus": 87.1,
+      "c_cry": 100.0,
+      "c_al": 80.0
+    }
+  },
+  "vocalsound_test": {
+    "n_clips": 3591,
+    "acc_6class_pct": 92.34,
+    "laughter_ap": 0.9854,
+    "non_laughter_raw_64ms_pct": 63.74,
+    "non_laughter_gated_64ms_pct": 1.94,
+    "non_laughter_cut_64ms_pct": 96.96,
+    "non_laughter_cut_160ms_pct": 98.05
+  },
+  "speech_controls": {
+    "clean_n": 400,
+    "clean_kept_64ms_pct": 99.75,
+    "clean_kept_160ms_pct": 99.5,
+    "clean_added_delay_median_ms": 32.0,
+    "clean_added_delay_p95_ms": 416.0,
+    "unseen_openrir_test_n": 200,
+    "unseen_openrir_kept_64ms_pct": 97.5,
+    "unseen_openrir_8khz_kept_64ms_pct": 97.99,
+    "speech_over_musan_music_5_12db_kept_64ms_pct": 99.0
+  },
+  "fsd50k_eval": {
+    "n_clips": 7339,
+    "per_class_ap": {
+      "laughter": 0.6334,
+      "sigh": 0.3885,
+      "cough": 0.7019,
+      "sneeze": 0.6691,
+      "breathing": 0.301,
+      "music_singing": 0.7186,
+      "crying_sobbing": 0.3166,
+      "non_speech_alert": 0.45
+    },
+    "laughter_ap": 0.6334,
+    "nsv_fpr_at_90_recall": 0.7088
+  },
+  "onnx": {
+    "sizes_mib": {
+      "offline_fp32": 7.059,
+      "streaming_fp32": 7.051,
+      "offline_fp16": 3.548,
+      "streaming_fp16": 3.541,
+      "offline_int8": 2.449,
+      "streaming_int8": 2.437
+    },
+    "streaming_int8_ms_per_20ms": 0.836,
+    "streaming_int8_rtf": 0.0418,
+    "streaming_int8_path": "vocal_cues_streaming_int8.onnx"
+  }
+}

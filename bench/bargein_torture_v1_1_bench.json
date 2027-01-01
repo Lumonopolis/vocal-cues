@@ -1,0 +1,713 @@
+{
+  "schema_version": "bargein-torture-v1.1",
+  "seed": 20261231,
+  "manifest_sha256_16": "fffdc53edf0bccd1",
+  "held_out_only_guard": true,
+  "strictly_causal_alignment": true,
+  "filter_diagnostics": {
+    "schema_version": "bargein-torture-v1.1",
+    "legacy_v1_filter": false,
+    "vs_cough_pool_counts": {
+      "cough": 598,
+      "throat_clearing": 599
+    },
+    "vs_nonlaugh_pool_counts": {
+      "cough": 598,
+      "sneeze": 598,
+      "throat_clearing": 599,
+      "sniff": 599
+    },
+    "vs_laugh_pool_counts": {
+      "laughter": 599
+    },
+    "s3a_prespeech_40_counts": {
+      "cough": 22,
+      "throat_clearing": 18
+    },
+    "s3b_midsentence_40_counts": {
+      "cough": 17,
+      "throat_clearing": 23
+    },
+    "s3c_nonlaugh_20_counts": {
+      "cough": 8,
+      "throat_clearing": 6,
+      "sneeze": 4,
+      "sniff": 2
+    }
+  },
+  "denominator_composition": {
+    "total_scenarios": 440,
+    "real_recording_count": 80,
+    "synthetic_mix_or_splice_count": 360,
+    "synthetic_share_pct": 81.8
+  },
+  "matched_operating_point": {
+    "vad_threshold": 0.5,
+    "vocal_cues_config": "locked_v02_defaults_no_per_suite_tuning",
+    "q4_vcbin": "vocal_cues_v02_q4.vcbin",
+    "q4q8_vcbin": "vocal_cues_v02_q4q8.vcbin",
+    "q8_vcbin": "vocal_cues_v02_q8.vcbin"
+  },
+  "total_scenarios": 440,
+  "elapsed_s": 24.9,
+  "suites": {
+    "aec_residual_pure": {
+      "silero_raw": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 96.67,
+        "trigger_rate_160ms_pct": 90.0
+      },
+      "ten_raw": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 71.67,
+        "trigger_rate_160ms_pct": 50.0
+      },
+      "silero_vc_q4": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 78.33,
+        "trigger_rate_160ms_pct": 71.67
+      },
+      "ten_vc_q4": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 36.67,
+        "trigger_rate_160ms_pct": 26.67
+      },
+      "silero_vc_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 81.67,
+        "trigger_rate_160ms_pct": 73.33
+      },
+      "ten_vc_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 36.67,
+        "trigger_rate_160ms_pct": 28.33
+      },
+      "silero_vc_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 81.67,
+        "trigger_rate_160ms_pct": 73.33
+      },
+      "ten_vc_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 38.33,
+        "trigger_rate_160ms_pct": 26.67
+      }
+    },
+    "aec_residual_doubletalk": {
+      "silero_raw": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 90.0,
+        "onset_latency_p50_ms": 64.0,
+        "onset_latency_p90_ms": 67.2,
+        "onset_latency_p95_ms": 96.0,
+        "onset_within_150ms_pct": 96.67
+      },
+      "ten_raw": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 81.67,
+        "onset_latency_p50_ms": 80.0,
+        "onset_latency_p90_ms": 160.0,
+        "onset_latency_p95_ms": 179.2,
+        "onset_within_150ms_pct": 88.33
+      },
+      "silero_vc_q4": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 83.33,
+        "trigger_rate_160ms_pct": 73.33,
+        "pre_window_false_trigger_pct": 33.33,
+        "onset_latency_p50_ms": 864.0,
+        "onset_latency_p90_ms": 1536.0,
+        "onset_latency_p95_ms": 1606.4,
+        "onset_within_150ms_pct": 12.0
+      },
+      "ten_vc_q4": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 85.0,
+        "trigger_rate_160ms_pct": 71.67,
+        "pre_window_false_trigger_pct": 18.33,
+        "onset_latency_p50_ms": 912.0,
+        "onset_latency_p90_ms": 1552.0,
+        "onset_latency_p95_ms": 1616.0,
+        "onset_within_150ms_pct": 9.8
+      },
+      "silero_vc_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 85.0,
+        "trigger_rate_160ms_pct": 70.0,
+        "pre_window_false_trigger_pct": 35.0,
+        "onset_latency_p50_ms": 896.0,
+        "onset_latency_p90_ms": 1696.0,
+        "onset_latency_p95_ms": 1824.0,
+        "onset_within_150ms_pct": 11.76
+      },
+      "ten_vc_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 85.0,
+        "trigger_rate_160ms_pct": 66.67,
+        "pre_window_false_trigger_pct": 20.0,
+        "onset_latency_p50_ms": 960.0,
+        "onset_latency_p90_ms": 1648.0,
+        "onset_latency_p95_ms": 1744.0,
+        "onset_within_150ms_pct": 9.8
+      },
+      "silero_vc_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 80.0,
+        "trigger_rate_160ms_pct": 65.0,
+        "pre_window_false_trigger_pct": 35.0,
+        "onset_latency_p50_ms": 944.0,
+        "onset_latency_p90_ms": 1673.6,
+        "onset_latency_p95_ms": 1884.8,
+        "onset_within_150ms_pct": 12.5
+      },
+      "ten_vc_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 80.0,
+        "trigger_rate_160ms_pct": 61.67,
+        "pre_window_false_trigger_pct": 18.33,
+        "onset_latency_p50_ms": 968.0,
+        "onset_latency_p90_ms": 1644.8,
+        "onset_latency_p95_ms": 1890.4,
+        "onset_within_150ms_pct": 10.42
+      }
+    },
+    "tv_podcast_crosstalk_bg": {
+      "silero_raw": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 38.33,
+        "trigger_rate_160ms_pct": 25.0
+      },
+      "ten_raw": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 61.67,
+        "trigger_rate_160ms_pct": 51.67
+      },
+      "silero_vc_q4": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "ten_vc_q4": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "silero_vc_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "ten_vc_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "silero_vc_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "ten_vc_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      }
+    },
+    "tv_podcast_user_bargein": {
+      "silero_raw": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 23.33,
+        "onset_latency_p50_ms": 64.0,
+        "onset_latency_p90_ms": 96.0,
+        "onset_latency_p95_ms": 96.0,
+        "onset_within_150ms_pct": 96.67
+      },
+      "ten_raw": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 35.0,
+        "onset_latency_p50_ms": 96.0,
+        "onset_latency_p90_ms": 225.6,
+        "onset_latency_p95_ms": 258.4,
+        "onset_within_150ms_pct": 78.33
+      },
+      "silero_vc_q4": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 192.0,
+        "onset_latency_p90_ms": 550.4,
+        "onset_latency_p95_ms": 876.8,
+        "onset_within_150ms_pct": 22.03
+      },
+      "ten_vc_q4": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 192.0,
+        "onset_latency_p90_ms": 608.0,
+        "onset_latency_p95_ms": 892.8,
+        "onset_within_150ms_pct": 22.03
+      },
+      "silero_vc_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 192.0,
+        "onset_latency_p90_ms": 518.4,
+        "onset_latency_p95_ms": 806.4,
+        "onset_within_150ms_pct": 28.81
+      },
+      "ten_vc_q4q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 192.0,
+        "onset_latency_p90_ms": 566.4,
+        "onset_latency_p95_ms": 822.4,
+        "onset_within_150ms_pct": 27.12
+      },
+      "silero_vc_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 192.0,
+        "onset_latency_p90_ms": 492.8,
+        "onset_latency_p95_ms": 867.2,
+        "onset_within_150ms_pct": 25.42
+      },
+      "ten_vc_q8": {
+        "n": 60,
+        "trigger_rate_64ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 192.0,
+        "onset_latency_p90_ms": 566.4,
+        "onset_latency_p95_ms": 883.2,
+        "onset_within_150ms_pct": 25.42
+      }
+    },
+    "cough_prespeech_bleed": {
+      "silero_raw": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 65.0,
+        "onset_latency_p50_ms": 77.4,
+        "onset_latency_p90_ms": 97.7,
+        "onset_latency_p95_ms": 103.1,
+        "onset_within_150ms_pct": 100.0
+      },
+      "ten_raw": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 100.0,
+        "onset_latency_p50_ms": 77.0,
+        "onset_latency_p90_ms": 85.6,
+        "onset_latency_p95_ms": 86.8,
+        "onset_within_150ms_pct": 100.0
+      },
+      "silero_vc_q4": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 2.5,
+        "onset_latency_p50_ms": 96.2,
+        "onset_latency_p90_ms": 141.0,
+        "onset_latency_p95_ms": 163.0,
+        "onset_within_150ms_pct": 92.5
+      },
+      "ten_vc_q4": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 2.5,
+        "onset_latency_p50_ms": 101.9,
+        "onset_latency_p90_ms": 157.0,
+        "onset_latency_p95_ms": 163.8,
+        "onset_within_150ms_pct": 85.0
+      },
+      "silero_vc_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 2.5,
+        "onset_latency_p50_ms": 93.1,
+        "onset_latency_p90_ms": 143.1,
+        "onset_latency_p95_ms": 175.7,
+        "onset_within_150ms_pct": 90.0
+      },
+      "ten_vc_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 2.5,
+        "onset_latency_p50_ms": 100.3,
+        "onset_latency_p90_ms": 143.1,
+        "onset_latency_p95_ms": 191.7,
+        "onset_within_150ms_pct": 90.0
+      },
+      "silero_vc_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 2.5,
+        "onset_latency_p50_ms": 93.1,
+        "onset_latency_p90_ms": 143.1,
+        "onset_latency_p95_ms": 177.3,
+        "onset_within_150ms_pct": 90.0
+      },
+      "ten_vc_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "onset_latency_p50_ms": 100.8,
+        "onset_latency_p90_ms": 143.1,
+        "onset_latency_p95_ms": 192.5,
+        "onset_within_150ms_pct": 90.0
+      }
+    },
+    "cough_midsentence_overlap": {
+      "silero_raw": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 100.0,
+        "onset_latency_p50_ms": 76.0,
+        "onset_latency_p90_ms": 108.0,
+        "onset_latency_p95_ms": 184.8,
+        "onset_within_150ms_pct": 92.5
+      },
+      "ten_raw": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 100.0,
+        "onset_latency_p50_ms": 76.0,
+        "onset_latency_p90_ms": 93.6,
+        "onset_latency_p95_ms": 109.6,
+        "onset_within_150ms_pct": 97.5
+      },
+      "silero_vc_q4": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 97.5,
+        "onset_latency_p50_ms": 76.0,
+        "onset_latency_p90_ms": 178.4,
+        "onset_latency_p95_ms": 461.6,
+        "onset_within_150ms_pct": 82.5
+      },
+      "ten_vc_q4": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 97.5,
+        "onset_latency_p50_ms": 92.0,
+        "onset_latency_p90_ms": 194.4,
+        "onset_latency_p95_ms": 461.6,
+        "onset_within_150ms_pct": 72.5
+      },
+      "silero_vc_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 97.5,
+        "onset_latency_p50_ms": 76.0,
+        "onset_latency_p90_ms": 178.4,
+        "onset_latency_p95_ms": 461.6,
+        "onset_within_150ms_pct": 82.5
+      },
+      "ten_vc_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 97.5,
+        "onset_latency_p50_ms": 92.0,
+        "onset_latency_p90_ms": 194.4,
+        "onset_latency_p95_ms": 476.8,
+        "onset_within_150ms_pct": 67.5
+      },
+      "silero_vc_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 97.5,
+        "onset_latency_p50_ms": 76.0,
+        "onset_latency_p90_ms": 242.4,
+        "onset_latency_p95_ms": 461.6,
+        "onset_within_150ms_pct": 77.5
+      },
+      "ten_vc_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 97.5,
+        "onset_latency_p50_ms": 92.0,
+        "onset_latency_p90_ms": 256.8,
+        "onset_latency_p95_ms": 476.8,
+        "onset_within_150ms_pct": 62.5
+      }
+    },
+    "nonlaughter_bursts_suppress": {
+      "silero_raw": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 65.0,
+        "trigger_rate_160ms_pct": 55.0
+      },
+      "ten_raw": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0
+      },
+      "silero_vc_q4": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 5.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "ten_vc_q4": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 5.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "silero_vc_q4q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 5.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "ten_vc_q4q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 5.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "silero_vc_q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 5.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "ten_vc_q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 5.0,
+        "trigger_rate_160ms_pct": 0.0
+      }
+    },
+    "laughter_preserved_control": {
+      "silero_raw": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 85.0,
+        "trigger_rate_160ms_pct": 85.0
+      },
+      "ten_raw": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0
+      },
+      "silero_vc_q4": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 85.0,
+        "trigger_rate_160ms_pct": 70.0
+      },
+      "ten_vc_q4": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0
+      },
+      "silero_vc_q4q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 85.0,
+        "trigger_rate_160ms_pct": 70.0
+      },
+      "ten_vc_q4q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0
+      },
+      "silero_vc_q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 85.0,
+        "trigger_rate_160ms_pct": 70.0
+      },
+      "ten_vc_q8": {
+        "n": 20,
+        "trigger_rate_64ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0
+      }
+    },
+    "turn_taking_latency_clean": {
+      "silero_raw": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "onset_latency_p50_ms": 52.0,
+        "onset_latency_p90_ms": 84.0,
+        "onset_latency_p95_ms": 88.8,
+        "onset_within_150ms_pct": 95.0
+      },
+      "ten_raw": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "onset_latency_p50_ms": 52.0,
+        "onset_latency_p90_ms": 85.6,
+        "onset_latency_p95_ms": 104.8,
+        "onset_within_150ms_pct": 95.0
+      },
+      "silero_vc_q4": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 116.0,
+        "onset_latency_p90_ms": 288.8,
+        "onset_latency_p95_ms": 359.2,
+        "onset_within_150ms_pct": 72.97
+      },
+      "ten_vc_q4": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 132.0,
+        "onset_latency_p90_ms": 276.0,
+        "onset_latency_p95_ms": 314.4,
+        "onset_within_150ms_pct": 70.27
+      },
+      "silero_vc_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 116.0,
+        "onset_latency_p90_ms": 288.8,
+        "onset_latency_p95_ms": 359.2,
+        "onset_within_150ms_pct": 72.97
+      },
+      "ten_vc_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 132.0,
+        "onset_latency_p90_ms": 282.4,
+        "onset_latency_p95_ms": 314.4,
+        "onset_within_150ms_pct": 70.27
+      },
+      "silero_vc_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 116.0,
+        "onset_latency_p90_ms": 288.8,
+        "onset_latency_p95_ms": 359.2,
+        "onset_within_150ms_pct": 72.97
+      },
+      "ten_vc_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 116.0,
+        "onset_latency_p90_ms": 288.8,
+        "onset_latency_p95_ms": 362.4,
+        "onset_within_150ms_pct": 70.27
+      }
+    },
+    "turn_taking_latency_reverb": {
+      "silero_raw": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 97.5,
+        "trigger_rate_160ms_pct": 95.0,
+        "onset_latency_p50_ms": 52.0,
+        "onset_latency_p90_ms": 90.4,
+        "onset_latency_p95_ms": 151.2,
+        "onset_within_150ms_pct": 94.87
+      },
+      "ten_raw": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "onset_latency_p50_ms": 52.0,
+        "onset_latency_p90_ms": 135.2,
+        "onset_latency_p95_ms": 257.6,
+        "onset_within_150ms_pct": 90.0
+      },
+      "silero_vc_q4": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 244.0,
+        "onset_latency_p90_ms": 932.0,
+        "onset_latency_p95_ms": 1284.0,
+        "onset_within_150ms_pct": 36.11
+      },
+      "ten_vc_q4": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 308.0,
+        "onset_latency_p90_ms": 1248.8,
+        "onset_latency_p95_ms": 1428.0,
+        "onset_within_150ms_pct": 32.43
+      },
+      "silero_vc_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 276.0,
+        "onset_latency_p90_ms": 932.0,
+        "onset_latency_p95_ms": 1316.0,
+        "onset_within_150ms_pct": 33.33
+      },
+      "ten_vc_q4q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 95.0,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 308.0,
+        "onset_latency_p90_ms": 1328.8,
+        "onset_latency_p95_ms": 1462.4,
+        "onset_within_150ms_pct": 28.95
+      },
+      "silero_vc_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 244.0,
+        "onset_latency_p90_ms": 948.0,
+        "onset_latency_p95_ms": 1308.0,
+        "onset_within_150ms_pct": 33.33
+      },
+      "ten_vc_q8": {
+        "n": 40,
+        "trigger_rate_64ms_pct": 95.0,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 308.0,
+        "onset_latency_p90_ms": 1328.8,
+        "onset_latency_p95_ms": 1462.4,
+        "onset_within_150ms_pct": 28.95
+      }
+    }
+  },
+  "headline_summary": {
+    "aec_residual_honest_note": "Single-channel mic-only models lack a far-end reference signal; linear/neural far-end AEC remains primary for unclipped echo, while vocal-cues suppresses distorted/reverberant/non-speech residual bursts.",
+    "turn_taking_clean_added_p50_ms_silero_q4": 64.0,
+    "turn_taking_clean_added_p50_ms_silero_q4q8": 64.0,
+    "turn_taking_clean_added_p50_ms_ten_q4": 80.0
+  }
+}

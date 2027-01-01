@@ -1,0 +1,1249 @@
+{
+  "id": "02_singing_then_speech_override",
+  "title": "Continuous background singing, then caller speaks over the same music bed",
+  "wav_file": "02_singing_then_speech_override.wav",
+  "sample_rate": 16000,
+  "duration_s": 10.5,
+  "model": "vocal_cues_streaming_int8.onnx",
+  "segments": [
+    {
+      "kind": "music_singing_only",
+      "expected_barge_in": false,
+      "start_s": 0.5,
+      "end_s": 5.0,
+      "dataset": "FSD50K (eval)",
+      "clip_id": "fsd_371355",
+      "license": "CC0-1.0"
+    },
+    {
+      "kind": "speech_over_music",
+      "expected_barge_in": true,
+      "start_s": 5.0,
+      "end_s": 7.675,
+      "dataset": "LibriSpeech (test-clean) over FSD50K singing (eval) (+10 dB SNR)",
+      "clip_id": "7729-102255-0013 + fsd_371355",
+      "license": "CC-BY-4.0 / CC0-1.0"
+    },
+    {
+      "kind": "music_singing_tail",
+      "expected_barge_in": false,
+      "start_s": 7.675,
+      "end_s": 9.7,
+      "dataset": "FSD50K (eval)",
+      "clip_id": "fsd_371355",
+      "license": "CC0-1.0"
+    }
+  ],
+  "scorecard": {
+    "pipecat_raw": {
+      "false_barge_ins": 1,
+      "speech_barge_ins": 1,
+      "false_hits": [
+        {
+          "t_s": 0.96,
+          "segment": "music_singing_only"
+        }
+      ],
+      "speech_hits": [
+        {
+          "t_s": 5.408,
+          "segment": "speech_over_music"
+        }
+      ]
+    },
+    "pipecat_gated": {
+      "false_barge_ins": 0,
+      "speech_barge_ins": 1,
+      "false_hits": [],
+      "speech_hits": [
+        {
+          "t_s": 5.568,
+          "segment": "speech_over_music"
+        }
+      ]
+    },
+    "livekit_raw": {
+      "false_barge_ins": 1,
+      "speech_barge_ins": 1,
+      "false_hits": [
+        {
+          "t_s": 0.64,
+          "segment": "music_singing_only"
+        }
+      ],
+      "speech_hits": [
+        {
+          "t_s": 5.312,
+          "segment": "speech_over_music"
+        }
+      ]
+    },
+    "livekit_gated": {
+      "false_barge_ins": 0,
+      "speech_barge_ins": 1,
+      "false_hits": [],
+      "speech_hits": [
+        {
+          "t_s": 5.312,
+          "segment": "speech_over_music"
+        }
+      ]
+    },
+    "tenvad_raw": {
+      "false_barge_ins": 1,
+      "speech_barge_ins": 0,
+      "false_hits": [
+        {
+          "t_s": 0.752,
+          "segment": "music_singing_only"
+        }
+      ],
+      "speech_hits": []
+    },
+    "tenvad_gated": {
+      "false_barge_ins": 0,
+      "speech_barge_ins": 1,
+      "false_hits": [],
+      "speech_hits": [
+        {
+          "t_s": 5.456,
+          "segment": "speech_over_music"
+        }
+      ]
+    }
+  },
+  "hosts": {
+    "pipecat": {
+      "runtime": "pipecat-ai==1.19.0",
+      "raw_silero": {
+        "speaking_starts_s": [
+          0.96,
+          5.408
+        ],
+        "speaking_spans_s": [
+          [
+            0.96,
+            1.76
+          ],
+          [
+            5.408,
+            7.808
+          ]
+        ],
+        "transitions": [
+          {
+            "t_s": 0.8,
+            "from": "QUIET",
+            "to": "STARTING"
+          },
+          {
+            "t_s": 0.96,
+            "from": "STARTING",
+            "to": "SPEAKING"
+          },
+          {
+            "t_s": 1.376,
+            "from": "SPEAKING",
+            "to": "STOPPING"
+          },
+          {
+            "t_s": 1.408,
+            "from": "STOPPING",
+            "to": "SPEAKING"
+          },
+          {
+            "t_s": 1.6,
+            "from": "SPEAKING",
+            "to": "STOPPING"
+          },
+          {
+            "t_s": 1.76,
+            "from": "STOPPING",
+            "to": "QUIET"
+          },
+          {
+            "t_s": 5.248,
+            "from": "QUIET",
+            "to": "STARTING"
+          },
+          {
+            "t_s": 5.408,
+            "from": "STARTING",
+            "to": "SPEAKING"
+          },
+          {
+            "t_s": 7.648,
+            "from": "SPEAKING",
+            "to": "STOPPING"
+          },
+          {
+            "t_s": 7.808,
+            "from": "STOPPING",
+            "to": "QUIET"
+          }
+        ],
+        "suppressed_frames": 0,
+        "suppressed_events": []
+      },
+      "gated_vocal_cues": {
+        "speaking_starts_s": [
+          5.568
+        ],
+        "speaking_spans_s": [
+          [
+            5.568,
+            7.744
+          ]
+        ],
+        "transitions": [
+          {
+            "t_s": 5.408,
+            "from": "QUIET",
+            "to": "STARTING"
+          },
+          {
+            "t_s": 5.568,
+            "from": "STARTING",
+            "to": "SPEAKING"
+          },
+          {
+            "t_s": 6.048,
+            "from": "SPEAKING",
+            "to": "STOPPING"
+          },
+          {
+            "t_s": 6.112,
+            "from": "STOPPING",
+            "to": "SPEAKING"
+          },
+          {
+            "t_s": 6.688,
+            "from": "SPEAKING",
+            "to": "STOPPING"
+          },
+          {
+            "t_s": 6.72,
+            "from": "STOPPING",
+            "to": "SPEAKING"
+          },
+          {
+            "t_s": 7.584,
+            "from": "SPEAKING",
+            "to": "STOPPING"
+          },
+          {
+            "t_s": 7.744,
+            "from": "STOPPING",
+            "to": "QUIET"
+          }
+        ],
+        "suppressed_frames": 60,
+        "suppressed_events": [
+          {
+            "t_s": 0.64,
+            "cue": "music_singing",
+            "cue_prob": 0.558,
+            "vad_prob": 0.76
+          },
+          {
+            "t_s": 0.672,
+            "cue": "music_singing",
+            "cue_prob": 0.747,
+            "vad_prob": 0.874
+          },
+          {
+            "t_s": 0.704,
+            "cue": "music_singing",
+            "cue_prob": 0.857,
+            "vad_prob": 0.87
+          },
+          {
+            "t_s": 0.736,
+            "cue": "music_singing",
+            "cue_prob": 0.881,
+            "vad_prob": 0.88
+          },
+          {
+            "t_s": 0.768,
+            "cue": "music_singing",
+            "cue_prob": 0.895,
+            "vad_prob": 0.765
+          },
+          {
+            "t_s": 0.8,
+            "cue": "music_singing",
+            "cue_prob": 0.422,
+            "vad_prob": 0.98
+          },
+          {
+            "t_s": 0.832,
+            "cue": "music_singing",
+            "cue_prob": 0.473,
+            "vad_prob": 0.994
+          },
+          {
+            "t_s": 0.864,
+            "cue": "music_singing",
+            "cue_prob": 0.795,
+            "vad_prob": 0.994
+          },
+          {
+            "t_s": 0.896,
+            "cue": "music_singing",
+            "cue_prob": 0.842,
+            "vad_prob": 0.991
+          },
+          {
+            "t_s": 0.928,
+            "cue": "music_singing",
+            "cue_prob": 0.895,
+            "vad_prob": 0.984
+          },
+          {
+            "t_s": 0.96,
+            "cue": "music_singing",
+            "cue_prob": 0.924,
+            "vad_prob": 0.976
+          },
+          {
+            "t_s": 0.992,
+            "cue": "music_singing",
+            "cue_prob": 0.928,
+            "vad_prob": 0.965
+          },
+          {
+            "t_s": 1.024,
+            "cue": "music_singing",
+            "cue_prob": 0.931,
+            "vad_prob": 0.935
+          },
+          {
+            "t_s": 1.056,
+            "cue": "music_singing",
+            "cue_prob": 0.931,
+            "vad_prob": 0.918
+          },
+          {
+            "t_s": 1.088,
+            "cue": "music_singing",
+            "cue_prob": 0.825,
+            "vad_prob": 0.967
+          },
+          {
+            "t_s": 1.12,
+            "cue": "music_singing",
+            "cue_prob": 0.832,
+            "vad_prob": 0.968
+          },
+          {
+            "t_s": 1.152,
+            "cue": "music_singing",
+            "cue_prob": 0.832,
+            "vad_prob": 0.978
+          },
+          {
+            "t_s": 1.184,
+            "cue": "music_singing",
+            "cue_prob": 0.888,
+            "vad_prob": 0.984
+          },
+          {
+            "t_s": 1.216,
+            "cue": "music_singing",
+            "cue_prob": 0.897,
+            "vad_prob": 0.982
+          },
+          {
+            "t_s": 1.248,
+            "cue": "music_singing",
+            "cue_prob": 0.935,
+            "vad_prob": 0.954
+          },
+          {
+            "t_s": 1.28,
+            "cue": "music_singing",
+            "cue_prob": 0.949,
+            "vad_prob": 0.927
+          },
+          {
+            "t_s": 1.312,
+            "cue": "music_singing",
+            "cue_prob": 0.949,
+            "vad_prob": 0.898
+          },
+          {
+            "t_s": 1.344,
+            "cue": "music_singing",
+            "cue_prob": 0.951,
+            "vad_prob": 0.902
+          },
+          {
+            "t_s": 1.376,
+            "cue": "music_singing",
+            "cue_prob": 0.953,
+            "vad_prob": 0.836
+          },
+          {
+            "t_s": 1.408,
+            "cue": "music_singing",
+            "cue_prob": 0.954,
+            "vad_prob": 0.81
+          },
+          {
+            "t_s": 1.44,
+            "cue": "music_singing",
+            "cue_prob": 0.933,
+            "vad_prob": 0.819
+          },
+          {
+            "t_s": 1.472,
+            "cue": "music_singing",
+            "cue_prob": 0.925,
+            "vad_prob": 0.949
+          },
+          {
+            "t_s": 1.504,
+            "cue": "music_singing",
+            "cue_prob": 0.937,
+            "vad_prob": 0.929
+          },
+          {
+            "t_s": 1.536,
+            "cue": "music_singing",
+            "cue_prob": 0.937,
+            "vad_prob": 0.92
+          },
+          {
+            "t_s": 1.568,
+            "cue": "music_singing",
+            "cue_prob": 0.958,
+            "vad_prob": 0.901
+          },
+          {
+            "t_s": 1.6,
+            "cue": "music_singing",
+            "cue_prob": 0.965,
+            "vad_prob": 0.836
+          },
+          {
+            "t_s": 1.632,
+            "cue": "music_singing",
+            "cue_prob": 0.965,
+            "vad_prob": 0.781
+          },
+          {
+            "t_s": 1.664,
+            "cue": "music_singing",
+            "cue_prob": 0.965,
+            "vad_prob": 0.729
+          },
+          {
+            "t_s": 1.696,
+            "cue": "music_singing",
+            "cue_prob": 0.965,
+            "vad_prob": 0.678
+          },
+          {
+            "t_s": 1.728,
+            "cue": "music_singing",
+            "cue_prob": 0.965,
+            "vad_prob": 0.68
+          },
+          {
+            "t_s": 1.76,
+            "cue": "music_singing",
+            "cue_prob": 0.965,
+            "vad_prob": 0.624
+          },
+          {
+            "t_s": 1.792,
+            "cue": "music_singing",
+            "cue_prob": 0.965,
+            "vad_prob": 0.579
+          },
+          {
+            "t_s": 1.824,
+            "cue": "music_singing",
+            "cue_prob": 0.965,
+            "vad_prob": 0.569
+          },
+          {
+            "t_s": 1.856,
+            "cue": "music_singing",
+            "cue_prob": 0.964,
+            "vad_prob": 0.714
+          },
+          {
+            "t_s": 1.888,
+            "cue": "music_singing",
+            "cue_prob": 0.962,
+            "vad_prob": 0.725
+          },
+          {
+            "t_s": 1.92,
+            "cue": "music_singing",
+            "cue_prob": 0.967,
+            "vad_prob": 0.716
+          },
+          {
+            "t_s": 1.952,
+            "cue": "music_singing",
+            "cue_prob": 0.969,
+            "vad_prob": 0.664
+          },
+          {
+            "t_s": 1.984,
+            "cue": "music_singing",
+            "cue_prob": 0.971,
+            "vad_prob": 0.641
+          },
+          {
+            "t_s": 2.016,
+            "cue": "music_singing",
+            "cue_prob": 0.971,
+            "vad_prob": 0.61
+          },
+          {
+            "t_s": 2.048,
+            "cue": "music_singing",
+            "cue_prob": 0.97,
+            "vad_prob": 0.544
+          },
+          {
+            "t_s": 2.08,
+            "cue": "music_singing",
+            "cue_prob": 0.97,
+            "vad_prob": 0.541
+          },
+          {
+            "t_s": 2.112,
+            "cue": "music_singing",
+            "cue_prob": 0.97,
+            "vad_prob": 0.528
+          },
+          {
+            "t_s": 2.144,
+            "cue": "music_singing",
+            "cue_prob": 0.97,
+            "vad_prob": 0.525
+          },
+          {
+            "t_s": 2.176,
+            "cue": "music_singing",
+            "cue_prob": 0.97,
+            "vad_prob": 0.506
+          },
+          {
+            "t_s": 2.24,
+            "cue": "music_singing",
+            "cue_prob": 0.968,
+            "vad_prob": 0.608
+          },
+          {
+            "t_s": 2.272,
+            "cue": "music_singing",
+            "cue_prob": 0.968,
+            "vad_prob": 0.58
+          },
+          {
+            "t_s": 2.304,
+            "cue": "music_singing",
+            "cue_prob": 0.971,
+            "vad_prob": 0.545
+          },
+          {
+            "t_s": 2.336,
+            "cue": "music_singing",
+            "cue_prob": 0.973,
+            "vad_prob": 0.56
+          },
+          {
+            "t_s": 6.048,
+            "cue": "music_singing",
+            "cue_prob": 0.168,
+            "vad_prob": 0.961
+          },
+          {
+            "t_s": 6.08,
+            "cue": "music_singing",
+            "cue_prob": 0.357,
+            "vad_prob": 0.935
+          },
+          {
+            "t_s": 6.688,
+            "cue": "music_singing",
+            "cue_prob": 0.327,
+            "vad_prob": 0.997
+          },
+          {
+            "t_s": 7.584,
+            "cue": "music_singing",
+            "cue_prob": 0.197,
+            "vad_prob": 0.991
+          },
+          {
+            "t_s": 7.616,
+            "cue": "music_singing",
+            "cue_prob": 0.308,
+            "vad_prob": 0.982
+          },
+          {
+            "t_s": 7.648,
+            "cue": "music_singing",
+            "cue_prob": 0.547,
+            "vad_prob": 0.902
+          },
+          {
+            "t_s": 7.68,
+            "cue": "music_singing",
+            "cue_prob": 0.651,
+            "vad_prob": 0.558
+          }
+        ]
+      }
+    },
+    "livekit": {
+      "runtime": "livekit-agents==1.9.7",
+      "raw_silero": {
+        "start_of_speech_s": [
+          0.64,
+          5.312
+        ],
+        "end_of_speech_s": [
+          3.2,
+          8.352
+        ],
+        "speaking_spans_s": [
+          [
+            0.64,
+            3.2
+          ],
+          [
+            5.312,
+            8.352
+          ]
+        ],
+        "suppressed_starts": 0,
+        "suppressed_events": []
+      },
+      "gated_vocal_cues": {
+        "start_of_speech_s": [
+          5.312
+        ],
+        "end_of_speech_s": [
+          8.352
+        ],
+        "speaking_spans_s": [
+          [
+            5.312,
+            8.352
+          ]
+        ],
+        "suppressed_starts": 1,
+        "suppressed_events": [
+          {
+            "t_s": 0.64,
+            "cue": "music_singing",
+            "cue_prob": 0.797
+          }
+        ]
+      }
+    },
+    "ten_vad": {
+      "runtime": "ten-vad==1.0.6",
+      "raw_ten_vad": {
+        "active_frames": 574,
+        "speaking_starts_s": [
+          0.752
+        ],
+        "speaking_spans_s": [
+          [
+            0.752,
+            9.936
+          ]
+        ]
+      },
+      "gated_vocal_cues": {
+        "active_frames": 137,
+        "speaking_starts_s": [
+          5.456
+        ],
+        "speaking_spans_s": [
+          [
+            5.456,
+            7.776
+          ]
+        ]
+      },
+      "vocal_cues_50hz": {
+        "classes": [
+          "laughter",
+          "sigh",
+          "cough",
+          "throat_clearing",
+          "sneeze",
+          "sniff",
+          "breathing",
+          "music_singing",
+          "crying_sobbing",
+          "non_speech_alert"
+        ],
+        "decoded_events": [
+          {
+            "label": "music_singing",
+            "start_s": 0.58,
+            "end_s": 5.24,
+            "confidence": 0.9817
+          },
+          {
+            "label": "music_singing",
+            "start_s": 7.62,
+            "end_s": 10.54,
+            "confidence": 0.9833
+          }
+        ],
+        "speech_prob_50hz": [
+          0.0797,
+          0.0655,
+          0.0585,
+          0.0562,
+          0.0558,
+          0.057,
+          0.059,
+          0.0594,
+          0.061,
+          0.0616,
+          0.0633,
+          0.0634,
+          0.0634,
+          0.0629,
+          0.0626,
+          0.0608,
+          0.0598,
+          0.0589,
+          0.0578,
+          0.0567,
+          0.0556,
+          0.054,
+          0.0527,
+          0.0514,
+          0.0502,
+          0.0687,
+          0.1503,
+          0.1664,
+          0.2294,
+          0.3665,
+          0.33,
+          0.3518,
+          0.2092,
+          0.1699,
+          0.1298,
+          0.1139,
+          0.1009,
+          0.2613,
+          0.3777,
+          0.4619,
+          0.3414,
+          0.2468,
+          0.1793,
+          0.146,
+          0.1232,
+          0.1076,
+          0.0856,
+          0.0666,
+          0.0598,
+          0.0611,
+          0.0632,
+          0.0816,
+          0.1636,
+          0.1898,
+          0.2039,
+          0.1762,
+          0.174,
+          0.1476,
+          0.1452,
+          0.136,
+          0.1075,
+          0.0859,
+          0.0718,
+          0.0646,
+          0.0658,
+          0.0653,
+          0.0607,
+          0.0562,
+          0.0552,
+          0.0554,
+          0.0958,
+          0.102,
+          0.1053,
+          0.1083,
+          0.1001,
+          0.1276,
+          0.0997,
+          0.0954,
+          0.081,
+          0.0685,
+          0.0633,
+          0.0622,
+          0.0599,
+          0.0577,
+          0.0548,
+          0.055,
+          0.0542,
+          0.0581,
+          0.0565,
+          0.0609,
+          0.0676,
+          0.0719,
+          0.0761,
+          0.0743,
+          0.0743,
+          0.0656,
+          0.0633,
+          0.0597,
+          0.0554,
+          0.0538,
+          0.0559,
+          0.0558,
+          0.0533,
+          0.0537,
+          0.0532,
+          0.0499,
+          0.0489,
+          0.0487,
+          0.0473,
+          0.0492,
+          0.0498,
+          0.0484,
+          0.0463,
+          0.0553,
+          0.0515,
+          0.0467,
+          0.0501,
+          0.0527,
+          0.0542,
+          0.0557,
+          0.0514,
+          0.0478,
+          0.0461,
+          0.0448,
+          0.0447,
+          0.0458,
+          0.0442,
+          0.0436,
+          0.0454,
+          0.0455,
+          0.0466,
+          0.0461,
+          0.0441,
+          0.0415,
+          0.0401,
+          0.0397,
+          0.0392,
+          0.0404,
+          0.0405,
+          0.0401,
+          0.0399,
+          0.0391,
+          0.0395,
+          0.0387,
+          0.041,
+          0.0423,
+          0.0429,
+          0.0412,
+          0.0412,
+          0.0485,
+          0.0441,
+          0.0428,
+          0.0397,
+          0.0383,
+          0.0388,
+          0.0391,
+          0.0392,
+          0.0415,
+          0.04,
+          0.0409,
+          0.0394,
+          0.0395,
+          0.0407,
+          0.0397,
+          0.0395,
+          0.0406,
+          0.0391,
+          0.038,
+          0.0469,
+          0.0428,
+          0.0415,
+          0.0398,
+          0.0386,
+          0.0387,
+          0.0381,
+          0.0402,
+          0.0405,
+          0.0385,
+          0.0383,
+          0.0376,
+          0.0379,
+          0.0373,
+          0.0374,
+          0.0391,
+          0.0393,
+          0.0463,
+          0.0419,
+          0.0397,
+          0.038,
+          0.0362,
+          0.0356,
+          0.0346,
+          0.0351,
+          0.0348,
+          0.0348,
+          0.0358,
+          0.0348,
+          0.0357,
+          0.0354,
+          0.0336,
+          0.0363,
+          0.0363,
+          0.0375,
+          0.0408,
+          0.0538,
+          0.0671,
+          0.0519,
+          0.0483,
+          0.0446,
+          0.0416,
+          0.0403,
+          0.0387,
+          0.0371,
+          0.0387,
+          0.037,
+          0.0367,
+          0.0371,
+          0.0374,
+          0.0376,
+          0.0415,
+          0.0406,
+          0.0389,
+          0.0913,
+          0.0812,
+          0.0717,
+          0.0645,
+          0.0532,
+          0.0502,
+          0.0513,
+          0.0562,
+          0.0544,
+          0.0494,
+          0.0447,
+          0.0415,
+          0.0415,
+          0.0432,
+          0.0427,
+          0.0479,
+          0.0472,
+          0.0474,
+          0.0458,
+          0.0526,
+          0.0479,
+          0.0439,
+          0.0401,
+          0.0386,
+          0.0375,
+          0.0373,
+          0.0372,
+          0.0366,
+          0.0353,
+          0.0353,
+          0.0333,
+          0.0325,
+          0.033,
+          0.0327,
+          0.0332,
+          0.0332,
+          0.0339,
+          0.0372,
+          0.1214,
+          0.6071,
+          0.8125,
+          0.8472,
+          0.8458,
+          0.8622,
+          0.8698,
+          0.8627,
+          0.8638,
+          0.8763,
+          0.8904,
+          0.9055,
+          0.9107,
+          0.9159,
+          0.9203,
+          0.9241,
+          0.9271,
+          0.9301,
+          0.9364,
+          0.9371,
+          0.9383,
+          0.9412,
+          0.9405,
+          0.9398,
+          0.9361,
+          0.9316,
+          0.9252,
+          0.927,
+          0.9172,
+          0.903,
+          0.9275,
+          0.9419,
+          0.944,
+          0.943,
+          0.943,
+          0.9422,
+          0.9411,
+          0.9409,
+          0.9375,
+          0.9284,
+          0.8937,
+          0.8192,
+          0.7216,
+          0.7822,
+          0.8992,
+          0.9199,
+          0.9215,
+          0.9177,
+          0.8969,
+          0.8739,
+          0.9227,
+          0.9328,
+          0.9367,
+          0.9345,
+          0.9311,
+          0.9364,
+          0.9392,
+          0.9392,
+          0.9372,
+          0.9336,
+          0.9264,
+          0.9396,
+          0.9405,
+          0.9362,
+          0.939,
+          0.9433,
+          0.9452,
+          0.9436,
+          0.9434,
+          0.9423,
+          0.9384,
+          0.9216,
+          0.8705,
+          0.7246,
+          0.7232,
+          0.8805,
+          0.9193,
+          0.9176,
+          0.9234,
+          0.9254,
+          0.9299,
+          0.9355,
+          0.9375,
+          0.9379,
+          0.9375,
+          0.931,
+          0.9278,
+          0.9256,
+          0.9159,
+          0.9244,
+          0.931,
+          0.9291,
+          0.923,
+          0.914,
+          0.8917,
+          0.9039,
+          0.9195,
+          0.9172,
+          0.9184,
+          0.9121,
+          0.8955,
+          0.8585,
+          0.9016,
+          0.9194,
+          0.9307,
+          0.9347,
+          0.9337,
+          0.9343,
+          0.9303,
+          0.9251,
+          0.9197,
+          0.9165,
+          0.913,
+          0.9035,
+          0.8767,
+          0.8898,
+          0.8831,
+          0.871,
+          0.838,
+          0.7841,
+          0.7362,
+          0.6724,
+          0.7305,
+          0.6295,
+          0.5662,
+          0.501,
+          0.4662,
+          0.4362,
+          0.4133,
+          0.3886,
+          0.3592,
+          0.3372,
+          0.3119,
+          0.2893,
+          0.2807,
+          0.2664,
+          0.2608,
+          0.2673,
+          0.2626,
+          0.2368,
+          0.2361,
+          0.2218,
+          0.1903,
+          0.1765,
+          0.1772,
+          0.1609,
+          0.1618,
+          0.1413,
+          0.1319,
+          0.1217,
+          0.1154,
+          0.108,
+          0.1088,
+          0.1069,
+          0.0978,
+          0.0991,
+          0.1055,
+          0.1086,
+          0.1112,
+          0.0962,
+          0.089,
+          0.0822,
+          0.0789,
+          0.0766,
+          0.0741,
+          0.0741,
+          0.0722,
+          0.0716,
+          0.0695,
+          0.0676,
+          0.0667,
+          0.0658,
+          0.0674,
+          0.0686,
+          0.0724,
+          0.0726,
+          0.0733,
+          0.0718,
+          0.0684,
+          0.0664,
+          0.0635,
+          0.0615,
+          0.0618,
+          0.0609,
+          0.0608,
+          0.0611,
+          0.0623,
+          0.0604,
+          0.0606,
+          0.0588,
+          0.0595,
+          0.0587,
+          0.0624,
+          0.0635,
+          0.0629,
+          0.0734,
+          0.0665,
+          0.063,
+          0.061,
+          0.0581,
+          0.0562,
+          0.0557,
+          0.0553,
+          0.0578,
+          0.0571,
+          0.0558,
+          0.0548,
+          0.054,
+          0.0532,
+          0.0529,
+          0.0555,
+          0.0585,
+          0.0604,
+          0.0638,
+          0.0582,
+          0.0557,
+          0.0538,
+          0.0519,
+          0.0518,
+          0.0509,
+          0.0507,
+          0.051,
+          0.0508,
+          0.051,
+          0.0499,
+          0.0503,
+          0.0488,
+          0.0468,
+          0.0457,
+          0.0461,
+          0.0476,
+          0.0482,
+          0.0489,
+          0.0495,
+          0.0498,
+          0.0498,
+          0.0498,
+          0.0497,
+          0.0494,
+          0.0492,
+          0.0489,
+          0.0486,
+          0.0476,
+          0.0473,
+          0.0472,
+          0.0469,
+          0.0468,
+          0.0465,
+          0.0464,
+          0.0461,
+          0.0456,
+          0.0453,
+          0.0451,
+          0.0448,
+          0.0447,
+          0.0447,
+          0.0445,
+          0.0443,
+          0.0437,
+          0.0434,
+          0.0431,
+          0.0429,
+          0.0429,
+          0.0427,
+          0.0424,
+          0.0411,
+          0.0401
+        ],
+        "peak_class_probs": {
+          "laughter": 0.118,
+          "sigh": 0.031,
+          "cough": 0.024,
+          "throat_clearing": 0.043,
+          "sneeze": 0.029,
+          "sniff": 0.032,
+          "breathing": 0.118,
+          "music_singing": 0.983,
+          "crying_sobbing": 0.018,
+          "non_speech_alert": 0.081
+        }
+      }
+    }
+  }
+}

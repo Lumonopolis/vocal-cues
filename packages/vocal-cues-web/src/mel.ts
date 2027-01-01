@@ -90,11 +90,39 @@ const FFT_SIN = new Float64Array(N_FFT / 2);
   }
 }
 
-function rfftPower512(frame400: Float32Array, win: Float32Array, re: Float64Array, im: Float64Array, powerOut: Float32Array): void {
+const SHARED_HANN = buildHannWindow();
+const SHARED_FB = buildMelFilterbank();
+const SHARED_FB_START = new Uint16Array(N_MELS);
+const SHARED_FB_END = new Uint16Array(N_MELS);
+{
+  const nFreqs = N_FFT / 2 + 1;
+  for (let m = 0; m < N_MELS; m++) {
+    const off = m * nFreqs;
+    let s = nFreqs;
+    let e = 0;
+    for (let k = 0; k < nFreqs; k++) {
+      if (SHARED_FB[off + k] !== 0) {
+        if (k < s) s = k;
+        e = k + 1;
+      }
+    }
+    SHARED_FB_START[m] = s < e ? s : 0;
+    SHARED_FB_END[m] = s < e ? e : 0;
+  }
+}
+
+function rfftPower512(
+  combined: Float32Array,
+  base: number,
+  win: Float32Array,
+  re: Float64Array,
+  im: Float64Array,
+  powerOut: Float32Array
+): void {
   re.fill(0);
   im.fill(0);
   for (let i = 0; i < WIN_LENGTH; i++) {
-    re[FFT_BITREV[i]] = frame400[i] * win[i];
+    re[FFT_BITREV[i]] = combined[base + i] * win[i];
   }
   for (let len = 2; len <= N_FFT; len <<= 1) {
     const half = len >> 1;
@@ -122,13 +150,15 @@ function rfftPower512(frame400: Float32Array, win: Float32Array, re: Float64Arra
 }
 
 export class StreamingMelExtractor {
-  private readonly win = buildHannWindow();
-  private readonly fb = buildMelFilterbank();
+  private readonly win = SHARED_HANN;
+  private readonly fb = SHARED_FB;
+  private readonly fbStart = SHARED_FB_START;
+  private readonly fbEnd = SHARED_FB_END;
   private readonly re = new Float64Array(N_FFT);
   private readonly im = new Float64Array(N_FFT);
   private readonly power = new Float32Array(N_FFT / 2 + 1);
-  private readonly frame = new Float32Array(WIN_LENGTH);
-  private buf = new Float32Array(CAUSAL_LEFT_PAD);
+  private scratch = new Float32Array(CAUSAL_LEFT_PAD + CHUNK_SAMPLES);
+  private bufLen = CAUSAL_LEFT_PAD;
   private readonly norm: "fixed" | "none";
 
   constructor(norm: "fixed" | "none" = "fixed") {
@@ -136,43 +166,62 @@ export class StreamingMelExtractor {
   }
 
   reset(): void {
-    this.buf = new Float32Array(CAUSAL_LEFT_PAD);
+    this.scratch.fill(0, 0, CAUSAL_LEFT_PAD);
+    this.bufLen = CAUSAL_LEFT_PAD;
   }
 
-  /** Push 16 kHz mono PCM -> flat Float32Array [nFrames * 80] and frame count. */
-  push(pcmChunk: Float32Array): { data: Float32Array; frames: number } {
-    if (pcmChunk.length === 0) return { data: new Float32Array(0), frames: 0 };
-    const combined = new Float32Array(this.buf.length + pcmChunk.length);
-    combined.set(this.buf, 0);
-    for (let i = 0; i < pcmChunk.length; i++) {
+  /** Push 16 kHz mono PCM into an optional reusable destination buffer; returns { data, frames }. */
+  pushInto(pcmChunk: Float32Array, dest?: Float32Array): { data: Float32Array; frames: number } {
+    const chunkLen = pcmChunk.length;
+    if (chunkLen === 0) return { data: dest ?? new Float32Array(0), frames: 0 };
+    const totalLen = this.bufLen + chunkLen;
+    if (this.scratch.length < totalLen) {
+      const next = new Float32Array(totalLen);
+      next.set(this.scratch.subarray(0, this.bufLen), 0);
+      this.scratch = next;
+    }
+    const combined = this.scratch;
+    const off0 = this.bufLen;
+    for (let i = 0; i < chunkLen; i++) {
       const v = pcmChunk[i];
-      combined[this.buf.length + i] = Number.isFinite(v) ? v : 0;
+      combined[off0 + i] = Number.isFinite(v) ? v : 0;
     }
-    if (combined.length < WIN_LENGTH) {
-      this.buf = combined;
-      return { data: new Float32Array(0), frames: 0 };
+    if (totalLen < WIN_LENGTH) {
+      this.bufLen = totalLen;
+      return { data: dest ?? new Float32Array(0), frames: 0 };
     }
-    const nFrames = 1 + Math.floor((combined.length - WIN_LENGTH) / HOP_LENGTH);
-    this.buf = combined.slice(nFrames * HOP_LENGTH);
-
-    const out = new Float32Array(nFrames * N_MELS);
+    const nFrames = 1 + Math.floor((totalLen - WIN_LENGTH) / HOP_LENGTH);
+    const outLen = nFrames * N_MELS;
+    const out = dest && dest.length >= outLen ? dest : new Float32Array(outLen);
     const nFreqs = N_FFT / 2 + 1;
+    const invStd = 1.0 / DEFAULT_MEL_STD;
+    const isFixed = this.norm === "fixed";
+
     for (let t = 0; t < nFrames; t++) {
-      const base = t * HOP_LENGTH;
-      this.frame.set(combined.subarray(base, base + WIN_LENGTH));
-      rfftPower512(this.frame, this.win, this.re, this.im, this.power);
+      rfftPower512(combined, t * HOP_LENGTH, this.win, this.re, this.im, this.power);
       const outOff = t * N_MELS;
       for (let m = 0; m < N_MELS; m++) {
         let acc = 0.0;
         const fbOff = m * nFreqs;
-        for (let k = 0; k < nFreqs; k++) {
+        const kEnd = this.fbEnd[m];
+        for (let k = this.fbStart[m]; k < kEnd; k++) {
           acc += this.power[k] * this.fb[fbOff + k];
         }
         const lm = Math.log(Math.max(0.0, acc) + LOG_EPS);
-        out[outOff + m] = this.norm === "fixed" ? (lm - DEFAULT_MEL_MEAN) / DEFAULT_MEL_STD : lm;
+        out[outOff + m] = isFixed ? (lm - DEFAULT_MEL_MEAN) * invStd : lm;
       }
     }
-    return { data: out, frames: nFrames };
+
+    const consumed = nFrames * HOP_LENGTH;
+    const rem = totalLen - consumed;
+    combined.copyWithin(0, consumed, totalLen);
+    this.bufLen = rem;
+    return { data: out === dest ? out.subarray(0, outLen) : out, frames: nFrames };
+  }
+
+  /** Push 16 kHz mono PCM -> flat Float32Array [nFrames * 80] and frame count. */
+  push(pcmChunk: Float32Array): { data: Float32Array; frames: number } {
+    return this.pushInto(pcmChunk);
   }
 }
 

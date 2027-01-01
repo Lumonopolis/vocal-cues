@@ -1,0 +1,46 @@
+{
+  "name": "vocal-cues-edge",
+  "version": "0.2.0",
+  "description": "Zero-dependency 34.27 KiB WASM-SIMD128 streaming barge-in gate for Node.js, Bun, Deno, Cloudflare Workers, and browsers (no onnxruntime)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./wasm": {
+      "types": "./wasm/vocal_cues_kernel.wasm.d.ts",
+      "default": "./wasm/vocal_cues_kernel.wasm"
+    }
+  },
+  "files": [
+    "dist",
+    "wasm/vocal_cues_kernel.wasm",
+    "wasm/vocal_cues_kernel.wasm.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "keywords": [
+    "vad",
+    "voice-agent",
+    "barge-in",
+    "wasm",
+    "audio-worklet",
+    "cloudflare-workers",
+    "deno",
+    "bun",
+    "vocal-cues"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lumonopolis/vocal-cues.git",
+    "directory": "packages/vocal-cues-edge"
+  }
+}

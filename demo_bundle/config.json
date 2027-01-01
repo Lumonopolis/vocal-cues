@@ -1,5 +1,5 @@
 {
-  "bundle_version": "iter4-distilled-openrir-v02",
+  "bundle_version": "v0.2.0-10cls-openrir-ccby",
   "iter3_dropin_compatible": true,
   "models": {
     "vocal_cues_default": "models/vocal_cues_streaming_int8.onnx",
@@ -12,9 +12,10 @@
     "frame_hop_s": 0.02,
     "lookahead_frames": 2,
     "lookahead_ms": 40,
-    "channels": 256,
-    "conv_cache_frames": 248,
-    "gru_hidden": 256,
+    "channels": 208,
+    "conv_cache_frames": 124,
+    "gru_hidden": 224,
+    "gru_layers": 2,
     "classes": [
       "laughter",
       "sigh",
@@ -22,7 +23,10 @@
       "throat_clearing",
       "sneeze",
       "sniff",
-      "breathing"
+      "breathing",
+      "music_singing",
+      "crying_sobbing",
+      "non_speech_alert"
     ],
     "short_chart_labels": [
       "laugh",
@@ -31,38 +35,57 @@
       "throat",
       "sneeze",
       "sniff",
-      "breath"
+      "breath",
+      "music",
+      "cry",
+      "alert"
     ]
   },
   "barge_in_gate": {
     "vad_threshold": 0.5,
-    "cue_suppress_threshold": 0.06,
+    "cue_suppress_threshold": 0.08,
     "suppress_classes": [
       "cough",
       "sigh",
       "throat_clearing",
       "sneeze",
       "sniff",
-      "breathing"
+      "breathing",
+      "music_singing",
+      "crying_sobbing",
+      "non_speech_alert"
     ],
+    "speech_confirm_threshold": 0.63,
+    "speech_override_classes": [
+      "music_singing",
+      "non_speech_alert"
+    ],
+    "speech_override_threshold": 0.86,
+    "speech_history_frames": 1,
     "history_frames": 6,
     "min_run_ms": 64,
-    "qualifier": "validation-calibrated per-class thresholds 0.03 and 0.06, laughter allowed, 64 ms default",
+    "qualifier": "validation-calibrated per-class thresholds + speech_confirm + speech_present override, laughter allowed, 64 ms default",
     "class_thresholds": {
-      "cough": 0.03,
-      "sigh": 0.06,
+      "cough": 0.06,
+      "sigh": 0.14,
       "throat_clearing": 0.06,
       "sneeze": 0.06,
-      "sniff": 0.03,
-      "breathing": 0.03
+      "sniff": 0.08,
+      "breathing": 0.16,
+      "music_singing": 0.16,
+      "crying_sobbing": 0.08,
+      "non_speech_alert": 0.18
     },
     "class_hangover_frames": {
-      "cough": 6,
-      "throat_clearing": 6,
-      "sneeze": 6,
-      "sniff": 6,
       "sigh": 2,
-      "breathing": 2
+      "cough": 4,
+      "throat_clearing": 4,
+      "sneeze": 4,
+      "sniff": 4,
+      "breathing": 2,
+      "music_singing": 2,
+      "crying_sobbing": 4,
+      "non_speech_alert": 4
     }
   },
   "event_decoder": {
@@ -73,7 +96,10 @@
       "throat_clearing": 0.35,
       "sneeze": 0.45,
       "sniff": 0.58,
-      "breathing": 0.35
+      "breathing": 0.35,
+      "music_singing": 0.45,
+      "crying_sobbing": 0.4,
+      "non_speech_alert": 0.4
     },
     "off_ratio": 0.5,
     "min_dur_s": 0.1,

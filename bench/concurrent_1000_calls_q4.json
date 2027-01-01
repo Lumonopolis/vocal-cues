@@ -1,0 +1,51 @@
+{
+  "host": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.12.12"
+  },
+  "zero_ort_verified": true,
+  "zero_numpy_verified": true,
+  "c_api_extension_loaded": true,
+  "vcbin": "vocal_cues_v02_q4.vcbin",
+  "weights_bytes": 878848,
+  "weights_kib": 858.25,
+  "stream_struct_bytes": 18000,
+  "stream_struct_kib": 17.58,
+  "n_streams": 1000,
+  "chunks_per_stream": 50,
+  "total_frames": 50000,
+  "worker_threads": 16,
+  "cold_first_ms": 0.199,
+  "open_1000_total_ms": 27.93,
+  "open_per_call_ms": 0.0279,
+  "concurrent_wall_total_ms": 369.79,
+  "aggregate_ms_per_frame": 0.0074,
+  "aggregate_rt_x": 2704.2,
+  "frame_latency_ms": {
+    "min": 0.0245,
+    "p50": 0.104,
+    "p95": 0.3139,
+    "p99": 0.4763,
+    "p99_9": 0.7312,
+    "max": 1.4751,
+    "mean": 0.1162
+  },
+  "memory_rss": {
+    "primary_metric": "phys_footprint_bytes",
+    "baseline_phys_mib": 14.797,
+    "after_open_1000_delta_phys_mib": 17.078,
+    "after_active_1000_delta_phys_mib": 19.344,
+    "after_active_1000_per_call_kib": 19.81,
+    "after_active_1000_delta_ps_rss_mib": 19.359,
+    "total_process_active_phys_mib": 34.141,
+    "total_process_active_ps_rss_mib": 44.688,
+    "under_20_mib_delta_pass": true
+  },
+  "isolation_check": {
+    "checked_streams": 25,
+    "gate_mismatches": 0,
+    "max_abs_diff": 0.0,
+    "bit_exact_pass": true
+  }
+}

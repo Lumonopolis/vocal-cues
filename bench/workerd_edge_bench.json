@@ -1,0 +1,100 @@
+{
+  "runtime": "cloudflare-workerd",
+  "workerdVersion": "workerd 2026-12-17\nv8 16.0.141.12",
+  "compatibilityDate": "2024-09-01",
+  "compatibilityFlags": [],
+  "wasmBytes": 35091,
+  "wasmKib": 34.27,
+  "clip": "01_gauntlet_cc0.wav",
+  "benchItersPerTrial": 500,
+  "benchTrials": 5,
+  "dtypes": {
+    "q4": {
+      "dtype": "q4",
+      "weightsBytes": 878848,
+      "weightsKib": 858.25,
+      "initMs": 0,
+      "nChunks": 821,
+      "sup": 698,
+      "allow": 123,
+      "firstAllowIdx": 664,
+      "heapUsedBytes": 897064,
+      "clipHeapDeltaBytes": 0,
+      "memoryBytes": 1114112,
+      "memoryMiB": 1.063,
+      "pctOf128MiBWorkersCap": 0.83,
+      "hasProcess": false,
+      "hasBuffer": false,
+      "hasRequire": false,
+      "nodeGlobalsAbsent": true,
+      "userAgent": "Cloudflare-Workers",
+      "allowBitsTail64": "1111111111111111111111111111110000000000000000000000000000000000",
+      "heapDeltaBytes": 0,
+      "wallMsPer20msTrials": [
+        0.0791,
+        0.0796,
+        0.0796,
+        0.0792,
+        0.0796
+      ],
+      "internalMsPer20msTrials": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "externalWallMedianMsPer20ms": 0.0796,
+      "internalClockMedianMsPer20ms": 0.08,
+      "rtXAtExternalWallMedian": 251.3,
+      "framesPer10msFreeTierCap": 125.6,
+      "audioSecPer10msFreeTierCap": 2.51,
+      "noteInternalClock": "Cloudflare Workers intentionally restricts performance.now() resolution (Spectre mitigation); external wall delta across repeated paired trials measures true elapsed isolate compute."
+    },
+    "q8": {
+      "dtype": "q8",
+      "weightsBytes": 2076992,
+      "weightsKib": 2028.31,
+      "initMs": 1,
+      "nChunks": 821,
+      "sup": 695,
+      "allow": 126,
+      "firstAllowIdx": 662,
+      "heapUsedBytes": 2109544,
+      "clipHeapDeltaBytes": 0,
+      "memoryBytes": 2359296,
+      "memoryMiB": 2.25,
+      "pctOf128MiBWorkersCap": 1.76,
+      "hasProcess": false,
+      "hasBuffer": false,
+      "hasRequire": false,
+      "nodeGlobalsAbsent": true,
+      "userAgent": "Cloudflare-Workers",
+      "allowBitsTail64": "1111111111111111111111111111111000000000000000000000000000000000",
+      "heapDeltaBytes": 0,
+      "wallMsPer20msTrials": [
+        0.0891,
+        0.0886,
+        0.0894,
+        0.0891,
+        0.0889
+      ],
+      "internalMsPer20msTrials": [
+        0.09,
+        0.088,
+        0.09,
+        0.088,
+        0.09
+      ],
+      "externalWallMedianMsPer20ms": 0.0891,
+      "internalClockMedianMsPer20ms": 0.09,
+      "rtXAtExternalWallMedian": 224.5,
+      "framesPer10msFreeTierCap": 112.2,
+      "audioSecPer10msFreeTierCap": 2.24,
+      "noteInternalClock": "Cloudflare Workers intentionally restricts performance.now() resolution (Spectre mitigation); external wall delta across repeated paired trials measures true elapsed isolate compute."
+    }
+  },
+  "bun": {
+    "available": false
+  }
+}

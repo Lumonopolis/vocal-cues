@@ -1,0 +1,2 @@
+include LICENSE README.md
+include native/vocal_cues.h native/vocal_cues.c native/_vocal_cues_py.c

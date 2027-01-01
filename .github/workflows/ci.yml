@@ -22,21 +22,25 @@ jobs:
         run: |
           npm install
           npm run build
-      - name: Install runtime and CPU PyTorch test dependencies
+      - name: Install runtime, native C99 extension, and CPU PyTorch test dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
           python -m pip install -e ".[train]" onnxscript pytest
-      - name: Fetch release ONNX weights and pinned Silero VAD v6.3 for integration suite
+      - name: Fetch release ONNX + .vcbin weights and pinned Silero VAD v6.3 for integration suite
         run: |
-          mkdir -p demo_bundle/models
+          mkdir -p demo_bundle/models native/weights
           curl -fsSL -o demo_bundle/models/vocal_cues_streaming_int8.onnx \
             https://huggingface.co/Lumonopolis/vocal-cues/resolve/main/vocal_cues_streaming_int8.onnx
+          echo "48753ced5776e8655c21a73b8cc4e7eb3b475ba676f973dae0a62d9962262c35  demo_bundle/models/vocal_cues_streaming_int8.onnx" | sha256sum -c -
+          curl -fsSL -o native/weights/vocal_cues_v02_q8.vcbin \
+            https://huggingface.co/Lumonopolis/vocal-cues/resolve/main/vocal_cues_v02_q8.vcbin
+          echo "d826c1bd56e2177bc29597460f17cf7ee410c1f477518025b5518716e4356cfc  native/weights/vocal_cues_v02_q8.vcbin" | sha256sum -c -
           curl -fsSL -o demo_bundle/models/silero_vad.onnx \
             https://raw.githubusercontent.com/snakers4/silero-vad/v6.3/src/silero_vad/data/silero_vad.onnx
           echo "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31  demo_bundle/models/silero_vad.onnx" | sha256sum -c -
-      - name: Run Python and ONNX parity test suite
-        run: pytest -q tests/test_vocal_cues.py tests/test_integrations.py
+      - name: Run Python, ONNX, native C99/WASM, and release hygiene test suite
+        run: pytest -q tests/test_release_hygiene.py tests/test_vocal_cues.py tests/test_integrations.py tests/test_bargein_torture_filters.py tests/test_native_kernel.py
 
   web-build:
     runs-on: ubuntu-latest
@@ -47,6 +51,11 @@ jobs:
           node-version: "22"
       - name: Build vocal-cues-web TypeScript package
         working-directory: packages/vocal-cues-web
+        run: |
+          npm install
+          npm run build
+      - name: Build vocal-cues-edge TypeScript package
+        working-directory: packages/vocal-cues-edge
         run: |
           npm install
           npm run build

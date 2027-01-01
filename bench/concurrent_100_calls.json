@@ -1,0 +1,65 @@
+{
+  "model": "vocal_cues_streaming_int8.onnx",
+  "unshared": {
+    "share_session": false,
+    "n_streams": 100,
+    "n_chunks_per_stream": 30,
+    "worker_threads": 16,
+    "cold_first_session_ms": 24.623,
+    "connect_per_call_ms": 22.1039,
+    "connect_total_ms": 2210.39,
+    "rss_base_kib": 78816,
+    "rss_delta_connect_kib": 528400,
+    "rss_per_call_connect_kib": 5284.0,
+    "rss_delta_active_kib": 634400,
+    "rss_per_call_active_kib": 6344.0,
+    "rss_delta_after_half_reset_kib": 640240,
+    "concurrent_run_total_ms": 1004.73,
+    "concurrent_ms_per_frame": 0.3349,
+    "bit_exact_checked_streams": 10,
+    "max_abs_diff_vs_isolated": 0.0,
+    "cache_info": {
+      "size": 1,
+      "max_size": 16,
+      "hits": 9,
+      "misses": 1
+    }
+  },
+  "shared": {
+    "share_session": true,
+    "n_streams": 100,
+    "n_chunks_per_stream": 30,
+    "worker_threads": 16,
+    "cold_first_session_ms": 27.291,
+    "connect_per_call_ms": 0.0569,
+    "connect_total_ms": 5.69,
+    "rss_base_kib": 82816,
+    "rss_delta_connect_kib": 64,
+    "rss_per_call_connect_kib": 0.64,
+    "rss_delta_active_kib": 14144,
+    "rss_per_call_active_kib": 141.44,
+    "rss_delta_after_half_reset_kib": 14224,
+    "concurrent_run_total_ms": 831.5,
+    "concurrent_ms_per_frame": 0.2772,
+    "bit_exact_checked_streams": 100,
+    "max_abs_diff_vs_isolated": 0.0,
+    "cache_info": {
+      "size": 1,
+      "max_size": 16,
+      "hits": 216,
+      "misses": 1
+    }
+  },
+  "speedups": {
+    "active_rss_reduction_x": 44.85,
+    "connect_latency_speedup_x": 388.5
+  },
+  "active_fp32_state_floor_kib": 102.5,
+  "gates": {
+    "rss_reduction_ge_20x": true,
+    "shared_per_call_connect_lt_10kib": true,
+    "connect_speedup_ge_50x": true,
+    "connect_per_call_lt_0_5ms": true,
+    "bit_exact_zero_bleed": true
+  }
+}

@@ -30,9 +30,9 @@ async def compare_raw_vs_gated(wav_path: Path, model_path: Path | None) -> None:
 
     raw_vad = silero.VAD.load(min_speech_duration=0.05, min_silence_duration=0.30)
     suppressed: list[str] = []
-    gated_vad = VocalCuesVAD(
-        silero.VAD.load(min_speech_duration=0.05, min_silence_duration=0.30),
-        model_path,
+    gated_vad = VocalCuesVAD.load(
+        streaming_onnx_path=model_path,
+        silero_kwargs={"min_speech_duration": 0.05, "min_silence_duration": 0.30},
         on_cue_suppressed=lambda cue, _p, _ev: suppressed.append(cue),
     )
 

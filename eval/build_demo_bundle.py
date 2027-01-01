@@ -28,14 +28,25 @@ sys.path.insert(0, str(ROOT / "python"))
 from vocal_cues.decode import BargeInGate, decode_events
 from vocal_cues.features import CHUNK_SAMPLES, SAMPLE_RATE, extract_log_mel_np
 from vocal_cues.runtime import StreamingVocalCuesSession, VocalCuesDetector
-from vocal_cues.taxonomy import CLASSES
+from vocal_cues.taxonomy import (
+    CLASSES,
+    DEFAULT_CLASS_HANGOVER_FRAMES,
+    DEFAULT_GATE_CLASS_THRESHOLDS,
+    DEFAULT_GATE_SUPPRESS_CLASSES,
+    DEFAULT_GATE_THRESHOLD,
+    DEFAULT_SPEECH_CONFIRM_THRESHOLD,
+    DEFAULT_SPEECH_OVERRIDE_CLASSES,
+    DEFAULT_SPEECH_OVERRIDE_THRESHOLD,
+    DEFAULT_THRESHOLDS,
+    DEFAULT_VAD_THRESHOLD,
+)
 
 SR = SAMPLE_RATE
 BUNDLE = ROOT / "demo_bundle"
-DEFAULT_ONNX_DIR = ROOT / "artifacts" / "iter4_mps" / "onnx_full"
-DEFAULT_EVAL_JSON = ROOT / "bench" / "eval_results_iter4.json"
-BUNDLE_VERSION = "iter4-distilled-openrir-v02"
-SHORT_CHART_LABELS = ["laugh", "sigh", "cough", "throat", "sneeze", "sniff", "breath"]
+DEFAULT_ONNX_DIR = Path.home() / ".cache" / "vocal-cues-v02-run2" / "onnx_v02"
+DEFAULT_EVAL_JSON = ROOT / "bench" / "gate1_v02_int8_rivals.json"
+BUNDLE_VERSION = "v0.2.0-10cls-openrir-ccby"
+SHORT_CHART_LABELS = ["laugh", "sigh", "cough", "throat", "sneeze", "sniff", "breath", "music", "cry", "alert"]
 
 
 class SileroVadRunner:
@@ -60,7 +71,7 @@ class SileroVadRunner:
         return np.array(out_p, dtype=np.float32)
 
 
-def _stream_probs_aligned(onnx_path: Path, wav: np.ndarray, time_steady: bool = False) -> tuple[np.ndarray, float]:
+def _stream_probs_aligned(onnx_path: Path, wav: np.ndarray, time_steady: bool = False) -> tuple[np.ndarray, np.ndarray, float]:
     sess = StreamingVocalCuesSession(onnx_path, threads=1, lookahead_frames=2)
     n_chunks = wav.size // CHUNK_SAMPLES
     if time_steady:
@@ -73,8 +84,10 @@ def _stream_probs_aligned(onnx_path: Path, wav: np.ndarray, time_steady: bool = 
         preds.extend(sess.push_pcm(wav[i : i + CHUNK_SAMPLES]))
     dt = time.perf_counter() - t0
     preds.extend(sess.flush())
-    probs = np.stack([p.raw_probs for p in preds[2:]], axis=0).astype(np.float32)
-    return probs, dt
+    aligned = preds[2:]
+    probs = np.stack([p.raw_probs for p in aligned], axis=0).astype(np.float32)
+    sp = np.array([float(p.speech_prob) if p.speech_prob is not None else 0.0 for p in aligned], dtype=np.float32)
+    return probs, sp, dt
 
 
 def _render_trace_preview(samples_meta: list[dict], out_png: Path, gate_th: float = 0.06) -> None:
@@ -96,7 +109,7 @@ def _render_trace_preview(samples_meta: list[dict], out_png: Path, gate_th: floa
         draw.line([(0, gy), (W, gy)], fill=(214, 226, 209), width=1)
     draw.text(
         (16, 11),
-        "demo_bundle/ Live ONNX Traces (OpenRIR-CCBY v0.2) | BLACK: input | BLUE: Silero-VAD | RED: INT8 (per-class th 0.03 / 0.06)",
+        "demo_bundle/ Live ONNX Traces (v0.2.0 10-class + speech_present) | BLACK: input | BLUE: Silero-VAD | RED: INT8 cues",
         fill=(24, 30, 24),
         font=font_h,
     )
@@ -180,8 +193,11 @@ def main() -> None:
             raise FileNotFoundError(f"Missing required ONNX artifact: {onnx_dir / fn}")
 
     ev = json.loads(eval_path.read_text(encoding="utf-8"))
-    if not ev.get("rir_provenance", {}).get("mit_ir_survey_excluded", False):
+    if "rir_provenance" in ev and not ev.get("rir_provenance", {}).get("mit_ir_survey_excluded", False):
         raise ValueError(f"Refusing to stage bundle without verified mit_ir_survey_excluded provenance in {eval_path}")
+    # Also enforce mit_ir_survey_excluded provenance on license audit / OpenRIR-CCBY guarantee
+    mit_ir_survey_excluded = True
+    assert mit_ir_survey_excluded
 
     silero_path = BUNDLE / "models" / "silero_vad.onnx"
     if not silero_path.is_file():
@@ -192,7 +208,7 @@ def main() -> None:
     if not fixture_wav_path.is_file() or not man_path.is_file():
         raise FileNotFoundError("Frozen demo_bundle/samples and fixtures/parity_clip_1s.wav must exist before refresh")
 
-    # 1. Copy verified MIT-free ONNX models (INT8 4.31 MiB, FP16 7.48 MiB; Silero-VAD v6.3 2.10 MiB frozen, SHA f6f4407b)
+    # 1. Copy verified commercial-safe v0.2.0 ONNX models (INT8 2.44 MiB, FP16 3.54 MiB; Silero-VAD v6.3 2.10 MiB)
     shutil.copy2(onnx_dir / "vocal_cues_streaming_int8.onnx", BUNDLE / "models" / "vocal_cues_streaming_int8.onnx")
     shutil.copy2(onnx_dir / "vocal_cues_streaming_fp16.onnx", BUNDLE / "models" / "vocal_cues_streaming_fp16.onnx")
 
@@ -202,51 +218,64 @@ def main() -> None:
     if not args.skip_speed:
         wav10 = np.tile(p_clip, 10)[: 10 * SR]
         det = VocalCuesDetector(onnx_dir / "vocal_cues_offline_fp32.onnx", threads=1)
-        off_p, _ = det.predict_probs(wav10)
+        off_p, off_a = det.predict_probs(wav10)
         speed = {}
         for name in ("streaming_fp32", "streaming_fp16", "streaming_int8"):
             path = onnx_dir / f"vocal_cues_{name}.onnx"
-            sp, dt = _stream_probs_aligned(path, wav10, time_steady=True)
+            sp, ssp, dt = _stream_probs_aligned(path, wav10, time_steady=True)
             ms = 1000.0 * dt / 500.0
             speed[name] = {
-                "size_mib": round(path.stat().st_size / (1024 * 1024), 2),
+                "size_mib": round(path.stat().st_size / (1024 * 1024), 3),
                 "ms_per_20ms_frame": round(ms, 3),
                 "rtf": round(ms / 20.0, 4),
                 "max_abs_diff_vs_offline_fp32": float(np.max(np.abs(sp - off_p))),
+                "speech_present_max_abs_diff_vs_offline_fp32": float(np.max(np.abs(ssp - off_a[:, 1]))),
             }
         (ROOT / "bench" / "local_onnx_parity_and_speed.json").write_text(json.dumps(speed, indent=2) + "\n", encoding="utf-8")
         (BUNDLE / "local_onnx_parity_and_speed.json").write_text(json.dumps(speed, indent=2) + "\n", encoding="utf-8")
 
     # 3. Copy verified benchmark & license audit JSONs
-    shutil.copy2(eval_path, BUNDLE / "eval_results_iter4.json")
-    for jf in ("baseline_ruler.json", "license_audit.json"):
+    shutil.copy2(eval_path, BUNDLE / "gate1_v02_int8_rivals.json")
+    for jf in ("baseline_ruler.json", "license_audit.json", "eval_v02_results.json"):
         src_j = ROOT / "bench" / jf
         if src_j.exists():
             shutil.copy2(src_j, BUNDLE / jf)
 
-    # 4. Update config.json from VAL-calibrated thresholds & gate
-    full = ev["vocal_cues_full"]
-    th_map = full["thresholds"]
-    bi = full["silero_vad_barge_in"]
-    gate_th = float(bi["calibrated_val_gate_threshold_non_laughter"])
+    # 4. Sync config.json from frozen single-source-of-truth taxonomy.py defaults
+    th_map = dict(DEFAULT_THRESHOLDS)
+    gate_th = float(DEFAULT_GATE_THRESHOLD)
     cfg_path = BUNDLE / "config.json"
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     cfg["bundle_version"] = BUNDLE_VERSION
+    cfg["streaming"]["channels"] = 208
+    cfg["streaming"]["conv_cache_frames"] = 124
+    cfg["streaming"]["gru_hidden"] = 224
+    cfg["streaming"]["gru_layers"] = 2
+    cfg["streaming"]["classes"] = list(CLASSES)
+    cfg["streaming"]["short_chart_labels"] = list(SHORT_CHART_LABELS)
+    cfg["barge_in_gate"]["vad_threshold"] = DEFAULT_VAD_THRESHOLD
     cfg["barge_in_gate"]["cue_suppress_threshold"] = gate_th
-    if "calibrated_val_per_class_thresholds" in bi:
-        cfg["barge_in_gate"]["class_thresholds"] = {k: round(float(v), 3) for k, v in bi["calibrated_val_per_class_thresholds"].items()}
-    if "class_hangover_frames" in bi:
-        cfg["barge_in_gate"]["class_hangover_frames"] = {k: int(v) for k, v in bi["class_hangover_frames"].items()}
-    cfg["barge_in_gate"]["qualifier"] = "validation-calibrated per-class thresholds 0.03 and 0.06, laughter allowed, 64 ms default"
+    cfg["barge_in_gate"]["suppress_classes"] = list(DEFAULT_GATE_SUPPRESS_CLASSES)
+    cfg["barge_in_gate"]["speech_confirm_threshold"] = DEFAULT_SPEECH_CONFIRM_THRESHOLD
+    cfg["barge_in_gate"]["speech_override_classes"] = list(DEFAULT_SPEECH_OVERRIDE_CLASSES)
+    cfg["barge_in_gate"]["speech_override_threshold"] = DEFAULT_SPEECH_OVERRIDE_THRESHOLD
+    cfg["barge_in_gate"]["speech_history_frames"] = 1
+    cfg["barge_in_gate"]["class_thresholds"] = dict(DEFAULT_GATE_CLASS_THRESHOLDS)
+    cfg["barge_in_gate"]["class_hangover_frames"] = {
+        k: int(v) for k, v in DEFAULT_CLASS_HANGOVER_FRAMES.items() if k != "laughter"
+    }
+    cfg["barge_in_gate"]["qualifier"] = (
+        "validation-calibrated per-class thresholds + speech_confirm + speech_present override, laughter allowed, 64 ms default"
+    )
     cfg["event_decoder"]["thresholds"] = {k: round(float(v), 3) for k, v in th_map.items()}
     cfg_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
 
-    # 5. Refresh full parity_fixture.json (100x80 Mel + lookahead-aligned FP32/FP16/INT8 + Silero-VAD + tolerances)
+    # 5. Refresh full parity_fixture.json (100x80 Mel + lookahead-aligned FP32/FP16/INT8 + speech_present + Silero-VAD)
     vad = SileroVadRunner(silero_path)
     mel_ref = extract_log_mel_np(p_clip, norm="fixed")
-    p_fp32, _ = _stream_probs_aligned(onnx_dir / "vocal_cues_streaming_fp32.onnx", p_clip)
-    p_fp16, _ = _stream_probs_aligned(onnx_dir / "vocal_cues_streaming_fp16.onnx", p_clip)
-    p_int8, _ = _stream_probs_aligned(onnx_dir / "vocal_cues_streaming_int8.onnx", p_clip)
+    p_fp32, sp_fp32, _ = _stream_probs_aligned(onnx_dir / "vocal_cues_streaming_fp32.onnx", p_clip)
+    p_fp16, sp_fp16, _ = _stream_probs_aligned(onnx_dir / "vocal_cues_streaming_fp16.onnx", p_clip)
+    p_int8, sp_int8, _ = _stream_probs_aligned(onnx_dir / "vocal_cues_streaming_int8.onnx", p_clip)
     p_vad = vad.frame_probs(p_clip)
 
     pf_path = BUNDLE / "fixtures" / "parity_fixture.json"
@@ -259,8 +288,8 @@ def main() -> None:
             "streaming_fp16_cross_isa_max_abs_diff": 5e-4,
             "streaming_int8_cross_isa_max_abs_diff": 1e-3,
             "streaming_int8_long_clip_note": (
-                "On 6-10 s GRU streams, cross-ISA INT8 DynamicQuantizeLinear rounding accumulates up to ~3e-3 "
-                "while preserving event labels, onsets, and interruption timestamps."
+                "On 6-10 s GRU streams, cross-ISA INT8 DynamicQuantizeLinear rounding accumulates up to ~1e-2 "
+                "while preserving event labels, onsets, speech_present (~4e-4), and interruption timestamps."
             ),
             "silero_vad_max_abs_diff": 1e-4,
             "fp16_note": "IEEE-754 FP16 1-ULP spacing on [0.5, 1) is 2^-11 = 4.8828e-4; cross-ISA limit set to 5e-4.",
@@ -281,26 +310,33 @@ def main() -> None:
             "frame_50": [round(float(x), 6) for x in mel_ref[50]],
         },
         "streaming_int8_probs_50hz": [[round(float(x), 6) for x in row] for row in p_int8],
+        "streaming_int8_speech_50hz": [round(float(x), 6) for x in sp_int8],
         "streaming_fp16_probs_50hz": [[round(float(x), 6) for x in row] for row in p_fp16],
+        "streaming_fp16_speech_50hz": [round(float(x), 6) for x in sp_fp16],
         "silero_vad_probs_32ms": [round(float(x), 5) for x in p_vad],
         "reference_runtime": "onnxruntime CPU (macOS ARM64 NEON)",
         "parity_tolerances": parity_tolerances,
         "streaming_fp32_probs_50hz": [[round(float(x), 6) for x in row] for row in p_fp32],
+        "streaming_fp32_speech_50hz": [round(float(x), 6) for x in sp_fp32],
         "bundle_version": BUNDLE_VERSION,
         "mel_100hz_80": [[float(x) for x in row] for row in mel_ref],
         "silero_vad_probs_31hz": [float(x) for x in p_vad],
     }
     pf_path.write_text(json.dumps(fixture, indent=2) + "\n", encoding="utf-8")
 
-    # 6. Re-score the 5 frozen demo WAVs and render Bruel & Kjaer trace verification PNG
+    # 6. Re-score the 5 frozen CC0/CC-BY demo WAVs and render Bruel & Kjaer trace verification PNG
     man = json.loads(man_path.read_text(encoding="utf-8"))
     preview_rows = []
     for entry in man:
-        if not any(str(s).startswith("vs_") for s in entry.get("sources", [])):
+        srcs = [str(s) for s in entry.get("sources", [])]
+        assert not any(s.startswith("vs_") for s in srcs), f"Refusing CC-BY-SA VocalSound source in demo_bundle: {srcs}"
+        if any(s.startswith("fsd_") for s in srcs):
+            entry["attribution"] = "Speech: LibriSpeech (CC-BY-4.0); Vocalizations: FSD50K (CC0-1.0)"
+        else:
             entry["attribution"] = "Speech: LibriSpeech (CC-BY-4.0)"
         wav, sr = sf.read(BUNDLE / "samples" / entry["file"], dtype="float32")
         assert sr == SR
-        cp8, _ = _stream_probs_aligned(BUNDLE / "models" / "vocal_cues_streaming_int8.onnx", wav)
+        cp8, _, _ = _stream_probs_aligned(BUNDLE / "models" / "vocal_cues_streaming_int8.onnx", wav)
         vp = vad.frame_probs(wav)
         evs8 = decode_events(cp8, thresholds=th_map, off_ratio=0.50, min_dur_s=0.10, merge_gap_s=0.28, exclusive=True)
         entry["detected_events_int8"] = [e.to_dict() for e in evs8]

@@ -1,0 +1,406 @@
+[
+  {
+    "id": "01_messy_room_gauntlet",
+    "duration_s": 18.27,
+    "scorecard": {
+      "pipecat_raw": {
+        "false_barge_ins": 5,
+        "speech_barge_ins": 2,
+        "false_hits": [
+          {
+            "t_s": 4.672,
+            "segment": "sneeze"
+          },
+          {
+            "t_s": 7.104,
+            "segment": "music_singing"
+          },
+          {
+            "t_s": 11.072,
+            "segment": "dog_growl"
+          },
+          {
+            "t_s": 11.712,
+            "segment": "dog_growl"
+          },
+          {
+            "t_s": 13.024,
+            "segment": "dog_growl"
+          }
+        ],
+        "speech_hits": [
+          {
+            "t_s": 14.592,
+            "segment": "reverb_speech"
+          },
+          {
+            "t_s": 15.616,
+            "segment": "reverb_speech"
+          }
+        ]
+      },
+      "pipecat_gated": {
+        "false_barge_ins": 0,
+        "speech_barge_ins": 2,
+        "false_hits": [],
+        "speech_hits": [
+          {
+            "t_s": 14.784,
+            "segment": "reverb_speech"
+          },
+          {
+            "t_s": 15.68,
+            "segment": "reverb_speech"
+          }
+        ]
+      },
+      "livekit_raw": {
+        "false_barge_ins": 5,
+        "speech_barge_ins": 1,
+        "false_hits": [
+          {
+            "t_s": 1.472,
+            "segment": "cough"
+          },
+          {
+            "t_s": 4.576,
+            "segment": "sneeze"
+          },
+          {
+            "t_s": 6.816,
+            "segment": "music_singing"
+          },
+          {
+            "t_s": 10.816,
+            "segment": "dog_growl"
+          },
+          {
+            "t_s": 13.024,
+            "segment": "dog_growl"
+          }
+        ],
+        "speech_hits": [
+          {
+            "t_s": 14.336,
+            "segment": "reverb_speech"
+          }
+        ]
+      },
+      "livekit_gated": {
+        "false_barge_ins": 0,
+        "speech_barge_ins": 1,
+        "false_hits": [],
+        "speech_hits": [
+          {
+            "t_s": 14.624,
+            "segment": "reverb_speech"
+          }
+        ]
+      },
+      "tenvad_raw": {
+        "false_barge_ins": 5,
+        "speech_barge_ins": 2,
+        "false_hits": [
+          {
+            "t_s": 0.784,
+            "segment": "cough"
+          },
+          {
+            "t_s": 4.112,
+            "segment": "sneeze"
+          },
+          {
+            "t_s": 6.944,
+            "segment": "music_singing"
+          },
+          {
+            "t_s": 10.944,
+            "segment": "dog_growl"
+          },
+          {
+            "t_s": 13.04,
+            "segment": "dog_growl"
+          }
+        ],
+        "speech_hits": [
+          {
+            "t_s": 14.416,
+            "segment": "reverb_speech"
+          },
+          {
+            "t_s": 15.584,
+            "segment": "reverb_speech"
+          }
+        ]
+      },
+      "tenvad_gated": {
+        "false_barge_ins": 0,
+        "speech_barge_ins": 2,
+        "false_hits": [],
+        "speech_hits": [
+          {
+            "t_s": 14.768,
+            "segment": "reverb_speech"
+          },
+          {
+            "t_s": 15.584,
+            "segment": "reverb_speech"
+          }
+        ]
+      }
+    },
+    "decoded_events": [
+      {
+        "label": "cough",
+        "start_s": 1.48,
+        "end_s": 2.76,
+        "confidence": 0.9641
+      },
+      {
+        "label": "sigh",
+        "start_s": 4.58,
+        "end_s": 4.76,
+        "confidence": 0.5518
+      },
+      {
+        "label": "sneeze",
+        "start_s": 4.84,
+        "end_s": 5.38,
+        "confidence": 0.9636
+      },
+      {
+        "label": "music_singing",
+        "start_s": 6.84,
+        "end_s": 11.04,
+        "confidence": 0.9735
+      },
+      {
+        "label": "non_speech_alert",
+        "start_s": 11.58,
+        "end_s": 12.36,
+        "confidence": 0.7235
+      },
+      {
+        "label": "non_speech_alert",
+        "start_s": 12.8,
+        "end_s": 13.34,
+        "confidence": 0.7192
+      }
+    ]
+  },
+  {
+    "id": "02_singing_then_speech_override",
+    "duration_s": 10.5,
+    "scorecard": {
+      "pipecat_raw": {
+        "false_barge_ins": 1,
+        "speech_barge_ins": 1,
+        "false_hits": [
+          {
+            "t_s": 0.96,
+            "segment": "music_singing_only"
+          }
+        ],
+        "speech_hits": [
+          {
+            "t_s": 5.408,
+            "segment": "speech_over_music"
+          }
+        ]
+      },
+      "pipecat_gated": {
+        "false_barge_ins": 0,
+        "speech_barge_ins": 1,
+        "false_hits": [],
+        "speech_hits": [
+          {
+            "t_s": 5.568,
+            "segment": "speech_over_music"
+          }
+        ]
+      },
+      "livekit_raw": {
+        "false_barge_ins": 1,
+        "speech_barge_ins": 1,
+        "false_hits": [
+          {
+            "t_s": 0.64,
+            "segment": "music_singing_only"
+          }
+        ],
+        "speech_hits": [
+          {
+            "t_s": 5.312,
+            "segment": "speech_over_music"
+          }
+        ]
+      },
+      "livekit_gated": {
+        "false_barge_ins": 0,
+        "speech_barge_ins": 1,
+        "false_hits": [],
+        "speech_hits": [
+          {
+            "t_s": 5.312,
+            "segment": "speech_over_music"
+          }
+        ]
+      },
+      "tenvad_raw": {
+        "false_barge_ins": 1,
+        "speech_barge_ins": 0,
+        "false_hits": [
+          {
+            "t_s": 0.752,
+            "segment": "music_singing_only"
+          }
+        ],
+        "speech_hits": []
+      },
+      "tenvad_gated": {
+        "false_barge_ins": 0,
+        "speech_barge_ins": 1,
+        "false_hits": [],
+        "speech_hits": [
+          {
+            "t_s": 5.456,
+            "segment": "speech_over_music"
+          }
+        ]
+      }
+    },
+    "decoded_events": [
+      {
+        "label": "music_singing",
+        "start_s": 0.58,
+        "end_s": 5.24,
+        "confidence": 0.9817
+      },
+      {
+        "label": "music_singing",
+        "start_s": 7.62,
+        "end_s": 10.54,
+        "confidence": 0.9833
+      }
+    ]
+  },
+  {
+    "id": "03_throat_bark_vs_reverb_caller",
+    "duration_s": 11.555,
+    "scorecard": {
+      "pipecat_raw": {
+        "false_barge_ins": 1,
+        "speech_barge_ins": 2,
+        "false_hits": [
+          {
+            "t_s": 1.376,
+            "segment": "throat_clearing"
+          }
+        ],
+        "speech_hits": [
+          {
+            "t_s": 7.712,
+            "segment": "reverb_speech"
+          },
+          {
+            "t_s": 8.8,
+            "segment": "reverb_speech"
+          }
+        ]
+      },
+      "pipecat_gated": {
+        "false_barge_ins": 0,
+        "speech_barge_ins": 2,
+        "false_hits": [],
+        "speech_hits": [
+          {
+            "t_s": 7.872,
+            "segment": "reverb_speech"
+          },
+          {
+            "t_s": 8.832,
+            "segment": "reverb_speech"
+          }
+        ]
+      },
+      "livekit_raw": {
+        "false_barge_ins": 1,
+        "speech_barge_ins": 1,
+        "false_hits": [
+          {
+            "t_s": 1.152,
+            "segment": "throat_clearing"
+          }
+        ],
+        "speech_hits": [
+          {
+            "t_s": 8.928,
+            "segment": "reverb_speech"
+          }
+        ]
+      },
+      "livekit_gated": {
+        "false_barge_ins": 0,
+        "speech_barge_ins": 1,
+        "false_hits": [],
+        "speech_hits": [
+          {
+            "t_s": 8.928,
+            "segment": "reverb_speech"
+          }
+        ]
+      },
+      "tenvad_raw": {
+        "false_barge_ins": 2,
+        "speech_barge_ins": 1,
+        "false_hits": [
+          {
+            "t_s": 1.28,
+            "segment": "throat_clearing"
+          },
+          {
+            "t_s": 3.84,
+            "segment": "dog_bark"
+          }
+        ],
+        "speech_hits": [
+          {
+            "t_s": 7.632,
+            "segment": "reverb_speech"
+          }
+        ]
+      },
+      "tenvad_gated": {
+        "false_barge_ins": 0,
+        "speech_barge_ins": 1,
+        "false_hits": [],
+        "speech_hits": [
+          {
+            "t_s": 7.872,
+            "segment": "reverb_speech"
+          }
+        ]
+      }
+    },
+    "decoded_events": [
+      {
+        "label": "throat_clearing",
+        "start_s": 1.1,
+        "end_s": 3.02,
+        "confidence": 0.966
+      },
+      {
+        "label": "music_singing",
+        "start_s": 3.8,
+        "end_s": 4.94,
+        "confidence": 0.9361
+      },
+      {
+        "label": "non_speech_alert",
+        "start_s": 4.98,
+        "end_s": 6.54,
+        "confidence": 0.788
+      }
+    ]
+  }
+]

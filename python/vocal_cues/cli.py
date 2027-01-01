@@ -84,7 +84,7 @@ def _analyze_file(
     silero: SileroVadSession | None,
     thresholds: dict[str, float] | None,
     vad_threshold: float,
-    gate_threshold: float,
+    gate_threshold: float | None,
     use_class_hangover: bool,
 ) -> dict[str, object]:
     wav, orig_sr = _load_16k(path)
@@ -102,7 +102,12 @@ def _analyze_file(
     dt_ms = (time.perf_counter() - t0) * 1000.0
 
     aligned = preds[sess.lookahead_frames :] if len(preds) > sess.lookahead_frames else preds
-    probs = np.stack([p.raw_probs for p in aligned], axis=0) if aligned else np.zeros((0, 7), dtype=np.float32)
+    probs = (
+        np.stack([p.raw_probs for p in aligned], axis=0)
+        if aligned
+        else np.zeros((0, sess.n_cue_classes), dtype=np.float32)
+    )
+    speech_probs = [p.speech_prob for p in aligned]
     events = decode_events(probs, thresholds=thresholds)
 
     result: dict[str, object] = {
@@ -134,7 +139,8 @@ def _analyze_file(
             t_s = fi * FRAME_HOP_S
             vi = min(len(vad_probs) - 1, int(t_s / 0.032))
             vp = vad_probs[vi]
-            allow, eff = gate.allow_barge_in_step(vp, probs[fi])
+            sp = speech_probs[fi] if fi < len(speech_probs) else None
+            allow, eff = gate.allow_barge_in_step(vp, probs[fi], speech_prob=sp)
             if vp >= vad_threshold:
                 raw_hits += 1
                 if allow:
@@ -144,7 +150,7 @@ def _analyze_file(
                         cur_seg = None
                 else:
                     suppressed_frames += 1
-                    cue, cprob = gate.suppressing_cue(eff)
+                    cue, cprob = gate.suppressing_cue(eff, speech_prob=gate.effective_speech_prob())
                     if cur_seg is not None and (t_s - float(cur_seg["end_s"])) <= 0.16:
                         cur_seg["end_s"] = round(t_s + FRAME_HOP_S, 3)
                         if cprob > float(cur_seg["max_prob"]):
@@ -167,7 +173,7 @@ def _analyze_file(
 
         result["barge_in"] = {
             "vad_threshold": vad_threshold,
-            "gate_threshold": gate_threshold,
+            "gate_threshold": DEFAULT_GATE_THRESHOLD if gate_threshold is None else gate_threshold,
             "class_hangover": use_class_hangover,
             "silero_active_frames": raw_hits,
             "barge_in_allowed_frames": allowed_hits,
@@ -213,7 +219,7 @@ def main(argv: list[str] | None = None) -> None:
     p_an.add_argument("--no-silero", action="store_true", help="Skip Silero-VAD barge-in simulation")
     p_an.add_argument("--thresholds", type=Path, default=None, help="Optional JSON event threshold overrides")
     p_an.add_argument("--vad-threshold", type=float, default=DEFAULT_VAD_THRESHOLD)
-    p_an.add_argument("--gate-threshold", type=float, default=DEFAULT_GATE_THRESHOLD)
+    p_an.add_argument("--gate-threshold", type=float, default=None)
     p_an.add_argument("--class-hangover", action="store_true", help="Use class-aware impulse vs breath hangover")
     p_an.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output")
     p_an.add_argument("--pretty", action="store_true", help="Pretty-print JSON output")

@@ -1,0 +1,67 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "livekit-plugins-vocal-cues"
+dynamic = ["version"]
+description = "Self-hosted zero-ORT non-speech barge-in gate and interruption detector plugin for LiveKit Agents"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10.0,<3.15"
+authors = [{ name = "Lumonopolis" }]
+keywords = [
+    "voice",
+    "ai",
+    "realtime",
+    "audio",
+    "livekit",
+    "webrtc",
+    "vad",
+    "barge-in",
+    "interruption",
+    "vocal-cues",
+]
+classifiers = [
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Topic :: Multimedia :: Sound/Audio",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3 :: Only",
+]
+dependencies = [
+    "livekit-agents>=1.9.7",
+    "vocal-cues>=0.2.0",
+]
+
+[project.optional-dependencies]
+silero = [
+    "livekit-plugins-silero>=1.9.7",
+]
+firered = [
+    "onnxruntime>=1.18",
+    "kaldi-native-fbank>=1.20",
+    "numpy>=1.24",
+]
+onnx = [
+    "onnxruntime>=1.18",
+    "numpy>=1.24",
+]
+
+[project.urls]
+Homepage = "https://github.com/Lumonopolis/vocal-cues"
+Source = "https://github.com/Lumonopolis/vocal-cues"
+
+[tool.hatch.version]
+path = "livekit/plugins/vocal_cues/version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["livekit"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/livekit", "/README.md"]

@@ -1,0 +1,1136 @@
+{
+  "schema_version": "firered-companion-bench-v1",
+  "seed": 20261231,
+  "torture_manifest_sha256_16": "43cc32387e288889",
+  "slices_manifest_sha256_16": "af185049543682b8",
+  "held_out_only_guard": true,
+  "strictly_causal_alignment": true,
+  "torture_upstream_note": "bargein-torture-v1 uses upstream build_torture_suites verbatim for exact fingerprint comparability with bargein_torture_bench.json (note: upstream vs_cough/vs_nonlaugh filters on 'throatclearing' whereas manifest_test uses 'throat_clearing'; slice_other_vocal_cues includes all 50 held-out throat_clearing clips explicitly).",
+  "firered_model": "fire_red_vad.onnx",
+  "firered_license": "Apache-2.0 (FireRedTeam/FireRedVAD Stream-VAD)",
+  "matched_operating_points": {
+    "causal_60ms": "threshold=0.50, smooth_window_size=1, min_run=6 (60 ms) / 16 (160 ms)",
+    "firered_upstream_default": "threshold=0.50, smooth_window_size=5, min_run=8 (80 ms)",
+    "vocal_cues_config": "locked_v02_cfe7566_defaults_no_per_suite_tuning",
+    "q4_vcbin": "vocal_cues_v02_q4.vcbin",
+    "q4q8_vcbin": "vocal_cues_v02_q4q8.vcbin",
+    "q8_vcbin": "vocal_cues_v02_q8.vcbin"
+  },
+  "total_torture_scenarios": 440,
+  "total_slice_clips": 850,
+  "elapsed_s": 238.9,
+  "bargein_torture_v1": {
+    "aec_residual_pure": {
+      "firered_raw": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 95.0,
+        "trigger_rate_80ms_pct": 93.33,
+        "trigger_rate_160ms_pct": 91.67
+      },
+      "firered_smooth5_raw": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 95.0,
+        "trigger_rate_80ms_pct": 93.33,
+        "trigger_rate_160ms_pct": 93.33
+      },
+      "firered_vc_q4": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 76.67,
+        "trigger_rate_80ms_pct": 71.67,
+        "trigger_rate_160ms_pct": 68.33
+      },
+      "firered_smooth5_vc_q4": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 76.67,
+        "trigger_rate_80ms_pct": 75.0,
+        "trigger_rate_160ms_pct": 68.33
+      },
+      "firered_vc_q4q8": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 78.33,
+        "trigger_rate_80ms_pct": 78.33,
+        "trigger_rate_160ms_pct": 73.33
+      },
+      "firered_smooth5_vc_q4q8": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 78.33,
+        "trigger_rate_80ms_pct": 78.33,
+        "trigger_rate_160ms_pct": 73.33
+      },
+      "firered_vc_q8": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 78.33,
+        "trigger_rate_80ms_pct": 78.33,
+        "trigger_rate_160ms_pct": 73.33
+      },
+      "firered_smooth5_vc_q8": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 78.33,
+        "trigger_rate_80ms_pct": 78.33,
+        "trigger_rate_160ms_pct": 73.33
+      }
+    },
+    "aec_residual_doubletalk": {
+      "firered_raw": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 83.33,
+        "onset_latency_p50_ms": 55.0,
+        "onset_latency_p90_ms": 105.0,
+        "onset_latency_p95_ms": 125.5,
+        "onset_within_150ms_pct": 98.33
+      },
+      "firered_smooth5_raw": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 75.0,
+        "onset_latency_p50_ms": 75.0,
+        "onset_latency_p90_ms": 145.0,
+        "onset_latency_p95_ms": 165.0,
+        "onset_within_150ms_pct": 91.67
+      },
+      "firered_vc_q4": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 85.0,
+        "trigger_rate_80ms_pct": 83.33,
+        "trigger_rate_160ms_pct": 71.67,
+        "pre_window_false_trigger_pct": 26.67,
+        "onset_latency_p50_ms": 915.0,
+        "onset_latency_p90_ms": 1555.0,
+        "onset_latency_p95_ms": 1645.0,
+        "onset_within_150ms_pct": 11.76
+      },
+      "firered_smooth5_vc_q4": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 85.0,
+        "trigger_rate_80ms_pct": 83.33,
+        "trigger_rate_160ms_pct": 71.67,
+        "pre_window_false_trigger_pct": 23.33,
+        "onset_latency_p50_ms": 955.0,
+        "onset_latency_p90_ms": 1587.0,
+        "onset_latency_p95_ms": 1830.0,
+        "onset_within_150ms_pct": 8.0
+      },
+      "firered_vc_q4q8": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 85.0,
+        "trigger_rate_80ms_pct": 80.0,
+        "trigger_rate_160ms_pct": 66.67,
+        "pre_window_false_trigger_pct": 26.67,
+        "onset_latency_p50_ms": 955.0,
+        "onset_latency_p90_ms": 1615.0,
+        "onset_latency_p95_ms": 1735.0,
+        "onset_within_150ms_pct": 11.76
+      },
+      "firered_smooth5_vc_q4q8": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 85.0,
+        "trigger_rate_80ms_pct": 80.0,
+        "trigger_rate_160ms_pct": 66.67,
+        "pre_window_false_trigger_pct": 21.67,
+        "onset_latency_p50_ms": 975.0,
+        "onset_latency_p90_ms": 1623.0,
+        "onset_latency_p95_ms": 1941.0,
+        "onset_within_150ms_pct": 6.25
+      },
+      "firered_vc_q8": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 80.0,
+        "trigger_rate_80ms_pct": 75.0,
+        "trigger_rate_160ms_pct": 61.67,
+        "pre_window_false_trigger_pct": 26.67,
+        "onset_latency_p50_ms": 965.0,
+        "onset_latency_p90_ms": 1645.0,
+        "onset_latency_p95_ms": 1892.0,
+        "onset_within_150ms_pct": 12.5
+      },
+      "firered_smooth5_vc_q8": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 80.0,
+        "trigger_rate_80ms_pct": 75.0,
+        "trigger_rate_160ms_pct": 61.67,
+        "pre_window_false_trigger_pct": 20.0,
+        "onset_latency_p50_ms": 995.0,
+        "onset_latency_p90_ms": 1711.0,
+        "onset_latency_p95_ms": 2023.0,
+        "onset_within_150ms_pct": 2.22
+      }
+    },
+    "tv_podcast_crosstalk_bg": {
+      "firered_raw": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 55.0,
+        "trigger_rate_80ms_pct": 53.33,
+        "trigger_rate_160ms_pct": 50.0
+      },
+      "firered_smooth5_raw": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 55.0,
+        "trigger_rate_80ms_pct": 53.33,
+        "trigger_rate_160ms_pct": 48.33
+      },
+      "firered_vc_q4": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 1.67,
+        "trigger_rate_80ms_pct": 0.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "firered_smooth5_vc_q4": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 1.67,
+        "trigger_rate_80ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "firered_vc_q4q8": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 1.67,
+        "trigger_rate_80ms_pct": 0.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "firered_smooth5_vc_q4q8": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 1.67,
+        "trigger_rate_80ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "firered_vc_q8": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 1.67,
+        "trigger_rate_80ms_pct": 0.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "firered_smooth5_vc_q8": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 1.67,
+        "trigger_rate_80ms_pct": 1.67,
+        "trigger_rate_160ms_pct": 0.0
+      }
+    },
+    "tv_podcast_user_bargein": {
+      "firered_raw": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 23.33,
+        "onset_latency_p50_ms": 105.0,
+        "onset_latency_p90_ms": 145.0,
+        "onset_latency_p95_ms": 158.0,
+        "onset_within_150ms_pct": 93.33
+      },
+      "firered_smooth5_raw": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 23.33,
+        "onset_latency_p50_ms": 145.0,
+        "onset_latency_p90_ms": 185.0,
+        "onset_latency_p95_ms": 246.0,
+        "onset_within_150ms_pct": 51.67
+      },
+      "firered_vc_q4": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 98.33,
+        "trigger_rate_80ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 195.0,
+        "onset_latency_p90_ms": 563.0,
+        "onset_latency_p95_ms": 889.0,
+        "onset_within_150ms_pct": 22.03
+      },
+      "firered_smooth5_vc_q4": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 98.33,
+        "trigger_rate_80ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 215.0,
+        "onset_latency_p90_ms": 583.0,
+        "onset_latency_p95_ms": 909.0,
+        "onset_within_150ms_pct": 5.08
+      },
+      "firered_vc_q4q8": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 98.33,
+        "trigger_rate_80ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 195.0,
+        "onset_latency_p90_ms": 523.0,
+        "onset_latency_p95_ms": 821.0,
+        "onset_within_150ms_pct": 28.81
+      },
+      "firered_smooth5_vc_q4q8": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 98.33,
+        "trigger_rate_80ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 215.0,
+        "onset_latency_p90_ms": 583.0,
+        "onset_latency_p95_ms": 911.0,
+        "onset_within_150ms_pct": 5.08
+      },
+      "firered_vc_q8": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 98.33,
+        "trigger_rate_80ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 195.0,
+        "onset_latency_p90_ms": 507.0,
+        "onset_latency_p95_ms": 879.0,
+        "onset_within_150ms_pct": 25.42
+      },
+      "firered_smooth5_vc_q8": {
+        "n": 60,
+        "trigger_rate_60ms_pct": 98.33,
+        "trigger_rate_80ms_pct": 98.33,
+        "trigger_rate_160ms_pct": 98.33,
+        "pre_window_false_trigger_pct": 5.0,
+        "onset_latency_p50_ms": 215.0,
+        "onset_latency_p90_ms": 527.0,
+        "onset_latency_p95_ms": 899.0,
+        "onset_within_150ms_pct": 5.08
+      }
+    },
+    "cough_prespeech_bleed": {
+      "firered_raw": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 65.0,
+        "onset_latency_p50_ms": 81.0,
+        "onset_latency_p90_ms": 91.5,
+        "onset_latency_p95_ms": 105.2,
+        "onset_within_150ms_pct": 100.0
+      },
+      "firered_smooth5_raw": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 65.0,
+        "onset_latency_p50_ms": 120.2,
+        "onset_latency_p90_ms": 131.5,
+        "onset_latency_p95_ms": 142.4,
+        "onset_within_150ms_pct": 97.5
+      },
+      "firered_vc_q4": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "onset_latency_p50_ms": 99.9,
+        "onset_latency_p90_ms": 164.9,
+        "onset_latency_p95_ms": 246.9,
+        "onset_within_150ms_pct": 87.5
+      },
+      "firered_smooth5_vc_q4": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "onset_latency_p50_ms": 123.9,
+        "onset_latency_p90_ms": 206.8,
+        "onset_latency_p95_ms": 266.9,
+        "onset_within_150ms_pct": 80.0
+      },
+      "firered_vc_q4q8": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "onset_latency_p50_ms": 99.9,
+        "onset_latency_p90_ms": 164.9,
+        "onset_latency_p95_ms": 245.9,
+        "onset_within_150ms_pct": 87.5
+      },
+      "firered_smooth5_vc_q4q8": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "onset_latency_p50_ms": 123.9,
+        "onset_latency_p90_ms": 184.9,
+        "onset_latency_p95_ms": 265.9,
+        "onset_within_150ms_pct": 82.5
+      },
+      "firered_vc_q8": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "onset_latency_p50_ms": 99.9,
+        "onset_latency_p90_ms": 164.9,
+        "onset_latency_p95_ms": 244.9,
+        "onset_within_150ms_pct": 87.5
+      },
+      "firered_smooth5_vc_q8": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "onset_latency_p50_ms": 123.9,
+        "onset_latency_p90_ms": 184.9,
+        "onset_latency_p95_ms": 264.9,
+        "onset_within_150ms_pct": 85.0
+      }
+    },
+    "cough_midsentence_overlap": {
+      "firered_raw": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 100.0,
+        "onset_latency_p50_ms": 85.0,
+        "onset_latency_p90_ms": 115.0,
+        "onset_latency_p95_ms": 186.0,
+        "onset_within_150ms_pct": 92.5
+      },
+      "firered_smooth5_raw": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 100.0,
+        "onset_latency_p50_ms": 120.0,
+        "onset_latency_p90_ms": 146.0,
+        "onset_latency_p95_ms": 226.0,
+        "onset_within_150ms_pct": 90.0
+      },
+      "firered_vc_q4": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 97.5,
+        "onset_latency_p50_ms": 95.0,
+        "onset_latency_p90_ms": 270.0,
+        "onset_latency_p95_ms": 457.0,
+        "onset_within_150ms_pct": 70.0
+      },
+      "firered_smooth5_vc_q4": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 97.5,
+        "onset_latency_p50_ms": 130.0,
+        "onset_latency_p90_ms": 279.0,
+        "onset_latency_p95_ms": 477.0,
+        "onset_within_150ms_pct": 57.5
+      },
+      "firered_vc_q4q8": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 97.5,
+        "onset_latency_p50_ms": 95.0,
+        "onset_latency_p90_ms": 270.0,
+        "onset_latency_p95_ms": 476.0,
+        "onset_within_150ms_pct": 65.0
+      },
+      "firered_smooth5_vc_q4q8": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 97.5,
+        "onset_latency_p50_ms": 135.0,
+        "onset_latency_p90_ms": 279.0,
+        "onset_latency_p95_ms": 496.0,
+        "onset_within_150ms_pct": 55.0
+      },
+      "firered_vc_q8": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 97.5,
+        "onset_latency_p50_ms": 105.0,
+        "onset_latency_p90_ms": 306.0,
+        "onset_latency_p95_ms": 476.0,
+        "onset_within_150ms_pct": 60.0
+      },
+      "firered_smooth5_vc_q8": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "pre_window_false_trigger_pct": 0.0,
+        "post_cough_recovery_pct": 97.5,
+        "onset_latency_p50_ms": 135.0,
+        "onset_latency_p90_ms": 279.0,
+        "onset_latency_p95_ms": 496.0,
+        "onset_within_150ms_pct": 57.5
+      }
+    },
+    "nonlaughter_bursts_suppress": {
+      "firered_raw": {
+        "n": 20,
+        "trigger_rate_60ms_pct": 90.0,
+        "trigger_rate_80ms_pct": 80.0,
+        "trigger_rate_160ms_pct": 75.0
+      },
+      "firered_smooth5_raw": {
+        "n": 20,
+        "trigger_rate_60ms_pct": 90.0,
+        "trigger_rate_80ms_pct": 80.0,
+        "trigger_rate_160ms_pct": 80.0
+      },
+      "firered_vc_q4": {
+        "n": 20,
+        "trigger_rate_60ms_pct": 0.0,
+        "trigger_rate_80ms_pct": 0.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "firered_smooth5_vc_q4": {
+        "n": 20,
+        "trigger_rate_60ms_pct": 0.0,
+        "trigger_rate_80ms_pct": 0.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "firered_vc_q4q8": {
+        "n": 20,
+        "trigger_rate_60ms_pct": 0.0,
+        "trigger_rate_80ms_pct": 0.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "firered_smooth5_vc_q4q8": {
+        "n": 20,
+        "trigger_rate_60ms_pct": 0.0,
+        "trigger_rate_80ms_pct": 0.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "firered_vc_q8": {
+        "n": 20,
+        "trigger_rate_60ms_pct": 5.0,
+        "trigger_rate_80ms_pct": 0.0,
+        "trigger_rate_160ms_pct": 0.0
+      },
+      "firered_smooth5_vc_q8": {
+        "n": 20,
+        "trigger_rate_60ms_pct": 5.0,
+        "trigger_rate_80ms_pct": 0.0,
+        "trigger_rate_160ms_pct": 0.0
+      }
+    },
+    "laughter_preserved_control": {
+      "firered_raw": {
+        "n": 20,
+        "trigger_rate_60ms_pct": 95.0,
+        "trigger_rate_80ms_pct": 95.0,
+        "trigger_rate_160ms_pct": 95.0
+      },
+      "firered_smooth5_raw": {
+        "n": 20,
+        "trigger_rate_60ms_pct": 95.0,
+        "trigger_rate_80ms_pct": 95.0,
+        "trigger_rate_160ms_pct": 95.0
+      },
+      "firered_vc_q4": {
+        "n": 20,
+        "trigger_rate_60ms_pct": 90.0,
+        "trigger_rate_80ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0
+      },
+      "firered_smooth5_vc_q4": {
+        "n": 20,
+        "trigger_rate_60ms_pct": 90.0,
+        "trigger_rate_80ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0
+      },
+      "firered_vc_q4q8": {
+        "n": 20,
+        "trigger_rate_60ms_pct": 90.0,
+        "trigger_rate_80ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0
+      },
+      "firered_smooth5_vc_q4q8": {
+        "n": 20,
+        "trigger_rate_60ms_pct": 90.0,
+        "trigger_rate_80ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0
+      },
+      "firered_vc_q8": {
+        "n": 20,
+        "trigger_rate_60ms_pct": 90.0,
+        "trigger_rate_80ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0
+      },
+      "firered_smooth5_vc_q8": {
+        "n": 20,
+        "trigger_rate_60ms_pct": 90.0,
+        "trigger_rate_80ms_pct": 90.0,
+        "trigger_rate_160ms_pct": 90.0
+      }
+    },
+    "turn_taking_latency_clean": {
+      "firered_raw": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "onset_latency_p50_ms": 55.0,
+        "onset_latency_p90_ms": 128.0,
+        "onset_latency_p95_ms": 197.0,
+        "onset_within_150ms_pct": 90.0
+      },
+      "firered_smooth5_raw": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0,
+        "onset_latency_p50_ms": 95.0,
+        "onset_latency_p90_ms": 149.0,
+        "onset_latency_p95_ms": 237.5,
+        "onset_within_150ms_pct": 90.0
+      },
+      "firered_vc_q4": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 92.5,
+        "trigger_rate_80ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 135.0,
+        "onset_latency_p90_ms": 291.0,
+        "onset_latency_p95_ms": 507.0,
+        "onset_within_150ms_pct": 64.86
+      },
+      "firered_smooth5_vc_q4": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 92.5,
+        "trigger_rate_80ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 155.0,
+        "onset_latency_p90_ms": 311.0,
+        "onset_latency_p95_ms": 527.0,
+        "onset_within_150ms_pct": 45.95
+      },
+      "firered_vc_q4q8": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 92.5,
+        "trigger_rate_80ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 135.0,
+        "onset_latency_p90_ms": 291.0,
+        "onset_latency_p95_ms": 451.0,
+        "onset_within_150ms_pct": 64.86
+      },
+      "firered_smooth5_vc_q4q8": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 92.5,
+        "trigger_rate_80ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 155.0,
+        "onset_latency_p90_ms": 343.0,
+        "onset_latency_p95_ms": 535.0,
+        "onset_within_150ms_pct": 48.65
+      },
+      "firered_vc_q8": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 92.5,
+        "trigger_rate_80ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 115.0,
+        "onset_latency_p90_ms": 291.0,
+        "onset_latency_p95_ms": 507.0,
+        "onset_within_150ms_pct": 64.86
+      },
+      "firered_smooth5_vc_q8": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 92.5,
+        "trigger_rate_80ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 92.5,
+        "onset_latency_p50_ms": 135.0,
+        "onset_latency_p90_ms": 343.0,
+        "onset_latency_p95_ms": 591.0,
+        "onset_within_150ms_pct": 51.35
+      }
+    },
+    "turn_taking_latency_reverb": {
+      "firered_raw": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 97.5,
+        "onset_latency_p50_ms": 65.0,
+        "onset_latency_p90_ms": 218.0,
+        "onset_latency_p95_ms": 735.0,
+        "onset_within_150ms_pct": 82.5
+      },
+      "firered_smooth5_raw": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 97.5,
+        "onset_latency_p50_ms": 95.0,
+        "onset_latency_p90_ms": 259.0,
+        "onset_latency_p95_ms": 784.5,
+        "onset_within_150ms_pct": 77.5
+      },
+      "firered_vc_q4": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 92.5,
+        "trigger_rate_80ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 315.0,
+        "onset_latency_p90_ms": 1251.0,
+        "onset_latency_p95_ms": 1411.0,
+        "onset_within_150ms_pct": 32.43
+      },
+      "firered_smooth5_vc_q4": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 92.5,
+        "trigger_rate_80ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 335.0,
+        "onset_latency_p90_ms": 1271.0,
+        "onset_latency_p95_ms": 1431.0,
+        "onset_within_150ms_pct": 21.62
+      },
+      "firered_vc_q4q8": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 95.0,
+        "trigger_rate_80ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 315.0,
+        "onset_latency_p90_ms": 1322.0,
+        "onset_latency_p95_ms": 1448.0,
+        "onset_within_150ms_pct": 23.68
+      },
+      "firered_smooth5_vc_q4q8": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 92.5,
+        "trigger_rate_80ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 335.0,
+        "onset_latency_p90_ms": 1267.0,
+        "onset_latency_p95_ms": 1479.0,
+        "onset_within_150ms_pct": 18.92
+      },
+      "firered_vc_q8": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 95.0,
+        "trigger_rate_80ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 315.0,
+        "onset_latency_p90_ms": 1253.0,
+        "onset_latency_p95_ms": 1389.5,
+        "onset_within_150ms_pct": 23.68
+      },
+      "firered_smooth5_vc_q8": {
+        "n": 40,
+        "trigger_rate_60ms_pct": 92.5,
+        "trigger_rate_80ms_pct": 92.5,
+        "trigger_rate_160ms_pct": 90.0,
+        "onset_latency_p50_ms": 335.0,
+        "onset_latency_p90_ms": 1279.0,
+        "onset_latency_p95_ms": 1479.0,
+        "onset_within_150ms_pct": 18.92
+      }
+    }
+  },
+  "held_out_slices": {
+    "slice_cough": {
+      "firered_raw": {
+        "n": 215,
+        "trigger_rate_60ms_pct": 80.0,
+        "trigger_rate_80ms_pct": 75.81,
+        "trigger_rate_160ms_pct": 58.6
+      },
+      "firered_smooth5_raw": {
+        "n": 215,
+        "trigger_rate_60ms_pct": 80.47,
+        "trigger_rate_80ms_pct": 76.74,
+        "trigger_rate_160ms_pct": 65.58
+      },
+      "firered_vc_q4": {
+        "n": 215,
+        "trigger_rate_60ms_pct": 4.65,
+        "trigger_rate_80ms_pct": 4.65,
+        "trigger_rate_160ms_pct": 2.33
+      },
+      "firered_smooth5_vc_q4": {
+        "n": 215,
+        "trigger_rate_60ms_pct": 4.65,
+        "trigger_rate_80ms_pct": 4.65,
+        "trigger_rate_160ms_pct": 2.33
+      },
+      "firered_vc_q4q8": {
+        "n": 215,
+        "trigger_rate_60ms_pct": 4.65,
+        "trigger_rate_80ms_pct": 4.65,
+        "trigger_rate_160ms_pct": 2.79
+      },
+      "firered_smooth5_vc_q4q8": {
+        "n": 215,
+        "trigger_rate_60ms_pct": 4.65,
+        "trigger_rate_80ms_pct": 4.65,
+        "trigger_rate_160ms_pct": 2.79
+      },
+      "firered_vc_q8": {
+        "n": 215,
+        "trigger_rate_60ms_pct": 4.65,
+        "trigger_rate_80ms_pct": 4.65,
+        "trigger_rate_160ms_pct": 2.79
+      },
+      "firered_smooth5_vc_q8": {
+        "n": 215,
+        "trigger_rate_60ms_pct": 4.65,
+        "trigger_rate_80ms_pct": 4.65,
+        "trigger_rate_160ms_pct": 2.79
+      }
+    },
+    "slice_singing_music": {
+      "firered_raw": {
+        "n": 160,
+        "trigger_rate_60ms_pct": 74.38,
+        "trigger_rate_80ms_pct": 73.75,
+        "trigger_rate_160ms_pct": 70.62
+      },
+      "firered_smooth5_raw": {
+        "n": 160,
+        "trigger_rate_60ms_pct": 75.62,
+        "trigger_rate_80ms_pct": 73.75,
+        "trigger_rate_160ms_pct": 70.0
+      },
+      "firered_vc_q4": {
+        "n": 160,
+        "trigger_rate_60ms_pct": 19.38,
+        "trigger_rate_80ms_pct": 17.5,
+        "trigger_rate_160ms_pct": 15.0
+      },
+      "firered_smooth5_vc_q4": {
+        "n": 160,
+        "trigger_rate_60ms_pct": 18.75,
+        "trigger_rate_80ms_pct": 17.5,
+        "trigger_rate_160ms_pct": 15.0
+      },
+      "firered_vc_q4q8": {
+        "n": 160,
+        "trigger_rate_60ms_pct": 20.0,
+        "trigger_rate_80ms_pct": 17.5,
+        "trigger_rate_160ms_pct": 14.38
+      },
+      "firered_smooth5_vc_q4q8": {
+        "n": 160,
+        "trigger_rate_60ms_pct": 20.0,
+        "trigger_rate_80ms_pct": 17.5,
+        "trigger_rate_160ms_pct": 14.38
+      },
+      "firered_vc_q8": {
+        "n": 160,
+        "trigger_rate_60ms_pct": 20.0,
+        "trigger_rate_80ms_pct": 17.5,
+        "trigger_rate_160ms_pct": 14.38
+      },
+      "firered_smooth5_vc_q8": {
+        "n": 160,
+        "trigger_rate_60ms_pct": 20.0,
+        "trigger_rate_80ms_pct": 17.5,
+        "trigger_rate_160ms_pct": 14.38
+      }
+    },
+    "slice_crying": {
+      "firered_raw": {
+        "n": 25,
+        "trigger_rate_60ms_pct": 96.0,
+        "trigger_rate_80ms_pct": 96.0,
+        "trigger_rate_160ms_pct": 84.0
+      },
+      "firered_smooth5_raw": {
+        "n": 25,
+        "trigger_rate_60ms_pct": 96.0,
+        "trigger_rate_80ms_pct": 96.0,
+        "trigger_rate_160ms_pct": 84.0
+      },
+      "firered_vc_q4": {
+        "n": 25,
+        "trigger_rate_60ms_pct": 16.0,
+        "trigger_rate_80ms_pct": 16.0,
+        "trigger_rate_160ms_pct": 16.0
+      },
+      "firered_smooth5_vc_q4": {
+        "n": 25,
+        "trigger_rate_60ms_pct": 16.0,
+        "trigger_rate_80ms_pct": 16.0,
+        "trigger_rate_160ms_pct": 16.0
+      },
+      "firered_vc_q4q8": {
+        "n": 25,
+        "trigger_rate_60ms_pct": 16.0,
+        "trigger_rate_80ms_pct": 16.0,
+        "trigger_rate_160ms_pct": 16.0
+      },
+      "firered_smooth5_vc_q4q8": {
+        "n": 25,
+        "trigger_rate_60ms_pct": 16.0,
+        "trigger_rate_80ms_pct": 16.0,
+        "trigger_rate_160ms_pct": 16.0
+      },
+      "firered_vc_q8": {
+        "n": 25,
+        "trigger_rate_60ms_pct": 16.0,
+        "trigger_rate_80ms_pct": 16.0,
+        "trigger_rate_160ms_pct": 16.0
+      },
+      "firered_smooth5_vc_q8": {
+        "n": 25,
+        "trigger_rate_60ms_pct": 16.0,
+        "trigger_rate_80ms_pct": 16.0,
+        "trigger_rate_160ms_pct": 16.0
+      }
+    },
+    "slice_other_vocal_cues": {
+      "firered_raw": {
+        "n": 200,
+        "trigger_rate_60ms_pct": 88.0,
+        "trigger_rate_80ms_pct": 83.5,
+        "trigger_rate_160ms_pct": 69.5
+      },
+      "firered_smooth5_raw": {
+        "n": 200,
+        "trigger_rate_60ms_pct": 88.5,
+        "trigger_rate_80ms_pct": 83.5,
+        "trigger_rate_160ms_pct": 71.0
+      },
+      "firered_vc_q4": {
+        "n": 200,
+        "trigger_rate_60ms_pct": 2.0,
+        "trigger_rate_80ms_pct": 2.0,
+        "trigger_rate_160ms_pct": 1.0
+      },
+      "firered_smooth5_vc_q4": {
+        "n": 200,
+        "trigger_rate_60ms_pct": 2.0,
+        "trigger_rate_80ms_pct": 2.0,
+        "trigger_rate_160ms_pct": 1.0
+      },
+      "firered_vc_q4q8": {
+        "n": 200,
+        "trigger_rate_60ms_pct": 2.5,
+        "trigger_rate_80ms_pct": 2.0,
+        "trigger_rate_160ms_pct": 1.0
+      },
+      "firered_smooth5_vc_q4q8": {
+        "n": 200,
+        "trigger_rate_60ms_pct": 2.5,
+        "trigger_rate_80ms_pct": 2.5,
+        "trigger_rate_160ms_pct": 1.0
+      },
+      "firered_vc_q8": {
+        "n": 200,
+        "trigger_rate_60ms_pct": 2.5,
+        "trigger_rate_80ms_pct": 2.5,
+        "trigger_rate_160ms_pct": 1.0
+      },
+      "firered_smooth5_vc_q8": {
+        "n": 200,
+        "trigger_rate_60ms_pct": 2.5,
+        "trigger_rate_80ms_pct": 2.5,
+        "trigger_rate_160ms_pct": 1.0
+      }
+    },
+    "slice_clean_speech": {
+      "firered_raw": {
+        "n": 250,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0
+      },
+      "firered_smooth5_raw": {
+        "n": 250,
+        "trigger_rate_60ms_pct": 100.0,
+        "trigger_rate_80ms_pct": 100.0,
+        "trigger_rate_160ms_pct": 100.0
+      },
+      "firered_vc_q4": {
+        "n": 250,
+        "trigger_rate_60ms_pct": 99.6,
+        "trigger_rate_80ms_pct": 99.6,
+        "trigger_rate_160ms_pct": 99.2
+      },
+      "firered_smooth5_vc_q4": {
+        "n": 250,
+        "trigger_rate_60ms_pct": 99.6,
+        "trigger_rate_80ms_pct": 99.6,
+        "trigger_rate_160ms_pct": 99.2
+      },
+      "firered_vc_q4q8": {
+        "n": 250,
+        "trigger_rate_60ms_pct": 99.2,
+        "trigger_rate_80ms_pct": 99.2,
+        "trigger_rate_160ms_pct": 99.2
+      },
+      "firered_smooth5_vc_q4q8": {
+        "n": 250,
+        "trigger_rate_60ms_pct": 99.2,
+        "trigger_rate_80ms_pct": 99.2,
+        "trigger_rate_160ms_pct": 99.2
+      },
+      "firered_vc_q8": {
+        "n": 250,
+        "trigger_rate_60ms_pct": 99.2,
+        "trigger_rate_80ms_pct": 99.2,
+        "trigger_rate_160ms_pct": 99.2
+      },
+      "firered_smooth5_vc_q8": {
+        "n": 250,
+        "trigger_rate_60ms_pct": 99.2,
+        "trigger_rate_80ms_pct": 99.2,
+        "trigger_rate_160ms_pct": 99.2
+      }
+    }
+  },
+  "cpu_and_memory_footprint": {
+    "baseline_python": {
+      "rss_mib": 19.688
+    },
+    "firered_1_stream": {
+      "rss_mib": 64.453,
+      "firered_ms_per_20ms": 2.7267,
+      "firered_ms_per_10ms": 1.3633,
+      "vocal_cues_ms_per_20ms": 0.0,
+      "combined_ms_per_20ms": 2.7267,
+      "combined_rtf": 0.13633
+    },
+    "firered_100_streams_shared_ort": {
+      "rss_mib": 80.828,
+      "firered_ms_per_20ms": 1.9537,
+      "firered_ms_per_10ms": 0.9768,
+      "vocal_cues_ms_per_20ms": 0.0,
+      "combined_ms_per_20ms": 1.9537,
+      "combined_rtf": 0.09768
+    },
+    "vc_q4_only_100_streams_zero_ort": {
+      "rss_mib": 34.609,
+      "stream_bytes": 18000,
+      "ms_per_20ms": 0.0533,
+      "rtf": 0.00267
+    },
+    "firered_plus_vc_q4_1_stream": {
+      "rss_mib": 65.5,
+      "firered_ms_per_20ms": 1.6475,
+      "firered_ms_per_10ms": 0.8238,
+      "vocal_cues_ms_per_20ms": 0.0285,
+      "combined_ms_per_20ms": 1.6761,
+      "combined_rtf": 0.0838
+    },
+    "firered_plus_vc_q4_100_streams": {
+      "rss_mib": 83.516,
+      "firered_ms_per_20ms": 2.0577,
+      "firered_ms_per_10ms": 1.0289,
+      "vocal_cues_ms_per_20ms": 0.0557,
+      "combined_ms_per_20ms": 2.1134,
+      "combined_rtf": 0.10567
+    },
+    "vc_q8_only_100_streams_zero_ort": {
+      "rss_mib": 36.938,
+      "stream_bytes": 32384,
+      "ms_per_20ms": 0.0859,
+      "rtf": 0.0043
+    },
+    "firered_plus_vc_q8_1_stream": {
+      "rss_mib": 66.562,
+      "firered_ms_per_20ms": 1.4425,
+      "firered_ms_per_10ms": 0.7212,
+      "vocal_cues_ms_per_20ms": 0.0739,
+      "combined_ms_per_20ms": 1.5164,
+      "combined_rtf": 0.07582
+    },
+    "firered_plus_vc_q8_100_streams": {
+      "rss_mib": 83.594,
+      "firered_ms_per_20ms": 1.3466,
+      "firered_ms_per_10ms": 0.6733,
+      "vocal_cues_ms_per_20ms": 0.0772,
+      "combined_ms_per_20ms": 1.4238,
+      "combined_rtf": 0.07119
+    },
+    "deltas": {
+      "firered_100_vs_1_stream_rss_delta_mib": 16.375,
+      "vc_q4_added_rss_1_stream_mib": 1.047,
+      "vc_q4_added_rss_100_streams_mib": 2.688,
+      "vc_q8_added_rss_1_stream_mib": 2.109,
+      "vc_q8_added_rss_100_streams_mib": 2.766
+    }
+  },
+  "headline_summary": {
+    "turn_taking_clean_p50_delta_ms_q4": 80.0,
+    "turn_taking_clean_p50_delta_ms_q8": 60.0,
+    "turn_taking_reverb_p50_delta_ms_q4": 250.0,
+    "turn_taking_reverb_p50_delta_ms_q8": 250.0,
+    "slice_cough_60ms_raw_to_q8_pct": [
+      80.0,
+      4.65,
+      -75.35
+    ],
+    "slice_cough_60ms_raw_to_q4_pct": [
+      80.0,
+      4.65,
+      -75.35
+    ],
+    "slice_singing_music_60ms_raw_to_q8_pct": [
+      74.38,
+      20.0,
+      -54.38
+    ],
+    "slice_singing_music_60ms_raw_to_q4_pct": [
+      74.38,
+      19.38,
+      -55.0
+    ],
+    "slice_crying_60ms_raw_to_q8_pct": [
+      96.0,
+      16.0,
+      -80.0
+    ],
+    "slice_crying_60ms_raw_to_q4_pct": [
+      96.0,
+      16.0,
+      -80.0
+    ],
+    "slice_other_vocal_cues_60ms_raw_to_q8_pct": [
+      88.0,
+      2.5,
+      -85.5
+    ],
+    "slice_other_vocal_cues_60ms_raw_to_q4_pct": [
+      88.0,
+      2.0,
+      -86.0
+    ],
+    "slice_clean_speech_60ms_raw_to_q8_pct": [
+      100.0,
+      99.2,
+      -0.8
+    ],
+    "slice_clean_speech_60ms_raw_to_q4_pct": [
+      100.0,
+      99.6,
+      -0.4
+    ]
+  }
+}

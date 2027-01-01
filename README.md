@@ -1,22 +1,22 @@
 # vocal-cues
 
-[21 s Sound Demo](https://lumonopolis.github.io/vocal-cues/showcase/) · [Hugging Face Model](https://huggingface.co/Lumonopolis/vocal-cues) · [Live Demo](https://huggingface.co/spaces/Lumonopolis/vocal-cues) · [Benchmarks](BENCHMARKS.md) · Apache-2.0
+[Live Playground](https://lumonopolis.github.io/vocal-cues/) · [30 s Video Demo](https://lumonopolis.github.io/vocal-cues/showcase/) · [Hugging Face Model](https://huggingface.co/Lumonopolis/vocal-cues) · [HF Space](https://huggingface.co/spaces/Lumonopolis/vocal-cues) · [Benchmarks](BENCHMARKS.md) · Apache-2.0
 
-[![Voice assistant receives three audio segments — speech, cough, speech. The speech detector alone stops on all three. With the vocal-cues model, it stops only on speech and keeps talking through the cough.](docs/assets/vocal-cues-hero.png)](https://lumonopolis.github.io/vocal-cues/showcase/)
+[![In a staged Pipecat Playground call, a cough, singing, and a barking dog each cut the agent off mid-sentence with default VAD. With vocal-cues, the agent talks through all three and stops only when the caller speaks.](docs/assets/vocal-cues-hero.webp)](https://lumonopolis.github.io/vocal-cues/showcase/)
 
-*Click to watch and listen to the [21 s side-by-side interruption demo](https://lumonopolis.github.io/vocal-cues/showcase/) (with English captions · [how we made it](film/README.md)).*
+*Click to watch and listen to the [30-second Pipecat staged-call comparison](https://lumonopolis.github.io/vocal-cues/showcase/) (with English captions), or test live in the [zero-ORT browser playground](https://lumonopolis.github.io/vocal-cues/).*
 
-Voice-activity detectors like Silero VAD trigger false barge-ins whenever a listener coughs, sighs, or clears their throat — on a held-out test set, roughly 69% of non-laughter vocalizations fire a 64 ms interruption. **vocal-cues** is a 4.3 MiB causal streaming ONNX model that detects seven non-speech human vocalizations (`laughter`, `sigh`, `cough`, `throat_clearing`, `sneeze`, `sniff`, `breathing`) and sits next to Silero VAD as a companion gate for WebRTC, Pipecat, and LiveKit voice pipelines.
+Voice-activity detectors like Silero VAD and TEN-VAD fire false barge-ins whenever someone coughs, clears their throat, cries, or sits near a barking dog, a guitar, or a song playing in the room. **vocal-cues** is a 2.4 MiB causal streaming ONNX gate that runs in 0.20 ms per 20 ms frame on one CPU core and sits beside Silero VAD or TEN-VAD in Pipecat, LiveKit Agents, and browser WebRTC pipelines.
 
-With its default validation-calibrated per-class gate (laughter allowed), it cuts false interruptions by 95.7% at 64 ms and 98.5% at 160 ms, while keeping 100.0% of held-out speech turns (400/400 LibriSpeech and AMI utterances; median +96 ms, p95 +290 ms added onset delay).
+Version 0.2.0 cuts the INT8 checkpoint nearly in half (4.3 MiB down to 2.4 MiB), runs 2.6× faster, and expands from seven vocal cues to ten (`laughter`, `sigh`, `cough`, `throat_clearing`, `sneeze`, `sniff`, `breathing`, `music_singing`, `crying_sobbing`, `non_speech_alert`) alongside a `speech_present` head. Because `speech_present` tracks whether someone is actually talking, the gate blocks music, singing, and barking dogs on their own while still letting a person interrupt cleanly when they talk over background music or inside a reverberant room.
 
 ## Why use it
 
-- **Catches what standard VAD can't separate.** Seven vocalization classes each carry their own threshold and hangover, so a cough doesn't need the same sensitivity as a sigh.
-- **Keeps every real speech turn.** On 400 held-out LibriSpeech and AMI utterances, the gated stream still fires an interruption in every single turn, with a median added delay of 96 ms (p95 290 ms).
-- **Runs fast on one CPU core.** The 4.3 MiB INT8 model takes 0.51 ms per 20 ms frame on an Apple M4 Max core (0.73 ms for the 7.5 MiB FP16 checkpoint), and the same ONNX graphs run in browser WASM via `onnxruntime-web` with 40 ms of lookahead.
-- **Drops straight into LiveKit, Pipecat, and WebRTC.** Lazy framework adapters handle mono downmix, sample-rate conversion (8/16/24/48 kHz), lookahead alignment with Silero VAD, class-aware hangover, and deferred speech recovery without pulling in unrelated dependencies.
-- **Permissive licensing.** Code and weights are Apache-2.0; training uses VocalSound (CC-BY-SA-4.0), CC0/CC-BY-only FSD50K (NC and Sampling+ dropped), LibriSpeech (CC-BY-4.0), AMI (CC-BY-4.0), and OpenRIR-CCBY room impulse responses (CC-BY-4.0 / MIT).
+- **Blocks the distractors standard VAD misses.** On 5,331 held-out clips, the default validation-calibrated gate (laughter allowed) cuts non-laughter vocalization false barge-ins by 96.5% at 64 ms and 98.1% at 160 ms on Silero v6.3 (98.0% on TEN-VAD), cuts music and singing false triggers by 82.8% / 87.5% on Silero and 92.2% / 94.4% on TEN-VAD, and drops dog barks and alarms to 3.0% on both detectors.
+- **Holds up in real rooms and over background music.** On 200 speech turns convolved with unseen OpenRIR-CCBY rooms, 98.5% stay intact (up from 86.2% in v0.1.1), 97.9% survive 8 kHz reverberant telephony, and 99.0% of speech-over-music turns (5–12 dB SNR) still barge in cleanly.
+- **Fast enough for a browser tab or a Raspberry Pi.** The 2.4 MiB INT8 checkpoint takes 0.20 ms per 20 ms frame on one Apple M4 Max core (~100× real-time, including Log-Mel extraction) with 40 ms of bounded lookahead, and drops median added barge-in delay from 96 ms down to 32 ms.
+- **Drops straight into LiveKit, Pipecat, and WebRTC.** Lazy adapters handle mono downmix, sample-rate conversion (8/16/24/48 kHz), lookahead alignment, `cleanup()` and `min_silence_duration` forwarding, class-aware hangover, and deferred speech recovery without pulling in unrelated dependencies. Across concurrent calls on one server, adapters automatically share a thread-safe ONNX session (`0.06 ms` per new call and `45×` lower RAM across 100 live streams with bit-exact state isolation).
+- **Commercial-safe data and weights.** Code and weights are Apache-2.0. Training combines VocalSound (CC-BY-SA-4.0), CC0/CC-BY-only FSD50K (NC and Sampling+ dropped), MUSAN music (CC-BY-4.0), LibriSpeech (CC-BY-4.0), AMI (CC-BY-4.0), and OpenRIR-CCBY room impulse responses (CC-BY-4.0 / MIT).
 
 ## Quick start
 
@@ -27,7 +27,7 @@ vocal-cues analyze voice.wav --json --pretty
 vocal-cues bench --seconds 10
 ```
 
-The CLI auto-downloads INT8 weights from Hugging Face on first run. Pass `--model path/to/local.onnx` to run completely offline.
+The CLI downloads the 2.4 MiB INT8 checkpoint from Hugging Face on first run and caches it locally. Pass `--model path/to/local.onnx` to run completely offline.
 
 ## Voice-agent integrations
 
@@ -36,14 +36,13 @@ Both Python adapters are tested end to end against `livekit-agents==1.9.7` (`liv
 **LiveKit Agents** (`VAD` / `VADStream` decorator — runnable example in [examples/livekit_barge_in_example.py](examples/livekit_barge_in_example.py)):
 
 ```python
-from livekit.plugins import silero
 from vocal_cues.integrations.livekit import VocalCuesVAD
 
-vad = VocalCuesVAD(base_vad=silero.VAD.load())  # auto-resolves default INT8 ONNX
+vad = VocalCuesVAD.load()  # wraps silero.VAD.load() and resolves the default INT8 ONNX
 # Pass directly to AgentSession(vad=vad, ...)
 ```
 
-**Pipecat** (`VADAnalyzer` decorator — runnable example in [examples/pipecat_barge_in_example.py](examples/pipecat_barge_in_example.py)):
+**Pipecat** (`VADAnalyzer` decorator — runnable example in [examples/pipecat_barge_in_example.py](examples/pipecat_barge_in_example.py), also in the [official Pipecat docs](https://docs.pipecat.ai/api-reference/server/services/vad/vocal-cues-vad-analyzer)):
 
 ```python
 from pipecat.audio.vad.silero import SileroVADAnalyzer
@@ -65,7 +64,7 @@ pipeline = Pipeline([transport.input(), stt, user_aggregator, llm, tts, transpor
 Run the bundled CPU example (no API keys required):
 
 ```bash
-pip install "vocal-cues>=0.1.1" pipecat-ai
+pip install "vocal-cues>=0.2.0" "pipecat-ai[silero]"
 python examples/pipecat_barge_in_example.py
 ```
 
@@ -86,16 +85,21 @@ micSource.connect(worklet.node);
 
 ## Benchmarks
 
-On the 2,992-clip VocalSound test set (non-laughter), the default per-class gate cuts Silero VAD's false barge-ins from 68.9% to 3.0% at a 64 ms window, and from 51.0% to 0.8% at 160 ms, while keeping all 400 held-out speech turns. On VocalSound test overall (3,591 clips), the model reaches 0.985 Laughter AP and 92.3% 6-class accuracy. On 120 held-out pause-spliced dialogue streams it scores 0.808 frame mAP and 0.735 event overlap F1 with a 59 ms median onset error.
+Across 5,331 held-out clips (zero test-split threshold tuning), the 2.4 MiB INT8 checkpoint cuts Silero v6.3 false barge-ins on VocalSound non-laughter by 96.5% at 64 ms and 98.1% at 160 ms (98.0% on TEN-VAD), cuts music and singing triggers by 82.8% / 87.5% on Silero and 92.2% / 94.4% on TEN-VAD, and cuts dog barks and alarms to 3.0% on both VADs. Real speech retention is 99.8% on clean close-mic audio (400 utterances, median +32 ms added onset delay), 98.5% in unseen reverberant rooms, 97.9% over 8 kHz reverberant telephony, and 99.0% when someone talks over background music. On VocalSound test overall (3,591 clips), the model hits 92.3% 6-class accuracy and 0.985 Laughter AP.
 
-Full per-class breakdowns, scalar vs per-class gate comparisons, dark-room and telephony stress tests, clean-speech false-positive rates, FSD50K eval tables, cross-ISA WASM parity tolerances, and runtime footprint measurements are in [BENCHMARKS.md](BENCHMARKS.md) and [MODEL_CARD.md](MODEL_CARD.md).
+Full 28-category tables, rival streaming and offline comparisons (`Silero v6.3`, `TEN-VAD 1.0.6`, `OmniStreamVAD`, `OmniAED`, `Trelis/barge-in-detector`, `CED-Tiny`, `YAMNet`, `backchannel-detector`, `euphon-vad-r`, plus out-of-envelope offline notes for `BEATs` and `PANNs CNN14`), unseen meeting stress tests (`ICSI`, all four `AMI SDM` rooms, `LibriSpeech test_other`, and `FLEURS`), onset-delay percentiles, synthetic-vs-real shares, and small-sample Wilson 95% confidence intervals live in [BENCHMARKS.md](BENCHMARKS.md) and [MODEL_CARD.md](MODEL_CARD.md).
 
-## Limitations
+## Where it works well and where it struggles
 
-- **Added barge-in delay.** The gate adds a median 96 ms to barge-in onset (p95 290 ms at 64 ms, 320 ms at 160 ms). Breaths right at the start of a turn can briefly score as a cough or throat-clear and push the first interruption later; raising `cue_suppress_threshold` or shortening breath hangover relaxes this.
-- **Noisy field recordings.** On FSD50K eval with overlapping music, crowds, and distant microphones, larger offline classifiers still lead. This model is built for close-mic voice agents rather than ambient field audio.
-- **ShareAlike vocalization corpus.** VocalSound is licensed CC-BY-SA-4.0, which is commercially permissive, though teams with strict ShareAlike policies should review it before shipping. All other training corpora are CC0, CC-BY, or MIT.
+`vocal-cues` is built for close-talking, headset, and desktop WebRTC microphones running at normal speech levels (`-45 dBFS` active RMS or louder), using the default `Q8` weights. Across unseen meeting headsets (`ICSI`), harder LibriVox speech (`LibriSpeech test_other`), and multilingual consumer recordings (`FLEURS` English, Hindi, and tonal Mandarin), `Silero + Q8` keeps 98.3% to 100% of real speech intact. Outside that envelope, a few real walls show up:
+
+- **Very quiet, unnormalized microphones (`-55 dBFS` or quieter).** The streaming Log-Mel frontend uses fixed global normalization, so speech confidence falls as mic gain drops. Clean female utterances recorded around `-57` to `-59 dBFS` can get dropped entirely by the default `speech_confirm_threshold=0.63` unless WebRTC AGC or pre-gain brings them into normal speech levels (or you relax `speech_confirm_threshold`). If your inputs run quiet, stick with the default `Q8` weights rather than `Q4`, which degrades earlier below `-50 dBFS`.
+- **Far-field conference tabletop microphones.** On unseen distant tabletop mics (`AMI SDM` across four rooms and `ICSI` PZM), false speech suppression rises to 2–3% (mostly room hum or drawn-out vowels scoring as `music_singing`) and the 90th-percentile added onset delay stretches to 100–242 ms. Turning up raw linear AGC on a noisy conference table actually widens that delay tail because it boosts the room drone along with the speaker.
+- **Extreme hall reverberation (`RT60` above 1.5 seconds).** Everyday rooms up to 1.5 s stay at 96.7–100% retention, but cathedral-length tails (`> 1.5 s`, median `3.2 s` in `OpenRIR-CCBY test`) drop conditional speech retention to 89.1% (`Q8`) / 87.3% (`Q4`) as echoing vowels start looking like non-speech cues.
+- **Multi-speaker bleed and lexical backchannels.** Because the gate inspects a single microphone channel, it cannot suppress a cough when someone else in the room is talking loudly into the same mic at the same moment (in real `ICSI` meetings, all 13/41 leaking headset coughs had simultaneous overlapping speech). It also filters non-speech acoustic cues and room noise rather than verbal backchannels like "yeah" or "uh-huh" — pair it with a lexical backchannel model (such as `Trelis/barge-in-detector` or `pipecat-ai/backchannel-detector`) if you need spoken-word turn filtering too.
+- **Tail onset delay and small crying evaluation sets.** Median added barge-in delay is 32 ms on close-mic speech, though the 95th percentile reaches 259 ms when a turn starts with a loud inhale or mic click. Crying and sobbing has only 68 commercial-safe training clips and 21–25 held-out evaluation clips, so its `9.5%` Silero (`[2.7%, 28.9%]` 95% CI) and `23.8%` TEN-VAD (`[10.6%, 45.1%]`) rates carry wide uncertainty.
+- **ShareAlike vocalization corpus.** VocalSound is licensed CC-BY-SA-4.0, which allows commercial use, though teams with strict ShareAlike policies should review it before shipping. Every other training corpus is CC0, CC-BY, or MIT.
 
 ## License and data
 
-Code and weights are Apache-2.0. The training pool combines VocalSound (CC-BY-SA-4.0), CC0/CC-BY FSD50K clips, LibriSpeech (CC-BY-4.0), AMI Meeting Corpus (CC-BY-4.0), and OpenRIR-CCBY room impulse responses (CC-BY-4.0 / MIT), with full split details and DOIs in [MODEL_CARD.md](MODEL_CARD.md).
+Code and weights are Apache-2.0. All bundled demo samples, parity fixtures, and browser playground audio shipped in this repository (`demo_bundle/` and `playground/`) are strictly `CC0-1.0` (FSD50K) and `CC-BY-4.0` (LibriSpeech, OpenRIR-CCBY) with zero ShareAlike (`CC-BY-SA`) audio redistributed in the repo. The training pool combines VocalSound (CC-BY-SA-4.0), CC0/CC-BY FSD50K clips, MUSAN music (CC-BY-4.0), LibriSpeech (CC-BY-4.0), AMI Meeting Corpus (CC-BY-4.0), and OpenRIR-CCBY room impulse responses (CC-BY-4.0 / MIT), with full split details in [MODEL_CARD.md](MODEL_CARD.md).

@@ -1,0 +1,531 @@
+{
+  "kernel_v4": {
+    "strict_iso_c99_targets_werror": [
+      "scalar (-DVC_FORCE_SCALAR -std=c99 -pedantic -Wall -Wextra -Werror)",
+      "arm64_neon_dotprod_fp16 (-mcpu=native -std=c99 -pedantic -Wall -Wextra -Werror)",
+      "x86_64_avx2_fma_f16c (--target=x86_64-apple-darwin -mavx2 -mfma -mf16c -std=c99 -pedantic -Wall -Wextra -Werror)",
+      "wasm32_simd128 (--target=wasm32 -msimd128 -std=c99 -pedantic -Wall -Wextra -Werror -nostdlib -fno-builtin)"
+    ],
+    "zero_builtin_sqrt": true,
+    "zero_gnu_fp16_keyword": true,
+    "asan_ubsan_pass": true,
+    "native_dylib_bytes": 68096,
+    "native_dylib_kib": 66.5,
+    "wasm_bytes": 33631,
+    "wasm_kib": 32.84,
+    "wasm_gzip9_bytes": 13298,
+    "wasm_gzip9_kib": 12.99,
+    "wasm_external_imports": 0,
+    "wheel_bytes": 93289,
+    "wheel_kib": 91.1
+  },
+  "install_size_pareto": {
+    "q4_v4": {
+      "vcbin_bytes": 878848,
+      "vcbin_kib": 858.25,
+      "wheel_plus_vcbin_kib": 949.35,
+      "stream_bytes": 18000,
+      "stream_kib": 17.58,
+      "pruned_block_hidden": [
+        512,
+        480,
+        416,
+        352,
+        320
+      ],
+      "calibration_source": "strictly_non_test_train_val_260_clips_41462_frames"
+    },
+    "q4q8_v4_mixed_bit": {
+      "vcbin_bytes": 1263360,
+      "vcbin_kib": 1233.75,
+      "vcbin_mib": 1.205,
+      "wheel_plus_vcbin_kib": 1324.85,
+      "wheel_plus_vcbin_mib": 1.294,
+      "stream_bytes": 32384,
+      "stream_kib": 31.62,
+      "q8_layers": [
+        "stem.proj",
+        "gru.weight_ih_l0",
+        "gru.weight_hh_l0",
+        "gru.weight_ih_l1",
+        "gru.weight_hh_l1"
+      ],
+      "q4_layers": [
+        "blocks.0..4.pwconv1",
+        "blocks.0..4.pwconv2"
+      ],
+      "pruned_block_hidden": [
+        512,
+        480,
+        416,
+        352,
+        320
+      ]
+    },
+    "q8_v3": {
+      "vcbin_bytes": 2076992,
+      "vcbin_kib": 2028.31,
+      "vcbin_mib": 1.981,
+      "wheel_plus_vcbin_mib": 2.07,
+      "stream_bytes": 32384,
+      "stream_kib": 31.62
+    },
+    "fp16_v3": {
+      "vcbin_bytes": 3753152,
+      "vcbin_kib": 3665.19,
+      "vcbin_mib": 3.579,
+      "wheel_plus_vcbin_mib": 3.668,
+      "stream_bytes": 54704,
+      "stream_kib": 53.42
+    }
+  },
+  "per_layer_q4_sensitivity_and_macs": {
+    "calibration_source": "strictly_non_test_vocalsound_val_40_plus_librispeech_dev_clean_20",
+    "n_clips": 60,
+    "n_frames": 8280,
+    "elapsed_s": 4.63,
+    "sensitive_5_cue_mae_range": [
+      0.0004086,
+      0.0005863
+    ],
+    "insensitive_10_cue_mae_range": [
+      3.61e-05,
+      0.0003026
+    ],
+    "max_to_min_cue_mae_ratio": 16.2,
+    "mean_sensitive_to_insensitive_ratio": 4.3,
+    "macs_per_20ms_unpruned_520x5": {
+      "stem": 330240,
+      "convnext_dw": 5200,
+      "convnext_pw": 1081600,
+      "gru": 591360,
+      "heads": 3136,
+      "total": 2011536
+    },
+    "macs_per_20ms_pruned_512_480_416_352_320": {
+      "stem": 330240,
+      "convnext_dw": 5200,
+      "convnext_pw": 865280,
+      "gru": 591360,
+      "heads": 3136,
+      "total": 1795216
+    },
+    "mac_reduction_pct": 10.75,
+    "layers": [
+      {
+        "layer": "stem.proj.weight",
+        "shape": [
+          208,
+          640
+        ],
+        "role": "sensitive_keep_q8_in_q4q8",
+        "cue_mae": 0.0005106,
+        "cue_max_abs_diff": 0.053521,
+        "speech_mae": 0.0001452
+      },
+      {
+        "layer": "blocks.0.pwconv1.weight",
+        "shape": [
+          520,
+          208
+        ],
+        "role": "insensitive_q4_in_q4q8",
+        "cue_mae": 0.0003026,
+        "cue_max_abs_diff": 0.034738,
+        "speech_mae": 6.66e-05
+      },
+      {
+        "layer": "blocks.0.pwconv2.weight",
+        "shape": [
+          208,
+          520
+        ],
+        "role": "insensitive_q4_in_q4q8",
+        "cue_mae": 0.0001444,
+        "cue_max_abs_diff": 0.01016,
+        "speech_mae": 3.87e-05
+      },
+      {
+        "layer": "blocks.1.pwconv1.weight",
+        "shape": [
+          520,
+          208
+        ],
+        "role": "insensitive_q4_in_q4q8",
+        "cue_mae": 0.0001812,
+        "cue_max_abs_diff": 0.015406,
+        "speech_mae": 5.18e-05
+      },
+      {
+        "layer": "blocks.1.pwconv2.weight",
+        "shape": [
+          208,
+          520
+        ],
+        "role": "insensitive_q4_in_q4q8",
+        "cue_mae": 8.63e-05,
+        "cue_max_abs_diff": 0.006448,
+        "speech_mae": 3.01e-05
+      },
+      {
+        "layer": "blocks.2.pwconv1.weight",
+        "shape": [
+          520,
+          208
+        ],
+        "role": "insensitive_q4_in_q4q8",
+        "cue_mae": 0.0001291,
+        "cue_max_abs_diff": 0.020331,
+        "speech_mae": 3.55e-05
+      },
+      {
+        "layer": "blocks.2.pwconv2.weight",
+        "shape": [
+          208,
+          520
+        ],
+        "role": "insensitive_q4_in_q4q8",
+        "cue_mae": 5.83e-05,
+        "cue_max_abs_diff": 0.008895,
+        "speech_mae": 2.13e-05
+      },
+      {
+        "layer": "blocks.3.pwconv1.weight",
+        "shape": [
+          520,
+          208
+        ],
+        "role": "insensitive_q4_in_q4q8",
+        "cue_mae": 8.52e-05,
+        "cue_max_abs_diff": 0.011554,
+        "speech_mae": 2.16e-05
+      },
+      {
+        "layer": "blocks.3.pwconv2.weight",
+        "shape": [
+          208,
+          520
+        ],
+        "role": "insensitive_q4_in_q4q8",
+        "cue_mae": 5.38e-05,
+        "cue_max_abs_diff": 0.012581,
+        "speech_mae": 1.34e-05
+      },
+      {
+        "layer": "blocks.4.pwconv1.weight",
+        "shape": [
+          520,
+          208
+        ],
+        "role": "insensitive_q4_in_q4q8",
+        "cue_mae": 8.67e-05,
+        "cue_max_abs_diff": 0.022539,
+        "speech_mae": 2.65e-05
+      },
+      {
+        "layer": "blocks.4.pwconv2.weight",
+        "shape": [
+          208,
+          520
+        ],
+        "role": "insensitive_q4_in_q4q8",
+        "cue_mae": 3.61e-05,
+        "cue_max_abs_diff": 0.005384,
+        "speech_mae": 1.2e-05
+      },
+      {
+        "layer": "gru.weight_ih_l0",
+        "shape": [
+          672,
+          208
+        ],
+        "role": "sensitive_keep_q8_in_q4q8",
+        "cue_mae": 0.0005863,
+        "cue_max_abs_diff": 0.04237,
+        "speech_mae": 0.000151
+      },
+      {
+        "layer": "gru.weight_hh_l0",
+        "shape": [
+          672,
+          224
+        ],
+        "role": "sensitive_keep_q8_in_q4q8",
+        "cue_mae": 0.0004086,
+        "cue_max_abs_diff": 0.033409,
+        "speech_mae": 0.0001232
+      },
+      {
+        "layer": "gru.weight_ih_l1",
+        "shape": [
+          672,
+          224
+        ],
+        "role": "sensitive_keep_q8_in_q4q8",
+        "cue_mae": 0.0005471,
+        "cue_max_abs_diff": 0.034679,
+        "speech_mae": 0.0001873
+      },
+      {
+        "layer": "gru.weight_hh_l1",
+        "shape": [
+          672,
+          224
+        ],
+        "role": "sensitive_keep_q8_in_q4q8",
+        "cue_mae": 0.0004419,
+        "cue_max_abs_diff": 0.034865,
+        "speech_mae": 0.000151
+      }
+    ]
+  },
+  "same_host_speed_apple_m4_max": {
+    "note": "Apple M4 Max under QOS_CLASS_UTILITY schedules idle single-thread loops on E-cores (~2.59 GHz) and spills 16-thread GIL-released workloads onto P-cores (~4.51 GHz). Both single-thread and 16-thread P-core metrics are measured back-to-back across all 4 profiles with zero estimates.",
+    "single_thread_same_run_ms_per_20ms": {
+      "vocal_cues_q4_v4_gate_step": 0.0229,
+      "vocal_cues_q4q8_v4_gate_step": 0.0241,
+      "vocal_cues_q8_v3_gate_step": 0.0333,
+      "vocal_cues_fp16_v3_gate_step": 0.0726,
+      "vocal_cues_q4_v4_step_chunk": 0.023,
+      "vocal_cues_q4q8_v4_step_chunk": 0.0235,
+      "vocal_cues_q8_v3_step_chunk": 0.033,
+      "vocal_cues_fp16_v3_step_chunk": 0.0718,
+      "silero_v63_onnx_32ms": 0.0701,
+      "silero_v63_onnx_20ms_equiv": 0.0438,
+      "ten_vad_v106_16ms": 0.1053,
+      "ten_vad_v106_20ms_equiv": 0.1316,
+      "speedup_q4_gate_vs_q8_v3_x": 1.45,
+      "speedup_q4q8_gate_vs_q8_v3_x": 1.38,
+      "speedup_q4_gate_vs_silero_onnx_x": 1.91,
+      "speedup_q4q8_gate_vs_silero_onnx_x": 1.82,
+      "speedup_q4_gate_vs_ten_vad_x": 5.75,
+      "speedup_q4q8_gate_vs_ten_vad_x": 5.46
+    },
+    "concurrent_16t_pcore_gate_step": {
+      "q4": {
+        "fastest_pcore_thread_ms_per_20ms": 0.0954,
+        "fastest_pcore_thread_rt_x": 209.6,
+        "median_16t_thread_ms_per_20ms": 0.1027,
+        "median_16t_thread_rt_x": 194.7
+      },
+      "q4q8": {
+        "fastest_pcore_thread_ms_per_20ms": 0.0939,
+        "fastest_pcore_thread_rt_x": 213.0,
+        "median_16t_thread_ms_per_20ms": 0.1006,
+        "median_16t_thread_rt_x": 198.8
+      },
+      "q8": {
+        "fastest_pcore_thread_ms_per_20ms": 0.1021,
+        "fastest_pcore_thread_rt_x": 195.9,
+        "median_16t_thread_ms_per_20ms": 0.1074,
+        "median_16t_thread_rt_x": 186.2
+      },
+      "fp16": {
+        "fastest_pcore_thread_ms_per_20ms": 0.1265,
+        "fastest_pcore_thread_rt_x": 158.1,
+        "median_16t_thread_ms_per_20ms": 0.138,
+        "median_16t_thread_rt_x": 144.9
+      }
+    }
+  },
+  "gate1_5331_unseen_clips_paired_same_seed": {
+    "n_clips": 5331,
+    "paired_same_seed": "PYTHONHASHSEED=0 (all 4 models evaluated on identical clip noise pads)",
+    "elapsed_s": 97.9,
+    "q4_v4": {
+      "vs_non_laughter_cut_silero_64ms_pct": 96.9,
+      "vs_non_laughter_cut_silero_160ms_pct": 97.87,
+      "vs_non_laughter_cut_ten_64ms_pct": 97.96,
+      "music_singing_cut_silero_64ms_pct": 81.18,
+      "music_singing_cut_ten_64ms_pct": 91.62,
+      "crying_sobbing_silero_64ms_pct": 9.52,
+      "non_speech_alert_silero_64ms_pct": 2.0,
+      "clean_speech_400_kept_silero_64ms_pct": 99.75,
+      "clean_speech_400_kept_ten_64ms_pct": 99.75,
+      "clean_speech_delay_median_ms": 32.0,
+      "clean_speech_delay_p95_ms": 288.0,
+      "unseen_openrir_200_kept_silero_64ms_pct": 97.49,
+      "unseen_openrir_8khz_200_kept_silero_64ms_pct": 97.93,
+      "speech_over_music_100_kept_silero_64ms_pct": 99.0,
+      "speech_over_music_100_kept_ten_64ms_pct": 99.0
+    },
+    "q4q8_v4": {
+      "vs_non_laughter_cut_silero_64ms_pct": 96.79,
+      "vs_non_laughter_cut_silero_160ms_pct": 97.8,
+      "vs_non_laughter_cut_ten_64ms_pct": 97.75,
+      "music_singing_cut_silero_64ms_pct": 81.18,
+      "music_singing_cut_ten_64ms_pct": 91.62,
+      "crying_sobbing_silero_64ms_pct": 9.52,
+      "non_speech_alert_silero_64ms_pct": 3.0,
+      "clean_speech_400_kept_silero_64ms_pct": 99.75,
+      "clean_speech_400_kept_ten_64ms_pct": 99.75,
+      "clean_speech_delay_median_ms": 32.0,
+      "clean_speech_delay_p95_ms": 256.0,
+      "unseen_openrir_200_kept_silero_64ms_pct": 98.99,
+      "unseen_openrir_8khz_200_kept_silero_64ms_pct": 98.45,
+      "speech_over_music_100_kept_silero_64ms_pct": 99.0,
+      "speech_over_music_100_kept_ten_64ms_pct": 99.0
+    },
+    "q8_v3": {
+      "vs_non_laughter_cut_silero_64ms_pct": 96.59,
+      "vs_non_laughter_cut_silero_160ms_pct": 97.8,
+      "vs_non_laughter_cut_ten_64ms_pct": 97.64,
+      "music_singing_cut_silero_64ms_pct": 81.18,
+      "music_singing_cut_ten_64ms_pct": 91.62,
+      "crying_sobbing_silero_64ms_pct": 9.52,
+      "non_speech_alert_silero_64ms_pct": 2.0,
+      "clean_speech_400_kept_silero_64ms_pct": 99.75,
+      "clean_speech_400_kept_ten_64ms_pct": 99.75,
+      "clean_speech_delay_median_ms": 32.0,
+      "clean_speech_delay_p95_ms": 256.0,
+      "unseen_openrir_200_kept_silero_64ms_pct": 98.49,
+      "unseen_openrir_8khz_200_kept_silero_64ms_pct": 98.45,
+      "speech_over_music_100_kept_silero_64ms_pct": 99.0,
+      "speech_over_music_100_kept_ten_64ms_pct": 99.0
+    },
+    "fp16_v3": {
+      "vs_non_laughter_cut_silero_64ms_pct": 96.59,
+      "vs_non_laughter_cut_silero_160ms_pct": 97.87,
+      "vs_non_laughter_cut_ten_64ms_pct": 97.64,
+      "music_singing_cut_silero_64ms_pct": 81.18,
+      "music_singing_cut_ten_64ms_pct": 91.62,
+      "crying_sobbing_silero_64ms_pct": 9.52,
+      "non_speech_alert_silero_64ms_pct": 2.0,
+      "clean_speech_400_kept_silero_64ms_pct": 99.75,
+      "clean_speech_400_kept_ten_64ms_pct": 99.75,
+      "clean_speech_delay_median_ms": 32.0,
+      "clean_speech_delay_p95_ms": 256.0,
+      "unseen_openrir_200_kept_silero_64ms_pct": 98.49,
+      "unseen_openrir_8khz_200_kept_silero_64ms_pct": 98.45,
+      "speech_over_music_100_kept_silero_64ms_pct": 99.0,
+      "speech_over_music_100_kept_ten_64ms_pct": 99.0
+    },
+    "q4_v4_vs_same_seed_q8_v3": {
+      "quality_delta_pp_by_slice": {
+        "vs_non_laughter_cut_silero_64ms_pct": 0.31,
+        "vs_non_laughter_cut_silero_160ms_pct": 0.07,
+        "vs_non_laughter_cut_ten_64ms_pct": 0.32,
+        "music_singing_cut_silero_64ms_pct": 0.0,
+        "music_singing_cut_ten_64ms_pct": 0.0,
+        "crying_sobbing_silero_64ms_pct": 0.0,
+        "non_speech_alert_silero_64ms_pct": 0.0,
+        "clean_speech_400_kept_silero_64ms_pct": 0.0,
+        "clean_speech_400_kept_ten_64ms_pct": 0.0,
+        "unseen_openrir_200_kept_silero_64ms_pct": -1.0,
+        "unseen_openrir_8khz_200_kept_silero_64ms_pct": -0.52,
+        "speech_over_music_100_kept_silero_64ms_pct": 0.0,
+        "speech_over_music_100_kept_ten_64ms_pct": 0.0
+      },
+      "delay_delta_ms": {
+        "clean_speech_delay_median_ms": 0.0,
+        "clean_speech_delay_p95_ms": 32.0
+      },
+      "worst_pct_regression_pp": -1.0,
+      "worst_pct_regression_metric": "unseen_openrir_200_kept_silero_64ms_pct",
+      "exceeds_015pp_slices": [
+        "unseen_openrir_200_kept_silero_64ms_pct (-1.00 pp: 97.49 vs 98.49)",
+        "unseen_openrir_8khz_200_kept_silero_64ms_pct (-0.52 pp: 97.93 vs 98.45)"
+      ],
+      "passes_strict_015pp_all_slices": false
+    },
+    "q4_v4_vs_same_seed_fp16_v3": {
+      "quality_delta_pp_by_slice": {
+        "vs_non_laughter_cut_silero_64ms_pct": 0.31,
+        "vs_non_laughter_cut_silero_160ms_pct": 0.0,
+        "vs_non_laughter_cut_ten_64ms_pct": 0.32,
+        "music_singing_cut_silero_64ms_pct": 0.0,
+        "music_singing_cut_ten_64ms_pct": 0.0,
+        "crying_sobbing_silero_64ms_pct": 0.0,
+        "non_speech_alert_silero_64ms_pct": 0.0,
+        "clean_speech_400_kept_silero_64ms_pct": 0.0,
+        "clean_speech_400_kept_ten_64ms_pct": 0.0,
+        "unseen_openrir_200_kept_silero_64ms_pct": -1.0,
+        "unseen_openrir_8khz_200_kept_silero_64ms_pct": -0.52,
+        "speech_over_music_100_kept_silero_64ms_pct": 0.0,
+        "speech_over_music_100_kept_ten_64ms_pct": 0.0
+      },
+      "delay_delta_ms": {
+        "clean_speech_delay_median_ms": 0.0,
+        "clean_speech_delay_p95_ms": 32.0
+      },
+      "worst_pct_regression_pp": -1.0,
+      "worst_pct_regression_metric": "unseen_openrir_200_kept_silero_64ms_pct",
+      "exceeds_015pp_slices": [
+        "unseen_openrir_200_kept_silero_64ms_pct (-1.00 pp: 97.49 vs 98.49)",
+        "unseen_openrir_8khz_200_kept_silero_64ms_pct (-0.52 pp: 97.93 vs 98.45)"
+      ],
+      "passes_strict_015pp_all_slices": false
+    },
+    "q4q8_v4_vs_same_seed_q8_v3": {
+      "quality_delta_pp_by_slice": {
+        "vs_non_laughter_cut_silero_64ms_pct": 0.2,
+        "vs_non_laughter_cut_silero_160ms_pct": 0.0,
+        "vs_non_laughter_cut_ten_64ms_pct": 0.11,
+        "music_singing_cut_silero_64ms_pct": 0.0,
+        "music_singing_cut_ten_64ms_pct": 0.0,
+        "crying_sobbing_silero_64ms_pct": 0.0,
+        "non_speech_alert_silero_64ms_pct": -1.0,
+        "clean_speech_400_kept_silero_64ms_pct": 0.0,
+        "clean_speech_400_kept_ten_64ms_pct": 0.0,
+        "unseen_openrir_200_kept_silero_64ms_pct": 0.5,
+        "unseen_openrir_8khz_200_kept_silero_64ms_pct": 0.0,
+        "speech_over_music_100_kept_silero_64ms_pct": 0.0,
+        "speech_over_music_100_kept_ten_64ms_pct": 0.0
+      },
+      "delay_delta_ms": {
+        "clean_speech_delay_median_ms": 0.0,
+        "clean_speech_delay_p95_ms": 0.0
+      },
+      "worst_pct_regression_pp": -1.0,
+      "worst_pct_regression_metric": "non_speech_alert_silero_64ms_pct",
+      "exceeds_015pp_slices": [
+        "non_speech_alert_silero_64ms_pct (-1.00 pp: 3.0 vs 2.0)"
+      ],
+      "passes_strict_015pp_all_slices": false
+    },
+    "q4q8_v4_vs_same_seed_fp16_v3": {
+      "quality_delta_pp_by_slice": {
+        "vs_non_laughter_cut_silero_64ms_pct": 0.2,
+        "vs_non_laughter_cut_silero_160ms_pct": -0.07,
+        "vs_non_laughter_cut_ten_64ms_pct": 0.11,
+        "music_singing_cut_silero_64ms_pct": 0.0,
+        "music_singing_cut_ten_64ms_pct": 0.0,
+        "crying_sobbing_silero_64ms_pct": 0.0,
+        "non_speech_alert_silero_64ms_pct": -1.0,
+        "clean_speech_400_kept_silero_64ms_pct": 0.0,
+        "clean_speech_400_kept_ten_64ms_pct": 0.0,
+        "unseen_openrir_200_kept_silero_64ms_pct": 0.5,
+        "unseen_openrir_8khz_200_kept_silero_64ms_pct": 0.0,
+        "speech_over_music_100_kept_silero_64ms_pct": 0.0,
+        "speech_over_music_100_kept_ten_64ms_pct": 0.0
+      },
+      "delay_delta_ms": {
+        "clean_speech_delay_median_ms": 0.0,
+        "clean_speech_delay_p95_ms": 0.0
+      },
+      "worst_pct_regression_pp": -1.0,
+      "worst_pct_regression_metric": "non_speech_alert_silero_64ms_pct",
+      "exceeds_015pp_slices": [
+        "non_speech_alert_silero_64ms_pct (-1.00 pp: 3.0 vs 2.0)"
+      ],
+      "passes_strict_015pp_all_slices": false
+    }
+  },
+  "companion_receipts": {
+    "workerd_edge_bench": "bench/workerd_edge_bench.json",
+    "concurrent_1000_calls_q4": "bench/concurrent_1000_calls_q4.json",
+    "bargein_torture_bench": "bench/bargein_torture_bench.json",
+    "workerd_q4_memory_mib": 1.063,
+    "workerd_q4_heap_delta_bytes": 0,
+    "workerd_q4_wall_median_ms": 0.073,
+    "workerd_q4_internal_median_ms": 0.072,
+    "workerd_node_globals_absent": true,
+    "concurrent_1000_active_delta_phys_mib": 19.125,
+    "concurrent_1000_p99_ms": 0.4103,
+    "concurrent_1000_p99_9_ms": 0.6073,
+    "concurrent_1000_max_ms": 0.856,
+    "concurrent_1000_under_20_mib_pass": true,
+    "bargein_torture_total_scenarios": 440,
+    "bargein_torture_strictly_causal": true
+  }
+}

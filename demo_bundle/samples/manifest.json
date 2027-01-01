@@ -7,9 +7,9 @@
     "sources": [
       "1272-135031-0016",
       "1272-135031-0021",
-      "vs_test_f1242_1959_cough"
+      "fsd_401334_cough"
     ],
-    "attribution": "Speech: LibriSpeech (CC-BY-4.0); Vocalizations: VocalSound test split (CC-BY-SA-4.0)",
+    "attribution": "Speech: LibriSpeech (CC-BY-4.0); Vocalizations: FSD50K (CC0-1.0)",
     "ground_truth_segments": [
       {
         "kind": "speech",
@@ -30,25 +30,25 @@
     "detected_events_int8": [
       {
         "label": "cough",
-        "start_s": 3.12,
-        "end_s": 4.68,
-        "confidence": 0.9472
+        "start_s": 3.62,
+        "end_s": 4.66,
+        "confidence": 0.937
       }
     ],
-    "silero_vad_max_prob": 0.9998
+    "silero_vad_max_prob": 0.9999
   },
   {
     "file": "02_dialogue_laughter_sigh.wav",
     "title": "Speech + Laughter + Sigh",
     "sample_rate": 16000,
-    "duration_s": 9.65,
+    "duration_s": 9.6,
     "sources": [
       "1272-135031-0007",
       "1272-135031-0006",
-      "vs_test_m2178_1141_laughter",
-      "vs_test_f1974_3124_sigh"
+      "fsd_380100_laughter",
+      "fsd_377736_sigh"
     ],
-    "attribution": "Speech: LibriSpeech (CC-BY-4.0); Vocalizations: VocalSound test split (CC-BY-SA-4.0)",
+    "attribution": "Speech: LibriSpeech (CC-BY-4.0); Vocalizations: FSD50K (CC0-1.0)",
     "ground_truth_segments": [
       {
         "kind": "speech",
@@ -62,33 +62,33 @@
       },
       {
         "kind": "sigh",
-        "start_s": 5.1,
-        "end_s": 6.9
+        "start_s": 5.05,
+        "end_s": 6.85
       },
       {
         "kind": "speech",
-        "start_s": 7.3,
-        "end_s": 9.3
+        "start_s": 7.25,
+        "end_s": 9.25
       }
     ],
     "detected_events_int8": [
       {
         "label": "laughter",
-        "start_s": 2.86,
-        "end_s": 4.72,
-        "confidence": 0.9507
+        "start_s": 3.08,
+        "end_s": 4.66,
+        "confidence": 0.9699
       },
       {
-        "label": "cough",
-        "start_s": 5.76,
-        "end_s": 5.86,
-        "confidence": 0.3057
+        "label": "breathing",
+        "start_s": 5.66,
+        "end_s": 5.76,
+        "confidence": 0.6936
       },
       {
         "label": "sigh",
-        "start_s": 5.92,
-        "end_s": 6.9,
-        "confidence": 0.9356
+        "start_s": 5.76,
+        "end_s": 6.6,
+        "confidence": 0.8784
       }
     ],
     "silero_vad_max_prob": 0.9998
@@ -97,14 +97,14 @@
     "file": "03_dialogue_throat_sneeze.wav",
     "title": "Speech + Throat Clear + Sneeze",
     "sample_rate": 16000,
-    "duration_s": 8.365,
+    "duration_s": 8.4,
     "sources": [
       "1272-135031-0011",
       "1272-141231-0017",
-      "vs_test_f2172_2625_throat_clearing",
-      "vs_test_m0957_842_sneeze"
+      "fsd_219768_throat_clearing",
+      "fsd_370761_sneeze"
     ],
-    "attribution": "Speech: LibriSpeech (CC-BY-4.0); Vocalizations: VocalSound test split (CC-BY-SA-4.0)",
+    "attribution": "Speech: LibriSpeech (CC-BY-4.0); Vocalizations: FSD50K (CC0-1.0)",
     "ground_truth_segments": [
       {
         "kind": "speech",
@@ -118,21 +118,33 @@
       },
       {
         "kind": "sneeze",
-        "start_s": 5.0,
-        "end_s": 5.615
+        "start_s": 4.95,
+        "end_s": 5.65
       },
       {
         "kind": "speech",
-        "start_s": 6.015,
-        "end_s": 8.015
+        "start_s": 6.05,
+        "end_s": 8.05
       }
     ],
     "detected_events_int8": [
       {
         "label": "throat_clearing",
-        "start_s": 3.02,
+        "start_s": 3.48,
         "end_s": 4.6,
-        "confidence": 0.9437
+        "confidence": 0.9428
+      },
+      {
+        "label": "sigh",
+        "start_s": 5.04,
+        "end_s": 5.38,
+        "confidence": 0.4241
+      },
+      {
+        "label": "sneeze",
+        "start_s": 5.42,
+        "end_s": 5.76,
+        "confidence": 0.9472
       }
     ],
     "silero_vad_max_prob": 0.9999
@@ -141,14 +153,14 @@
     "file": "04_dialogue_sniff_cough.wav",
     "title": "Speech + Sniff + Cough",
     "sample_rate": 16000,
-    "duration_s": 9.305,
+    "duration_s": 8.695,
     "sources": [
       "1272-135031-0022",
       "1272-135031-0016",
-      "vs_test_m0895_410_sniff",
-      "vs_test_f1242_1959_cough"
+      "fsd_346681_sniff",
+      "fsd_401334_cough"
     ],
-    "attribution": "Speech: LibriSpeech (CC-BY-4.0); Vocalizations: VocalSound test split (CC-BY-SA-4.0)",
+    "attribution": "Speech: LibriSpeech (CC-BY-4.0); Vocalizations: FSD50K (CC0-1.0)",
     "ground_truth_segments": [
       {
         "kind": "speech",
@@ -158,40 +170,40 @@
       {
         "kind": "sniff",
         "start_s": 2.75,
-        "end_s": 4.55
+        "end_s": 3.99
       },
       {
         "kind": "cough",
-        "start_s": 5.0,
-        "end_s": 6.555
+        "start_s": 4.39,
+        "end_s": 5.945
       },
       {
         "kind": "speech",
-        "start_s": 6.955,
-        "end_s": 8.955
+        "start_s": 6.345,
+        "end_s": 8.345
       }
     ],
     "detected_events_int8": [
       {
-        "label": "cough",
-        "start_s": 2.78,
-        "end_s": 2.9,
-        "confidence": 0.3607
+        "label": "music_singing",
+        "start_s": 0.34,
+        "end_s": 0.94,
+        "confidence": 0.5317
       },
       {
         "label": "sniff",
-        "start_s": 3.08,
-        "end_s": 4.54,
-        "confidence": 0.9135
+        "start_s": 3.2,
+        "end_s": 3.86,
+        "confidence": 0.8764
       },
       {
         "label": "cough",
-        "start_s": 5.04,
-        "end_s": 6.6,
-        "confidence": 0.9484
+        "start_s": 4.86,
+        "end_s": 5.72,
+        "confidence": 0.9132
       }
     ],
-    "silero_vad_max_prob": 0.9998
+    "silero_vad_max_prob": 0.9997
   },
   {
     "file": "05_clean_speech_control.wav",
