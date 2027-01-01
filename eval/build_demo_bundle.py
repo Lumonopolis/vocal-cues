@@ -234,9 +234,9 @@ def main() -> None:
         (ROOT / "bench" / "local_onnx_parity_and_speed.json").write_text(json.dumps(speed, indent=2) + "\n", encoding="utf-8")
         (BUNDLE / "local_onnx_parity_and_speed.json").write_text(json.dumps(speed, indent=2) + "\n", encoding="utf-8")
 
-    # 3. Copy verified benchmark & license audit JSONs
+    # 3. Copy verified benchmark JSONs
     shutil.copy2(eval_path, BUNDLE / "gate1_v02_int8_rivals.json")
-    for jf in ("baseline_ruler.json", "license_audit.json", "eval_v02_results.json"):
+    for jf in ("baseline_ruler.json", "eval_v02_results.json"):
         src_j = ROOT / "bench" / jf
         if src_j.exists():
             shutil.copy2(src_j, BUNDLE / jf)

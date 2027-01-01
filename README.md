@@ -6,7 +6,7 @@
 
 *Click to watch and listen to the [30-second Pipecat staged-call comparison](https://lumonopolis.github.io/vocal-cues/showcase/) (with English captions), or test live in the [zero-ORT browser playground](https://lumonopolis.github.io/vocal-cues/).*
 
-Voice-activity detectors like Silero VAD and TEN-VAD fire false barge-ins whenever someone coughs, clears their throat, cries, or sits near a barking dog, a guitar, or a song playing in the room. **vocal-cues** is a 2.4 MiB causal streaming ONNX gate that runs in 0.20 ms per 20 ms frame on one CPU core and sits beside Silero VAD or TEN-VAD in Pipecat, LiveKit Agents, and browser WebRTC pipelines.
+Voice-activity detectors like Silero VAD and TEN-VAD fire false barge-ins and trigger Whisper hallucinations whenever someone coughs, clears their throat, laughs, cries, or sits near a barking dog, a guitar, or a song playing in the room. **vocal-cues** is a zero-ORT native C99 (`.vcbin`) and 2.4 MiB ONNX causal streaming gate that runs in 0.055 ms per 20 ms frame (native C99) / 0.20 ms (INT8 ONNX) on one CPU core across Pipecat, LiveKit Agents, `sherpa-onnx`, `faster-whisper` / `whisper.cpp`, and browser WebRTC pipelines.
 
 Version 0.2.0 cuts the INT8 checkpoint nearly in half (4.3 MiB down to 2.4 MiB), runs 2.6× faster, and expands from seven vocal cues to ten (`laughter`, `sigh`, `cough`, `throat_clearing`, `sneeze`, `sniff`, `breathing`, `music_singing`, `crying_sobbing`, `non_speech_alert`) alongside a `speech_present` head. Because `speech_present` tracks whether someone is actually talking, the gate blocks music, singing, and barking dogs on their own while still letting a person interrupt cleanly when they talk over background music or inside a reverberant room.
 
@@ -66,6 +66,30 @@ Run the bundled CPU example (no API keys required):
 ```bash
 pip install "vocal-cues>=0.2.0" "pipecat-ai[silero]"
 python examples/pipecat_barge_in_example.py
+```
+
+**`sherpa-onnx`** (`VoiceActivityDetector` decorator — runnable example in [examples/sherpa_onnx_asr_guard_example.py](examples/sherpa_onnx_asr_guard_example.py)):
+
+```python
+import sherpa_onnx
+from vocal_cues.integrations.sherpa_onnx import VocalCuesSherpaVAD
+
+cfg = sherpa_onnx.VadModelConfig()
+cfg.silero_vad.model = "silero_vad.onnx"
+vad = VocalCuesSherpaVAD.from_config(cfg)  # drops coughs, laughter, singing, alerts before ASR
+```
+
+**`faster-whisper` / `whisper.cpp`** (`VocalCuesWhisperFilter` & `filter_speech_timestamps` — runnable example in [examples/faster_whisper_guard_example.py](examples/faster_whisper_guard_example.py)):
+
+```python
+from faster_whisper import WhisperModel
+from vocal_cues.integrations.faster_whisper import VocalCuesWhisperFilter, filter_speech_timestamps
+
+guard = VocalCuesWhisperFilter()  # zero-ORT native C99 by default
+segments, info = guard.transcribe(WhisperModel("base.en"), "audio.wav", vad_filter=True)
+# Or filter faster-whisper get_speech_timestamps() dicts directly and convert for BatchedInferencePipeline:
+kept_ts = filter_speech_timestamps(audio_16k, speech_timestamps, filter=guard)
+batched_clips = guard.to_clip_timestamps(kept_ts, input_units="samples", output_format="batched")
 ```
 
 **Browser / WebRTC** (`packages/vocal-cues-web`, install via `npm install vocal-cues-web`):

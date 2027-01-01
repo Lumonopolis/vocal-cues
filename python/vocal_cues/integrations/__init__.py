@@ -7,11 +7,14 @@ from pathlib import Path
 from typing import Any
 
 from vocal_cues.integrations._audio import pcm_to_float32_16k, pcm_to_native_16k
-from vocal_cues.integrations._backend import BackendMode, create_companion_gate, resolve_companion_backend
+from vocal_cues.integrations._backend import (
+    BackendMode,
+    create_companion_gate,
+    resolve_companion_backend,
+)
 from vocal_cues.taxonomy import (
     CLASSES,
     DEFAULT_GATE_SUPPRESS_CLASSES,
-    DEFAULT_GATE_THRESHOLD,
     DEFAULT_SPEECH_CONFIRM_THRESHOLD,
     DEFAULT_SPEECH_OVERRIDE_CLASSES,
     DEFAULT_SPEECH_OVERRIDE_THRESHOLD,
@@ -110,6 +113,18 @@ def __getattr__(name: str):
         from vocal_cues.integrations import pipecat as _pc
 
         return getattr(_pc, name)
+    if name in {"SherpaSpeechSegment", "VocalCuesSherpaVAD"}:
+        from vocal_cues.integrations import sherpa_onnx as _so
+
+        return getattr(_so, name)
+    if name in {"VocalCuesWhisperFilter", "WhisperFilterResult", "filter_speech_timestamps"}:
+        from vocal_cues.integrations import faster_whisper as _fw
+
+        return getattr(_fw, name)
+    if name in {"SegmentDecision", "VocalCuesSegmentFilter"}:
+        from vocal_cues.integrations import _asr_filter as _af
+
+        return getattr(_af, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
@@ -117,12 +132,19 @@ __all__ = [
     "BargeInDecision",
     "FireRedGateFrame",
     "FireRedVadSession",
+    "SegmentDecision",
+    "SherpaSpeechSegment",
     "VocalCuesBargeInProcessor",
     "VocalCuesFireRedVAD",
+    "VocalCuesSegmentFilter",
+    "VocalCuesSherpaVAD",
     "VocalCuesVAD",
     "VocalCuesVADAnalyzer",
     "VocalCuesVADStream",
+    "VocalCuesWhisperFilter",
     "VoiceAgentBargeInFilter",
+    "WhisperFilterResult",
+    "filter_speech_timestamps",
     "pcm_to_float32_16k",
     "pcm_to_native_16k",
 ]

@@ -1,0 +1,244 @@
+{
+  "env": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.12.12",
+    "whisper_cli": "/opt/homebrew/bin/whisper-cli",
+    "whisper_model": "ggml-base.en.bin",
+    "whisper_flags": "-ng -t 2 -bs 1 -bo 1",
+    "vocal_cues_model": "vocal_cues_v02_q8.vcbin",
+    "vocal_cues_backend": "native",
+    "omp_num_threads": "2",
+    "openblas_num_threads": "2",
+    "seed": 2027
+  },
+  "dataset_summary": {
+    "total_clips": 260,
+    "non_speech_clips": 160,
+    "clean_speech_clips": 50,
+    "reverb_speech_clips": 50,
+    "eval_only_separation": "VocalSound test (CC-BY-SA-4.0, eval-only) + FSD50K eval (CC0/CC-BY, eval-only) + LibriSpeech test-clean (CC-BY-4.0) + OpenRIR-CCBY test (CC-BY-4.0/MIT); zero eval audio redistributed in repo."
+  },
+  "non_speech_hallucinations": {
+    "silero_triggered_clips": 67,
+    "guarded_passed_clips": 4,
+    "segment_reduction_pct": 92.77,
+    "silero_segments": 83,
+    "guarded_segments": 6,
+    "silero_non_blank_hallucinations": 60,
+    "guarded_non_blank_hallucinations": 4,
+    "non_blank_hallucination_reduction_pct": 93.33,
+    "silero_lexical_hallucinations": 15,
+    "guarded_lexical_hallucinations": 4,
+    "lexical_hallucination_reduction_pct": 73.33,
+    "silero_hallucinated_words": 172,
+    "guarded_hallucinated_words": 58,
+    "hallucinated_word_reduction_pct": 66.28,
+    "silero_wasted_decode_ms": 194708.6,
+    "guarded_wasted_decode_ms": 17271.8,
+    "wasted_decode_time_reduction_pct": 91.13,
+    "by_category": {
+      "cough": {
+        "clips": 30,
+        "silero_triggered_clips": 6,
+        "guarded_passed_clips": 0,
+        "silero_hallucinations": 6,
+        "guarded_hallucinations": 0,
+        "silero_lexical_hallucinations": 1,
+        "guarded_lexical_hallucinations": 0,
+        "silero_hallucinated_words": 1,
+        "guarded_hallucinated_words": 0
+      },
+      "laughter": {
+        "clips": 30,
+        "silero_triggered_clips": 24,
+        "guarded_passed_clips": 1,
+        "silero_hallucinations": 24,
+        "guarded_hallucinations": 1,
+        "silero_lexical_hallucinations": 1,
+        "guarded_lexical_hallucinations": 1,
+        "silero_hallucinated_words": 1,
+        "guarded_hallucinated_words": 1
+      },
+      "throat_clearing": {
+        "clips": 30,
+        "silero_triggered_clips": 19,
+        "guarded_passed_clips": 0,
+        "silero_hallucinations": 14,
+        "guarded_hallucinations": 0,
+        "silero_lexical_hallucinations": 0,
+        "guarded_lexical_hallucinations": 0,
+        "silero_hallucinated_words": 0,
+        "guarded_hallucinated_words": 0
+      },
+      "singing": {
+        "clips": 30,
+        "silero_triggered_clips": 17,
+        "guarded_passed_clips": 3,
+        "silero_hallucinations": 16,
+        "guarded_hallucinations": 3,
+        "silero_lexical_hallucinations": 13,
+        "guarded_lexical_hallucinations": 3,
+        "silero_hallucinated_words": 170,
+        "guarded_hallucinated_words": 57
+      },
+      "dog_bark": {
+        "clips": 20,
+        "silero_triggered_clips": 0,
+        "guarded_passed_clips": 0,
+        "silero_hallucinations": 0,
+        "guarded_hallucinations": 0,
+        "silero_lexical_hallucinations": 0,
+        "guarded_lexical_hallucinations": 0,
+        "silero_hallucinated_words": 0,
+        "guarded_hallucinated_words": 0
+      },
+      "alarm_alert": {
+        "clips": 20,
+        "silero_triggered_clips": 1,
+        "guarded_passed_clips": 0,
+        "silero_hallucinations": 0,
+        "guarded_hallucinations": 0,
+        "silero_lexical_hallucinations": 0,
+        "guarded_lexical_hallucinations": 0,
+        "silero_hallucinated_words": 0,
+        "guarded_hallucinated_words": 0
+      }
+    },
+    "blocked_hallucination_examples": [
+      {
+        "category": "cough",
+        "id": "f1309_0_cough",
+        "silero_whisper_text": "[laughs]",
+        "guarded_whisper_text": "(dropped)"
+      },
+      {
+        "category": "cough",
+        "id": "f2022_0_cough",
+        "silero_whisper_text": "Come.",
+        "guarded_whisper_text": "(dropped)"
+      },
+      {
+        "category": "cough",
+        "id": "f0167_0_cough",
+        "silero_whisper_text": "(laughing)",
+        "guarded_whisper_text": "(dropped)"
+      },
+      {
+        "category": "cough",
+        "id": "m1845_0_cough",
+        "silero_whisper_text": "(coughing)",
+        "guarded_whisper_text": "(dropped)"
+      },
+      {
+        "category": "cough",
+        "id": "m2418_0_cough",
+        "silero_whisper_text": "*cough*",
+        "guarded_whisper_text": "(dropped)"
+      },
+      {
+        "category": "cough",
+        "id": "m2917_0_cough",
+        "silero_whisper_text": "[coughing]",
+        "guarded_whisper_text": "(dropped)"
+      },
+      {
+        "category": "laughter",
+        "id": "f1349_0_laughter",
+        "silero_whisper_text": "(laughing)",
+        "guarded_whisper_text": "(dropped)"
+      },
+      {
+        "category": "laughter",
+        "id": "m0874_0_laughter",
+        "silero_whisper_text": "(laughs)",
+        "guarded_whisper_text": "(dropped)"
+      },
+      {
+        "category": "laughter",
+        "id": "m0595_1_laughter",
+        "silero_whisper_text": "(laughing)",
+        "guarded_whisper_text": "(dropped)"
+      },
+      {
+        "category": "laughter",
+        "id": "m2517_0_laughter",
+        "silero_whisper_text": "[laughs]",
+        "guarded_whisper_text": "(dropped)"
+      },
+      {
+        "category": "laughter",
+        "id": "f2215_0_laughter",
+        "silero_whisper_text": "(laughs)",
+        "guarded_whisper_text": "(dropped)"
+      },
+      {
+        "category": "laughter",
+        "id": "m2743_0_laughter",
+        "silero_whisper_text": "(laughing)",
+        "guarded_whisper_text": "(dropped)"
+      }
+    ]
+  },
+  "speech_wer": {
+    "clean_librispeech_test_clean": {
+      "silero_only": {
+        "utterances": 50,
+        "dropped_utterances": 0,
+        "ref_words": 658,
+        "word_errors": 48,
+        "wer_pct": 7.295
+      },
+      "silero_plus_vocal_cues": {
+        "utterances": 50,
+        "dropped_utterances": 0,
+        "ref_words": 658,
+        "word_errors": 48,
+        "wer_pct": 7.295
+      },
+      "abs_wer_delta_pct": 0.0,
+      "silero_segments": 65,
+      "guarded_segments": 64,
+      "silero_decode_ms": 169034.8,
+      "guarded_decode_ms": 95026.6
+    },
+    "reverb_openrir_ccby_test": {
+      "silero_only": {
+        "utterances": 50,
+        "dropped_utterances": 2,
+        "ref_words": 624,
+        "word_errors": 183,
+        "wer_pct": 29.327
+      },
+      "silero_plus_vocal_cues": {
+        "utterances": 50,
+        "dropped_utterances": 5,
+        "ref_words": 624,
+        "word_errors": 205,
+        "wer_pct": 32.853
+      },
+      "abs_wer_delta_pct": 3.526,
+      "silero_segments": 70,
+      "guarded_segments": 62,
+      "silero_decode_ms": 102876.2,
+      "guarded_decode_ms": 111886.8
+    },
+    "combined_speech_100": {
+      "ref_words": 1282,
+      "silero_only_wer_pct": 18.019,
+      "silero_plus_vocal_cues_wer_pct": 19.735,
+      "abs_wer_delta_pct": 1.716
+    }
+  },
+  "cpu_overhead": {
+    "vocal_cues_total_filter_ms": 1434.74,
+    "whisper_baseline_total_ms": 466619.7,
+    "whisper_guarded_total_ms": 224185.2,
+    "filter_overhead_vs_guarded_asr_pct": 0.64,
+    "filter_overhead_vs_baseline_asr_pct": 0.307,
+    "net_wall_time_saved_ms": 240999.8
+  },
+  "adapter_parity": {
+    "sherpa_onnx_vs_faster_whisper_filter_exact_match": true
+  }
+}

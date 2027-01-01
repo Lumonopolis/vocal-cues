@@ -48,7 +48,7 @@ def _resample_stdlib(xs: array.array, sample_rate: int, num_channels: int) -> ar
             return array.array("f")
         inv_f = 1.0 / factor
         return array.array("f", (sum(xs[i * factor : (i + 1) * factor]) * inv_f for i in range(m)))
-    out_len = max(1, int(round(n * (SAMPLE_RATE / float(sr)))))
+    out_len = max(1, round(n * (SAMPLE_RATE / float(sr))))
     if n == 1:
         return array.array("f", [xs[0]] * out_len)
     scale = (n - 1) / float(max(1, out_len - 1))
@@ -64,7 +64,7 @@ def _resample_stdlib(xs: array.array, sample_rate: int, num_channels: int) -> ar
 
 def _memview_little_or_native_fmt(mv: memoryview) -> str | None:
     fmt = mv.format or "B"
-    if fmt.startswith(">") or fmt.startswith("!"):
+    if fmt.startswith((">", "!")):
         return None
     return fmt.lstrip("<=@")
 
@@ -96,9 +96,12 @@ def pcm_to_native_16k(
             return pcm, len(pcm)
         if hasattr(pcm, "ndim") and hasattr(pcm, "dtype") and hasattr(pcm, "size"):
             dt_str = str(pcm.dtype)
-            if pcm.ndim == 1 and dt_str in ("float32", "int16", "float64"):
-                if getattr(getattr(pcm, "flags", None), "c_contiguous", False):
-                    return pcm, int(pcm.size)
+            if (
+                pcm.ndim == 1
+                and dt_str in ("float32", "int16", "float64")
+                and getattr(getattr(pcm, "flags", None), "c_contiguous", False)
+            ):
+                return pcm, int(pcm.size)
 
     try:
         arr = pcm_to_float32_16k(pcm, sample_rate=sr, num_channels=ch)
@@ -164,13 +167,15 @@ def pcm_to_float32_16k(
     import numpy as np
 
     if isinstance(pcm, (bytes, bytearray)):
-        raw = np.frombuffer(pcm, dtype="<i2")
+        n_even = (len(pcm) // 2) * 2
+        raw = np.frombuffer(pcm[:n_even], dtype="<i2")
         x = raw.astype(np.float32) * (1.0 / 32768.0)
     elif isinstance(pcm, memoryview):
         fmt = (pcm.format or "B").lstrip("<=>!@")
         if fmt in ("B", "b", "c"):
             b = pcm if pcm.c_contiguous else pcm.tobytes()
-            x = np.frombuffer(b, dtype="<i2").astype(np.float32) * (1.0 / 32768.0)
+            n_even = (len(b) // 2) * 2
+            x = np.frombuffer(b[:n_even], dtype="<i2").astype(np.float32) * (1.0 / 32768.0)
         elif fmt == "h":
             x = np.asarray(pcm, dtype=np.float32) * (1.0 / 32768.0)
         else:
@@ -204,7 +209,7 @@ def pcm_to_float32_16k(
             return np.zeros(0, dtype=np.float32)
         return x[:n].reshape(-1, factor).mean(axis=1, dtype=np.float32)
 
-    out_len = max(1, int(round(x.size * (SAMPLE_RATE / float(sr)))))
+    out_len = max(1, round(x.size * (SAMPLE_RATE / float(sr))))
     if x.size == 1:
         return np.full(out_len, float(x[0]), dtype=np.float32)
     pos = np.linspace(0.0, x.size - 1, out_len, dtype=np.float32)

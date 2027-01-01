@@ -162,3 +162,14 @@ DEFAULT_THRESHOLDS: dict[str, float] = {
     "crying_sobbing": 0.4,
     "non_speech_alert": 0.4,
 }
+
+# Segment-level ASR guard defaults (calibrated strictly on val/dev splits).
+# Unlike conversational barge-in (which allows laughter by default), standalone ASR
+# guards suppress all 10 non-speech classes including laughter unless overridden.
+DEFAULT_ASR_SUPPRESS_CLASSES: tuple[str, ...] = CLASSES
+DEFAULT_ASR_SPEECH_THRESHOLD: float = 0.55
+DEFAULT_ASR_CUE_THRESHOLD: float = 0.25
+DEFAULT_ASR_SPEECH_OVERRIDE_THRESHOLD: float = 0.82
+DEFAULT_ASR_MIN_SPEECH_FRAMES: int = 3
+DEFAULT_ASR_MIN_SPEECH_RATIO: float = 0.10
+DEFAULT_ASR_STRONG_SPEECH_FRAMES: int = 10

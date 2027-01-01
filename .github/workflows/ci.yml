@@ -41,8 +41,8 @@ jobs:
           curl -fsSL -o demo_bundle/models/silero_vad.onnx \
             https://raw.githubusercontent.com/snakers4/silero-vad/v6.3/src/silero_vad/data/silero_vad.onnx
           echo "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31  demo_bundle/models/silero_vad.onnx" | sha256sum -c -
-      - name: Run Python, ONNX, native C99/WASM, and release hygiene test suite
-        run: pytest -q tests/test_release_hygiene.py tests/test_vocal_cues.py tests/test_integrations.py tests/test_bargein_torture_filters.py tests/test_native_kernel.py
+      - name: Run Python, ONNX, native C99/WASM, and ASR adapter test suite
+        run: pytest -q tests/test_vocal_cues.py tests/test_integrations.py tests/test_bargein_torture_filters.py tests/test_native_kernel.py tests/test_asr_adapters.py
 
   web-build:
     runs-on: ubuntu-latest

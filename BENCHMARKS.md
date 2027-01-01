@@ -5,7 +5,7 @@ Deterministic zero-leakage evaluation log for `vocal-cues`. Every model checkpoi
 ## 1. Zero-Leakage Data & Commercial-Safe Provenance
 
 - **VocalSound (`CC-BY-SA-4.0`):** Official speaker-disjoint splits (`train = 15,531`, `val = 1,855`, `test = 3,591`).
-- **FSD50K (`CC0-1.0` + `CC-BY-3.0/4.0` only; `bench/license_audit.json`):** Per-clip license whitelist drops all `6,041` `CC-BY-NC-3.0` and `1,777` `Sampling+ 1.0` clips (`15.3%` dropped), keeping `31,566` train, `3,090` val, and `8,403` eval clips (`0` uploader overlap). All non-speech evaluation categories additionally exclude clips carrying any `Speech` subclass co-label.
+- **FSD50K (`CC0-1.0` + `CC-BY-3.0/4.0` only):** Per-clip license whitelist drops all `6,041` `CC-BY-NC-3.0` and `1,777` `Sampling+ 1.0` clips (`15.3%` dropped), keeping `31,566` train, `3,090` val, and `8,403` eval clips (`0` uploader overlap). All non-speech evaluation categories additionally exclude clips carrying any `Speech` subclass co-label.
 - **MUSAN Music (`CC-BY-4.0`):** Disjoint `train = 2,166` (`544` vocal, `1,622` instrumental), `val = 199`, and `test = 100` (`50` vocal, `50` instrumental).
 - **Speech Controls (`CC-BY-4.0`):** `LibriSpeech` (`train = 7,500` excluding all eval speakers, `val = 1,600`, `test = 1,600` across `25/40` `test-clean` speakers) and `AMI` (`train = 4,500` excluding eval meetings, `val = 1,000`, `test = 1,500` — note: `ami/manifest_test.json` draws all `1,500` close-mic IHM clips from a single 4-speaker test room `EN2002a/b/c`; all 4 unseen AMI test rooms `EN2002/ES2004/IS1009/TS3003` and 4 unseen `ICSI` meetings are evaluated separately in Sec. 10).
 - **OpenRIR-CCBY (`CC-BY-4.0` / `MIT`, `0` MIT IR Survey clips):** Room-disjoint splits (`train = 1,052` RIRs / `66` rooms, `val = 195` RIRs / `15` rooms, `test = 247` RIRs / `22` unseen rooms; `0` room overlap).
@@ -310,3 +310,38 @@ Benchmarked on macOS ARM64 (`M4 Max`) CPU using `Trelis`'s shipped `105.45 MiB` 
 | `gate1_v02_int8_rivals.json` | `5,331` | `4,831` | `500` | `9.4%` | `fsd_crying_sobbing` (`n=21`): Silero `9.52%` `[2.65%, 28.91%]`, TEN `23.81%` `[10.63%, 45.09%]`; `doorbell` (`n=24`): `0.0%` `[0.0%, 13.80%]`; `AMI IHM` manifest = `1` room (`EN2002`, `4` spk); `LS test_clean` = `25/40` spk. |
 | `bargein_torture_bench.json` (`v1`) & `v1_1` | `440` | `80` | `360` | **`81.8%`** | `turn_taking_latency_clean` (`n=40`) is `100%` AMI IHM `EN2002`; `nonlaughter_bursts_suppress` and `laughter_preserved_control` have `n=20`; `v1.1` fixes `throat_clearing` (`599` clips). |
 | `firered_companion_bench.json` | `1,290` | `930` | `360` | `27.9%` | `slice_crying` (`n=25`): FireRed+Q8 `16.0%` `[6.40%, 34.65%]`. |
+
+## 11. End-to-End Local ASR Guard Benchmark: `sherpa-onnx` + `whisper.cpp` Hallucinations & WER (`bench/eval_asr_hallucination_wer.json`)
+
+CPU-only end-to-end ASR benchmark (`nice -n 10`, `OMP_NUM_THREADS=2`, `OPENBLAS_NUM_THREADS=2`, GPU disabled via `whisper-cli -ng -t 2 -bs 1 -bo 1`) pairing live `sherpa-onnx` Silero VAD (`threshold=0.5`, `min_silence_duration=0.25 s`, `min_speech_duration=0.20 s`) with `VocalCuesSherpaVAD` (`vocal_cues_v02_q8.vcbin`, zero-ORT native C99 extension, `100%` segment-decision parity verified against `VocalCuesWhisperFilter`) feeding `/opt/homebrew/bin/whisper-cli` (`ggml-base.en.bin`). All ASR guard defaults (`speech_threshold=0.55`, `cue_threshold=0.25`, `speech_override_threshold=0.82`, `min_speech_frames=3`, `min_speech_ratio=0.10`, all 10 non-speech classes including `laughter`) were calibrated strictly on disjoint validation splits (`vocalsound/val`, `fsd50k/val`, `librispeech/dev_clean`, `rirs_val`) and evaluated blind on **`n = 260`** strictly held-out real clips (`seed = 2027`): `160` non-speech clips (`VocalSound test` CC-BY-SA-4.0 eval-only + `FSD50K eval` CC0/CC-BY eval-only; zero eval audio redistributed in repo) plus `50` clean `LibriSpeech test-clean` utterances (`658` ref words) and `50` unseen `OpenRIR-CCBY test` reverberant `LibriSpeech test-clean` utterances (`624` ref words, spanning everyday rooms and extreme halls up to `6.76 s` RT60).
+
+```bash
+nice -n 10 env OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 \
+  python eval/bench_asr_hallucination_wer.py \
+  --vcbin vocal_cues_v02_q8.vcbin \
+  --out-json bench/eval_asr_hallucination_wer.json
+```
+
+### 11.1 Non-Speech Whisper Hallucinations, Wasted Decode Time & CPU Overhead
+
+| Metric (`n = 160` held-out non-speech clips) | `sherpa-onnx` Silero VAD Only | Silero + `vocal-cues` Q8 (Native C99) | Reduction / Overhead |
+|---|---:|---:|---:|
+| Silero-triggered non-speech clips passed to ASR | `67` (`83` segments) | **`4`** (`6` segments) | **`-94.03%`** clips / **`-92.77%`** segs |
+| Non-blank Whisper hallucinations (`45/60` bracket tags like `(coughing)`/`[laughs]`, `15/60` words) | `60` | **`4`** | **`-93.33%`** |
+| Lexical-word Whisper hallucinations (`13` singing clips `170 -> 57` lyric words + `2` phantom words) | `15` (`172` words) | **`4`** (`58` words) | **`-73.33%`** clips / **`-66.28%`** words |
+| Wasted `whisper-cli` CPU decode time on non-speech clips | `194,708.6 ms` (`194.7 s`) | **`17,271.8 ms`** (`17.3 s`) | **`-91.13%`** (`-177.4 s` saved) |
+| `vocal-cues` C99 filter total CPU time (all `260` clips) | — | **`1,434.74 ms`** (`1.43 s`) | **`0.64%`** of guarded ASR (`0.31%` of baseline) |
+
+*Timing note:* Under `nice -n 10` on a shared host, sequential speech-batch wall-clock timings show host-load variance (`clean_librispeech` `169.0 s` baseline vs `95.0 s` guarded on identical speech outputs; `reverb_openrir` `102.9 s` baseline vs `111.9 s` guarded). The isolated non-speech savings (`194.7 s -> 17.3 s`, `-177.4 s` / `-91.13%`) and `vocal-cues` C99 filter cost (`1.43 s`, `0.64%` of guarded ASR) reflect the actual non-speech decode work eliminated.
+
+Per-category non-speech breakdown (Silero-triggered -> Guarded passed; non-blank Whisper hallucinations): `cough` (`30` clips): `6 -> 0` (`6 -> 0` hallucinations, e.g. `"Come."`, `"(coughing)"`, `"[laughs]"`), `laughter` (`30`): `24 -> 1` (`24 -> 1`), `throat_clearing` (`30`): `19 -> 0` (`14 -> 0`), `singing` (`30`): `17 -> 3` (`16 -> 3`, accounting for `57/58` remaining hallucinated words on lyrics-heavy solo vocal clips), `dog_bark` (`20`): `0 -> 0` (filtered by Silero's `0.20 s` min-speech duration), `alarm_alert` (`20`): `1 -> 0` (`0 -> 0`).
+
+### 11.2 Held-Out Speech WER (`LibriSpeech test-clean`, `ggml-base.en.bin`)
+
+| Speech Evaluation Slice (`n = 50` each) | Ref Words | Silero Only WER (dropped utts) | Silero + `vocal-cues` Q8 WER (dropped utts) | Abs WER Delta |
+|---|---:|---:|---:|---:|
+| Clean close-mic (`LibriSpeech test-clean`) | `658` | `7.295%` (`0/50`) | **`7.295%`** (`0/50`) | **`+0.000%`** |
+| Unseen `OpenRIR-CCBY test` reverb (all rooms, incl. `10/50` halls `> 1.5 s` RT60) | `624` | `29.327%` (`2/50`) | `32.853%` (`5/50`) | `+3.526%` |
+| Combined speech (`n = 100`) | `1,282` | `18.019%` (`2/100`) | `19.735%` (`5/100`) | `+1.716%` |
+
+**Honest reverb wall note:** On clean close-mic speech, `vocal-cues` adds **`+0.000%` absolute WER** (`48 / 658` word errors identically) while eliminating `93.33%` of non-speech Whisper hallucinations and `91.13%` of wasted ASR decode time at `0.64%` CPU overhead. Across unfiltered `OpenRIR-CCBY test` reverb (`+3.526%` WER delta), `2` of the `3` extra dropped utterances are inside `St. Nicholas Chapel` medieval stone cathedral responses (`RT60 = 3.97–4.10 s`, outside the `<= 1.5 s` everyday room envelope documented in Section 10.1, where Silero alone also dropped `2` cathedral utterances and hit `29.3%` baseline WER) and `1` is a distant `1.12 s` lecture hall where echoing vowels triggered the `v0.2.0` `music_singing` false-suppression wall (`0.838`). For heavy-reverb transcription deployments, relax `cue_threshold` or exclude `music_singing` from `suppress_classes`.
