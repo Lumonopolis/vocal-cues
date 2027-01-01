@@ -24,6 +24,8 @@ jobs:
           npm run build
       - name: Install runtime, native C99 extension, and CPU PyTorch test dependencies
         run: |
+          mkdir -p native/build
+          cc -O3 -std=c99 -shared -fPIC native/vocal_cues.c -lm -o native/build/libvocal_cues.so
           python -m pip install --upgrade pip
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
           python -m pip install -e ".[all,train]" onnxscript pytest
