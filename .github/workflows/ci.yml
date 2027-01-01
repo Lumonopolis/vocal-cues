@@ -26,7 +26,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
-          python -m pip install -e ".[train]" onnxscript pytest
+          python -m pip install -e ".[all,train]" onnxscript pytest
       - name: Fetch release ONNX + .vcbin weights and pinned Silero VAD v6.3 for integration suite
         run: |
           mkdir -p demo_bundle/models native/weights
