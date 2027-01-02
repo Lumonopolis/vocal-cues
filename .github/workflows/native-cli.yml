@@ -249,4 +249,4 @@ jobs:
           cd release-assets
           sha256sum vocal-cues-v* > SHA256SUMS-native-cli.txt
           cat SHA256SUMS-native-cli.txt
-          gh release upload "${TARGET_TAG}" vocal-cues-v* SHA256SUMS-native-cli.txt --clobber
+          gh release upload "${TARGET_TAG}" -R "${GITHUB_REPOSITORY}" vocal-cues-v* SHA256SUMS-native-cli.txt --clobber
