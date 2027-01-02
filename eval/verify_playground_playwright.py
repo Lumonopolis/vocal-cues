@@ -36,7 +36,9 @@ def _make_handler(root_dir: Path, weights_file: Path):
 
         def translate_path(self, path: str) -> str:
             clean = path.split("?", 1)[0]
-            if clean.endswith("/native/weights/vocal_cues_v02_q8.vcbin"):
+            if clean.endswith("/native/weights/vocal_cues_v02_q4q8.vcbin") or clean.endswith(
+                "/native/weights/vocal_cues_v02_q8.vcbin"
+            ):
                 return str(weights_file)
             return super().translate_path(path)
 

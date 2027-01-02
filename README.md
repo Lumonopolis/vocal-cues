@@ -6,7 +6,7 @@
 
 *Click to watch and listen to the [30-second Pipecat staged-call comparison](https://lumonopolis.github.io/vocal-cues/showcase/) (with English captions), or test live in the [zero-ORT browser playground](https://lumonopolis.github.io/vocal-cues/).*
 
-Voice-activity detectors like Silero VAD and TEN-VAD fire false barge-ins and trigger Whisper hallucinations whenever someone coughs, clears their throat, laughs, cries, or sits near a barking dog, a guitar, or a song playing in the room. **vocal-cues** is a zero-ORT native C99 (`.vcbin`) and 2.4 MiB ONNX causal streaming gate that runs in 0.055 ms per 20 ms frame (native C99) / 0.20 ms (INT8 ONNX) on one CPU core across Pipecat, LiveKit Agents, `sherpa-onnx`, `faster-whisper` / `whisper.cpp`, and browser WebRTC pipelines.
+Voice-activity detectors like Silero VAD and TEN-VAD fire false barge-ins and trigger Whisper hallucinations whenever someone coughs, clears their throat, laughs, cries, or sits near a barking dog, a guitar, or a song playing in the room. **vocal-cues** is a zero-ORT native C99 (`.vcbin`) and 2.4 MiB ONNX causal streaming gate that runs in 0.0179 ms per 20 ms frame (`1,115×` RT, `B=4` batched) / 0.0242 ms (`B=1`, native C99) / 0.20 ms (INT8 ONNX) on one CPU core across Pipecat, LiveKit Agents, `sherpa-onnx`, `faster-whisper` / `whisper.cpp`, C/C++/Rust/Go servers, and browser WebRTC pipelines.
 
 Version 0.2.0 cuts the INT8 checkpoint nearly in half (4.3 MiB down to 2.4 MiB), runs 2.6× faster, and expands from seven vocal cues to ten (`laughter`, `sigh`, `cough`, `throat_clearing`, `sneeze`, `sniff`, `breathing`, `music_singing`, `crying_sobbing`, `non_speech_alert`) alongside a `speech_present` head. Because `speech_present` tracks whether someone is actually talking, the gate blocks music, singing, and barking dogs on their own while still letting a person interrupt cleanly when they talk over background music or inside a reverberant room.
 
@@ -105,6 +105,39 @@ const worklet = await createVocalCuesWorkletNode(audioContext, async (pcm16k320)
   if (allowBargeIn) interruptAgent();
 });
 micSource.connect(worklet.node);
+```
+
+### C99 SDK (`libvocal_cues`) & Embedded CLI (`zero ORT`, `zero Python`)
+
+If your voice server or local STT binary runs in C, C++, Rust, Go, or Swift, `vocal-cues v0.2.2` packages the streaming engine as a zero-dependency ISO C99 library (`libvocal_cues.{a,so,dylib,dll,lib}`, `CMake` + `pkg-config` `vocal-cues.pc`), a standalone single-binary CLI with embedded quantized weights, and halved browser weights (`1.149 MiB` `Q4Q8` + `34.35 KiB` / `13.67 KiB` gzip zero-import WASM-SIMD128):
+
+- **Immutable shared model (`vc_model_t`):** Load once via `vc_model_init_from_file()`, `vc_model_init_from_buffer()`, or zero-copy `vc_model_init_from_buffer_nocopy()` and share safely across `1,000+` concurrent voice streams (`35.44 MiB` RSS delta for `1,000` live `Q4Q8` rooms = `36.3 KiB`/room, or `~25.0 MiB` for `Q4`).
+- **Single-core `1,115×` RT streaming & `B=4` batching (`vc_detector_t`):** Feed mono `float` (`vc_detector_accept_waveform()`) or `int16_t` (`vc_detector_accept_pcm16()`) PCM at `8`, `16`, `24`, `44.1`, or `48 kHz` in any chunk size (including `32 ms` Silero/WebRTC buffers), then pop `20 ms` frames via `vc_detector_step()` or LiveKit-style `vc_detector_step_event()` (`VC_EVENT_SPEECH_START`, `VC_EVENT_CUE_SUPPRESSED`, `VC_EVENT_SPEECH_END`) at **`0.0242–0.0268 ms / 20 ms`** (`745–826×` RT, `B=1`). For high-density servers, `vc_detector_step_batch()` / `vc_stream_step_batch_pcm()` / `vc_stream_step_batch_gate()` evaluate 4 streams together via `4×4` NEON/AVX2 kernels at **`0.0179 ms / 20 ms` frame (`1,115×` RT)** on 1 CPU core with `0.00e+00` batch parity.
+- **Single-pass ASR hallucination guards:** `vc_filter_pcm_for_asr()` and `vc_filter_segment_for_asr()` decide whether a VAD segment holds real speech and mute non-speech cue frames in one pass — see the `22`-line `whisper.cpp` example (`examples/c/whisper_cpp_guard.c`) and `23`-line `sherpa-onnx` barge-in guard (`examples/c/sherpa_onnx_bargein_guard.c`).
+- **Standalone embedded `1.26 MiB` CLI (`vocal-cues`) & prebuilt cross-OS CI:** Zero runtime files outside `libc`/`libm`, supporting WAV inspection, `--json`, `--filter-wav`, and `--bench` across macOS (`arm64` / `x64`), Linux (`x64`), and Windows (`MSVC x64`), built with checksums (`SHA256SUMS-native-cli.txt`) in `.github/workflows/native-cli.yml`. Default sensitivity-pruned **`Q4Q8`** (`1.149 MiB` weights -> **`1.26 MiB`** binary) clears the `5,331`-clip 13-slice held-out eval vs FP16 (`vs_non_laughter_cut` **`96.48%`** `+0.20 pp` Silero 64 ms / **`97.42%`** `+0.21 pp` TEN 64 ms, `music_singing_cut` TEN **`91.62%`** `+0.56 pp`, `clean_speech_400` **`99.75%`** `0.0 ms` delay drift, `unseen_openrir_200` **`98.99%`** `+0.50 pp`, `unseen_openrir_8khz_200` **`97.93%`**, `speech_over_music_100` **`99.0%`**); `Q8` (`2.07 MiB` CLI) stays within `<= 0.07 pp` across all `13` slices.
+- **Halved browser weights (`1.149 MiB` `Q4Q8` + `34.35 KiB` WASM-SIMD128):** `vocal-cues-web`, `vocal-cues-edge`, and the Playground default to `1.149 MiB` `Q4Q8` with the freestanding `34.35 KiB` (`13.67 KiB` gzip) zero-import WASM kernel (`0.087–0.115 ms / 20 ms` in V8; `72/72` live `AudioWorklet` cough frames blocked in Chromium and WebKit).
+
+```bash
+# Build libvocal_cues + vocal-cues.pc + standalone embedded CLI
+cmake -S native -B build \
+  -DVOCAL_CUES_EMBED_VCBIN=/path/to/vocal_cues_v02_q4q8.vcbin
+cmake --build build -j
+```
+
+```c
+#include "vocal_cues_api.h"
+
+vc_model_t *m = vc_model_init_from_file("vocal_cues_v02_q4q8.vcbin");
+vc_detector_t *det = vc_detector_create(m, NULL);
+
+vc_detector_accept_waveform(det, 16000, chunk, n_samples);
+vc_event_t ev;
+while (vc_detector_step_event(det, silero_vad_prob, &ev) > 0) {
+    /* check ev.type and ev.gate.allow_barge_in */
+}
+
+vc_detector_destroy(det);
+vc_model_free(m);
 ```
 
 ## Benchmarks

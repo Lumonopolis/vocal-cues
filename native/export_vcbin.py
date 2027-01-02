@@ -507,19 +507,19 @@ def main() -> None:
     ap.add_argument("--ckpt", type=Path, default=Path(env_ckpt) if env_ckpt else None, required=env_ckpt is None)
     ap.add_argument("--out-dir", type=Path, default=REPO / "native/weights")
     ap.add_argument("--dtypes", default="q4,q4q8,q8,fp16", help="Comma-separated list: q4,q4q8,q8,fp16")
-    ap.add_argument("--hidden", default="512,480,416,352,320", help="Per-block PW hidden dims for q4/q4q8")
+    ap.add_argument("--hidden", default=None, help="Per-block PW hidden dims override (default: 512,480,416,352,320 for q4; 512,464,384,256,192 for q4q8 <=1.15 MiB)")
     ap.add_argument("--cal-data-dir", type=Path, default=Path.home() / ".cache/vocal-cues-v02-data")
-    ap.add_argument("--q8-ring", action="store_true", help="Use Q8 ring cache instead of Q4 ring for v4")
+    ap.add_argument("--q8-ring", action="store_true", help="Use Q8 ring cache instead of Q4 ring for q4 exports (q4q8 always uses Q8 ring)")
     args = ap.parse_args()
 
-    hid = [int(x.strip()) for x in args.hidden.split(",")]
+    hid_override = [int(x.strip()) for x in args.hidden.split(",")] if args.hidden else None
     for dt in [d.strip().lower() for d in args.dtypes.split(",") if d.strip()]:
         if dt == "q4":
             export_vcbin(
                 args.ckpt,
                 args.out_dir / "vocal_cues_v02_q4.vcbin",
                 dtype="q4",
-                block_hidden=hid,
+                block_hidden=hid_override or [512, 480, 416, 352, 320],
                 cal_data_dir=args.cal_data_dir,
                 q4_ring=not args.q8_ring,
             )
@@ -528,9 +528,9 @@ def main() -> None:
                 args.ckpt,
                 args.out_dir / "vocal_cues_v02_q4q8.vcbin",
                 dtype="q4q8",
-                block_hidden=hid,
+                block_hidden=hid_override or [512, 464, 384, 256, 192],
                 cal_data_dir=args.cal_data_dir,
-                q4_ring=not args.q8_ring,
+                q4_ring=False,
             )
         elif dt == "q8":
             export_vcbin(args.ckpt, args.out_dir / "vocal_cues_v02_q8.vcbin", dtype="q8")

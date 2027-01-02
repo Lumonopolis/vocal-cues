@@ -1,7 +1,7 @@
 {
   "name": "vocal-cues-edge",
-  "version": "0.2.0",
-  "description": "Zero-dependency 34.27 KiB WASM-SIMD128 streaming barge-in gate for Node.js, Bun, Deno, Cloudflare Workers, and browsers (no onnxruntime)",
+  "version": "0.2.2",
+  "description": "Zero-dependency 34.4 KiB WASM-SIMD128 streaming barge-in gate for Node.js, Bun, Deno, Cloudflare Workers, and browsers (no onnxruntime)",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",

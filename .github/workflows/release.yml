@@ -89,3 +89,16 @@ jobs:
           else
             npm publish --access public
           fi
+      - name: Build and publish vocal-cues-edge (when linked on npmjs.com OIDC)
+        working-directory: packages/vocal-cues-edge
+        run: |
+          npm install
+          npm run build
+          PKG_VER=$(node -p "require('./package.json').version")
+          if npm view "vocal-cues-edge@${PKG_VER}" version >/dev/null 2>&1; then
+            echo "vocal-cues-edge@${PKG_VER} is already published on npm; skipping."
+          elif npm view "vocal-cues-edge" version >/dev/null 2>&1; then
+            npm publish --access public
+          else
+            echo "vocal-cues-edge is not yet created on npmjs.com (first publish + Trusted Publisher link required); skipping OIDC publish."
+          fi

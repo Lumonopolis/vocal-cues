@@ -1,0 +1,250 @@
+name: Native CLI & SDK Build & Test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "native/**"
+      - "packages/vocal-cues-web/wasm/**"
+      - "packages/vocal-cues-edge/wasm/**"
+      - ".github/workflows/native-cli.yml"
+  pull_request:
+    paths:
+      - "native/**"
+      - "packages/vocal-cues-web/wasm/**"
+      - "packages/vocal-cues-edge/wasm/**"
+      - ".github/workflows/native-cli.yml"
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional GitHub Release tag to attach native CLI/SDK binaries to (e.g. v0.2.2)"
+        required: false
+        default: ""
+
+jobs:
+  build-and-test-native-cli:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: macos-arm64
+            os: macos-15
+            is_windows: false
+            archive: tar.gz
+          - target: macos-x64
+            os: macos-15-intel
+            is_windows: false
+            archive: tar.gz
+          - target: linux-x64
+            os: ubuntu-latest
+            is_windows: false
+            archive: tar.gz
+          - target: windows-x64
+            os: windows-latest
+            is_windows: true
+            archive: zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download pinned .vcbin weights from Hugging Face (Q4Q8 preferred, Q8 fallback on pre-release CI)
+        shell: bash
+        env:
+          IS_RELEASE: ${{ github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '') }}
+        run: |
+          mkdir -p native/weights
+          python - <<'PY'
+          import hashlib, os, urllib.request
+          from pathlib import Path
+
+          out_dir = Path("native/weights")
+          is_release = os.environ.get("IS_RELEASE", "").lower() == "true"
+          q4q8_url = "https://huggingface.co/Lumonopolis/vocal-cues/resolve/main/vocal_cues_v02_q4q8.vcbin"
+          q4q8_sha = "f404eb7e7fc7a228fd6386f7ac4a81a740e71521cc92af23328a599d6df0cc43"
+          q8_url = "https://huggingface.co/Lumonopolis/vocal-cues/resolve/main/vocal_cues_v02_q8.vcbin"
+          q8_sha = "d826c1bd56e2177bc29597460f17cf7ee410c1f477518025b5518716e4356cfc"
+
+          chosen = None
+          try:
+              dst = out_dir / "vocal_cues_v02_q4q8.vcbin"
+              urllib.request.urlretrieve(q4q8_url, dst)
+              raw = dst.read_bytes()
+              got = hashlib.sha256(raw).hexdigest()
+              assert raw[:4] == b"VC02" and len(raw) <= int(1.15 * 1024 * 1024), f"Unexpected Q4Q8 payload: {len(raw)} B"
+              assert got == q4q8_sha, f"Q4Q8 sha256 mismatch: {got} != {q4q8_sha}"
+              chosen = dst
+              print(f"Downloaded pinned Q4Q8 weights: {dst} ({len(raw):,} B, sha256={got[:16]})")
+          except Exception as exc:
+              if is_release:
+                  raise RuntimeError(f"Release build requires vocal_cues_v02_q4q8.vcbin on HF: {exc}") from exc
+              print(f"Q4Q8 not yet live on HF ({exc}); falling back to pinned Q8 for pre-release CI.")
+              dst = out_dir / "vocal_cues_v02_q8.vcbin"
+              urllib.request.urlretrieve(q8_url, dst)
+              raw = dst.read_bytes()
+              got = hashlib.sha256(raw).hexdigest()
+              assert got == q8_sha, f"Q8 sha256 mismatch: {got} != {q8_sha}"
+              chosen = dst
+              print(f"Downloaded pinned Q8 weights: {dst} ({len(raw):,} B)")
+
+          (out_dir / ".selected_vcbin").write_text(chosen.resolve().as_posix())
+          PY
+
+      - name: Build libvocal_cues + standalone embedded CLI + test_c_api (Unix)
+        if: ${{ !matrix.is_windows }}
+        shell: bash
+        run: |
+          VCBIN="$(cat native/weights/.selected_vcbin)"
+          cmake -S native -B native/build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DVOCAL_CUES_EMBED_VCBIN="${VCBIN}"
+          cmake --build native/build --parallel
+          ls -lh native/build/
+
+      - name: Build libvocal_cues + standalone embedded CLI + test_c_api (Windows MSVC)
+        if: matrix.is_windows
+        shell: pwsh
+        run: |
+          $VCBIN = (Get-Content native/weights/.selected_vcbin -Raw).Trim()
+          cmake -S native -B native/build -G "Visual Studio 17 2022" -A x64 `
+            -DVOCAL_CUES_EMBED_VCBIN="$VCBIN"
+          cmake --build native/build --config Release
+          Get-ChildItem native/build/Release
+
+      - name: Run C99 SDK test suite (1,000 rooms + B=4 parity) and standalone CLI smoke test (Unix)
+        if: ${{ !matrix.is_windows }}
+        shell: bash
+        run: |
+          VCBIN="$(cat native/weights/.selected_vcbin)"
+          ./native/build/test_c_api "${VCBIN}"
+          ./native/build/vocal-cues --bench
+          ./native/build/vocal-cues --json --filter-wav /tmp/vc_filtered.wav demo_bundle/samples/01_dialogue_cough_bargein.wav
+          test -s /tmp/vc_filtered.wav
+
+      - name: Run C99 SDK test suite (1,000 rooms + B=4 parity) and standalone CLI smoke test (Windows MSVC)
+        if: matrix.is_windows
+        shell: pwsh
+        run: |
+          $VCBIN = (Get-Content native/weights/.selected_vcbin -Raw).Trim()
+          .\native\build\Release\test_c_api.exe "$VCBIN"
+          .\native\build\Release\vocal-cues.exe --bench
+          .\native\build\Release\vocal-cues.exe --json --filter-wav "$env:TEMP\vc_filtered.wav" demo_bundle\samples\01_dialogue_cough_bargein.wav
+          if (-not (Test-Path "$env:TEMP\vc_filtered.wav") -or (Get-Item "$env:TEMP\vc_filtered.wav").Length -le 44) {
+            throw "Filtered WAV was not written"
+          }
+
+      - name: Package native CLI & SDK archive (Unix)
+        if: ${{ !matrix.is_windows }}
+        shell: bash
+        run: |
+          VERSION=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          PKG_DIR="vocal-cues-v${VERSION}-${{ matrix.target }}"
+          mkdir -p "release-out/${PKG_DIR}/include" "release-out/${PKG_DIR}/lib"
+          cp -a native/build/vocal-cues "release-out/${PKG_DIR}/"
+          cp -a native/vocal_cues.h native/vocal_cues_api.h "release-out/${PKG_DIR}/include/"
+          cp -a native/build/libvocal_cues.* "release-out/${PKG_DIR}/lib/"
+          cp -a native/README.md LICENSE "release-out/${PKG_DIR}/"
+          tar -C release-out -czf "release-out/${PKG_DIR}.tar.gz" "${PKG_DIR}"
+          rm -rf "release-out/${PKG_DIR}"
+          ls -lh release-out/
+
+      - name: Package native CLI & SDK archive (Windows)
+        if: matrix.is_windows
+        shell: pwsh
+        run: |
+          $VERSION = python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])"
+          $PKG_DIR = "vocal-cues-v$VERSION-${{ matrix.target }}"
+          New-Item -ItemType Directory -Force -Path "release-out/$PKG_DIR/include", "release-out/$PKG_DIR/lib" | Out-Null
+          Copy-Item native/build/Release/vocal-cues.exe "release-out/$PKG_DIR/"
+          Copy-Item native/vocal_cues.h, native/vocal_cues_api.h "release-out/$PKG_DIR/include/"
+          Copy-Item native/build/Release/vocal_cues.dll, native/build/Release/vocal_cues.lib, native/build/Release/vocal_cues_static.lib "release-out/$PKG_DIR/lib/"
+          Copy-Item native/README.md, LICENSE "release-out/$PKG_DIR/"
+          Compress-Archive -Path "release-out/$PKG_DIR" -DestinationPath "release-out/$PKG_DIR.zip" -Force
+          Remove-Item -Recurse -Force "release-out/$PKG_DIR"
+          Get-ChildItem release-out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-cli-${{ matrix.target }}
+          path: release-out/*
+
+  check-shared-kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify strict ISO C99 (-Werror) across scalar, AVX2, WASM-SIMD128, and ASan+UBSan
+        run: |
+          sudo apt-get update && sudo apt-get install -y clang lld
+          clang -O3 -std=c99 -pedantic -Wall -Wextra -Werror -DVC_FORCE_SCALAR -c native/vocal_cues.c -o /tmp/vc_scalar.o
+          clang -O3 -std=c99 -pedantic -Wall -Wextra -Werror -mavx2 -mfma -mf16c -c native/vocal_cues.c -o /tmp/vc_avx2.o
+          clang -O3 -std=c99 -pedantic -Wall -Wextra -Werror -Inative -c native/vocal_cues_api.c -o /tmp/vc_api.o
+          clang --target=wasm32 -msimd128 -O3 -fno-unroll-loops -std=c99 -pedantic -Wall -Wextra -Werror \
+            -nostdlib -fno-builtin -fvisibility=hidden -ffunction-sections -fdata-sections \
+            -Wl,--no-entry -Wl,--export-dynamic -Wl,--gc-sections -Wl,--strip-all \
+            -Wl,-z,stack-size=65536 -Wl,--initial-memory=327680 \
+            native/vocal_cues.c -o /tmp/vocal_cues_kernel.wasm
+          python3 - <<'PY'
+          from pathlib import Path
+          def check_wasm():
+              data = Path("/tmp/vocal_cues_kernel.wasm").read_bytes()
+              assert data[:4] == b"\x00asm"
+              assert len(data) <= 35 * 1024, f"WASM too large: {len(data)} B"
+              pos, imports = 8, 0
+              def uleb():
+                  nonlocal pos
+                  r = s = 0
+                  while True:
+                      b = data[pos]; pos += 1
+                      r |= (b & 0x7F) << s
+                      if not (b & 0x80): return r
+                      s += 7
+              while pos < len(data):
+                  sid = data[pos]; pos += 1
+                  slen = uleb(); end = pos + slen
+                  if sid == 2: imports = uleb()
+                  pos = end
+              assert imports == 0, f"Expected 0 WASM imports, got {imports}"
+              print(f"WASM-SIMD128 verified: {len(data)} B ({len(data)/1024:.2f} KiB), 0 imports")
+          check_wasm()
+          PY
+          mkdir -p native/weights
+          curl -fsSL -o native/weights/vocal_cues_v02_q8.vcbin \
+            https://huggingface.co/Lumonopolis/vocal-cues/resolve/main/vocal_cues_v02_q8.vcbin
+          echo "d826c1bd56e2177bc29597460f17cf7ee410c1f477518025b5518716e4356cfc  native/weights/vocal_cues_v02_q8.vcbin" | sha256sum -c -
+          clang -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -std=c99 -pedantic -Wall -Wextra -Werror \
+            -Inative native/vocal_cues.c native/vocal_cues_api.c native/tests/test_c_api.c -lm -o /tmp/test_c_api_san
+          /tmp/test_c_api_san native/weights/vocal_cues_v02_q8.vcbin
+          if curl -fsSL -o native/weights/vocal_cues_v02_q4q8.vcbin \
+            https://huggingface.co/Lumonopolis/vocal-cues/resolve/main/vocal_cues_v02_q4q8.vcbin; then
+            echo "f404eb7e7fc7a228fd6386f7ac4a81a740e71521cc92af23328a599d6df0cc43  native/weights/vocal_cues_v02_q4q8.vcbin" | sha256sum -c -
+            /tmp/test_c_api_san native/weights/vocal_cues_v02_q4q8.vcbin
+          else
+            echo "Q4Q8 not yet live on HF; skipped Q4Q8 ASan pass on pre-release CI."
+          fi
+
+  publish-native-release-assets:
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+    needs: [build-and-test-native-cli, check-shared-kernel]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-cli-*
+          path: release-assets
+          merge-multiple: true
+      - name: Generate SHA256SUMS-native-cli.txt and upload to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+        run: |
+          cd release-assets
+          sha256sum vocal-cues-v* > SHA256SUMS-native-cli.txt
+          cat SHA256SUMS-native-cli.txt
+          gh release upload "${TARGET_TAG}" vocal-cues-v* SHA256SUMS-native-cli.txt --clobber

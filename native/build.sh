@@ -32,12 +32,35 @@ fi
 if [[ "$UNAME_S" == "Darwin" ]]; then
   LIB_OUT="$OUT/libvocal_cues.dylib"
   clang "${NATIVE_CFLAGS[@]}" -dynamiclib -install_name "@rpath/libvocal_cues.dylib" \
-    "$DIR/vocal_cues.c" -o "$LIB_OUT"
+    "$DIR/vocal_cues.c" "$DIR/vocal_cues_api.c" -o "$LIB_OUT"
+  clang "${NATIVE_CFLAGS[@]}" -c "$DIR/vocal_cues.c" -o "$OUT/vocal_cues.o"
+  clang "${NATIVE_CFLAGS[@]}" -c "$DIR/vocal_cues_api.c" -o "$OUT/vocal_cues_api.o"
+  ar rcs "$OUT/libvocal_cues.a" "$OUT/vocal_cues.o" "$OUT/vocal_cues_api.o"
 else
   LIB_OUT="$OUT/libvocal_cues.so"
-  cc "${NATIVE_CFLAGS[@]}" -shared "$DIR/vocal_cues.c" -lm -o "$LIB_OUT"
+  cc "${NATIVE_CFLAGS[@]}" -shared "$DIR/vocal_cues.c" "$DIR/vocal_cues_api.c" -lm -o "$LIB_OUT"
+  cc "${NATIVE_CFLAGS[@]}" -c "$DIR/vocal_cues.c" -o "$OUT/vocal_cues.o"
+  cc "${NATIVE_CFLAGS[@]}" -c "$DIR/vocal_cues_api.c" -o "$OUT/vocal_cues_api.o"
+  ar rcs "$OUT/libvocal_cues.a" "$OUT/vocal_cues.o" "$OUT/vocal_cues_api.o"
 fi
-echo "Built native: $LIB_OUT ($(wc -c < "$LIB_OUT" | tr -d ' ') bytes)"
+echo "Built native: $LIB_OUT ($(wc -c < "$LIB_OUT" | tr -d ' ') bytes) + libvocal_cues.a"
+
+# Optional standalone CLI (embeds Q4/Q8 weights when VC_EMBED_VCBIN is provided)
+CLI_OUT="$OUT/vocal-cues"
+CLI_CC="cc"
+[[ "$UNAME_S" == "Darwin" ]] && CLI_CC="clang"
+if [[ -n "${VC_EMBED_VCBIN:-}" && -f "${VC_EMBED_VCBIN}" ]]; then
+  EMBED_HDR="$OUT/vc_embedded_weights.h"
+  python3 "$DIR/embed_vcbin.py" "$VC_EMBED_VCBIN" "$EMBED_HDR"
+  "$CLI_CC" "${NATIVE_CFLAGS[@]}" -I"$DIR" -I"$OUT" -DVC_EMBED_WEIGHTS_HEADER='"vc_embedded_weights.h"' \
+    "$DIR/vocal_cues_cli.c" "$OUT/libvocal_cues.a" -lm -o "$CLI_OUT"
+  strip -x "$CLI_OUT" 2>/dev/null || strip "$CLI_OUT" 2>/dev/null || true
+  echo "Built standalone embedded CLI: $CLI_OUT ($(wc -c < "$CLI_OUT" | tr -d ' ') bytes)"
+else
+  "$CLI_CC" "${NATIVE_CFLAGS[@]}" -I"$DIR" \
+    "$DIR/vocal_cues_cli.c" "$OUT/libvocal_cues.a" -lm -o "$CLI_OUT"
+  echo "Built CLI: $CLI_OUT ($(wc -c < "$CLI_OUT" | tr -d ' ') bytes)"
+fi
 
 # 2. Freestanding zero-dep WASM-SIMD128 kernel (for AudioWorkletProcessor / browser / edge)
 WASM_CLANG="${WASM_CLANG:-}"

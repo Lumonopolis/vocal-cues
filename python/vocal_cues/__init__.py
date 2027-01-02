@@ -41,4 +41,4 @@ __all__ = [
     "has_native_extension",
     "resolve_default_vcbin",
 ]
-__version__ = "0.2.1"
+__version__ = "0.2.2"

@@ -32,9 +32,15 @@ jobs:
           cp playground/clips.json _site/clips.json
           cp playground/audio/*.wav _site/audio/
           cp packages/vocal-cues-web/wasm/vocal_cues_kernel.wasm _site/assets/vocal_cues_kernel.wasm
-          curl -fsSL -o _site/assets/vocal_cues_v02_q8.vcbin \
-            https://huggingface.co/Lumonopolis/vocal-cues/resolve/main/vocal_cues_v02_q8.vcbin
-          echo "d826c1bd56e2177bc29597460f17cf7ee410c1f477518025b5518716e4356cfc  _site/assets/vocal_cues_v02_q8.vcbin" | sha256sum -c -
+          if curl -fsSL -o _site/assets/vocal_cues_v02_q4q8.vcbin \
+            https://huggingface.co/Lumonopolis/vocal-cues/resolve/main/vocal_cues_v02_q4q8.vcbin; then
+            echo "f404eb7e7fc7a228fd6386f7ac4a81a740e71521cc92af23328a599d6df0cc43  _site/assets/vocal_cues_v02_q4q8.vcbin" | sha256sum -c -
+          else
+            rm -f _site/assets/vocal_cues_v02_q4q8.vcbin
+            curl -fsSL -o _site/assets/vocal_cues_v02_q8.vcbin \
+              https://huggingface.co/Lumonopolis/vocal-cues/resolve/main/vocal_cues_v02_q8.vcbin
+            echo "d826c1bd56e2177bc29597460f17cf7ee410c1f477518025b5518716e4356cfc  _site/assets/vocal_cues_v02_q8.vcbin" | sha256sum -c -
+          fi
           cp docs/showcase/index.html _site/showcase/index.html
           cp docs/assets/vocal-cues.mp4 _site/assets/vocal-cues.mp4
           cp docs/assets/vocal-cues.vtt _site/assets/vocal-cues.vtt

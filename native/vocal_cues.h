@@ -1,5 +1,5 @@
 /*
- * vocal_cues.h — Freestanding ISO C99 streaming inference kernel for vocal-cues v0.2.0.
+ * vocal_cues.h — Freestanding ISO C99 streaming inference kernel for vocal-cues v0.2.2.
  *
  * Compiles with zero external dependencies (zero libc/libm on WASM, strict ISO C99
  * -std=c99 -pedantic -Wall -Wextra -Werror, MSVC cl.exe compatible) to:
@@ -24,8 +24,12 @@ extern "C" {
 #if defined(__wasm__)
 #define VC_API
 #define VC_WASM_API __attribute__((visibility("default")))
-#elif defined(_WIN32)
+#elif defined(_WIN32) && !defined(VC_STATIC)
+#ifdef VC_BUILDING_DLL
 #define VC_API __declspec(dllexport)
+#else
+#define VC_API __declspec(dllimport)
+#endif
 #elif defined(__GNUC__) || defined(__clang__)
 #define VC_API __attribute__((visibility("default")))
 #else
@@ -158,7 +162,7 @@ VC_API size_t vc_weights_size(void);
 /* Initialize zero-copy weights view from a 4-byte-aligned .vcbin buffer (64-byte recommended). Returns 0 on success. */
 VC_API int vc_weights_init(vc_weights_t *w, const void *buf, size_t len);
 
-/* Fill cfg with the locked v0.2.0 validation-calibrated barge-in defaults. */
+/* Fill cfg with the locked v0.2.2 validation-calibrated barge-in defaults. */
 VC_API void vc_gate_config_default(vc_gate_config_t *cfg);
 
 /* Exact byte size required for one vc_stream_t instance (~17.6 KiB Q4, ~31.6 KiB Q8, ~53.4 KiB FP16). */
@@ -209,6 +213,28 @@ VC_API void vc_stream_extract_mel(
     vc_stream_t *s,
     const float *pcm320,
     float *mel_out160
+);
+
+/*
+ * Single-core multi-stream batched step: steps n_streams concurrent calls sharing identical
+ * weights in B=4 tiles (4x weight-load & Q4-unpack reuse, zero heap allocations, bit-exact
+ * parity with vc_stream_step_pcm / vc_stream_step_gate).
+ * cue_probs_out (optional): [n_streams * 10]; speech_probs_out (optional): [n_streams].
+ */
+VC_API void vc_stream_step_batch_pcm(
+    vc_stream_t *const *streams,
+    int n_streams,
+    const float *const *pcm320s,
+    float *cue_probs_out,
+    float *speech_probs_out
+);
+
+VC_API void vc_stream_step_batch_gate(
+    vc_stream_t *const *streams,
+    int n_streams,
+    const float *const *pcm320s,
+    const float *vad_probs,
+    vc_gate_result_t *outs
 );
 
 #ifdef __cplusplus

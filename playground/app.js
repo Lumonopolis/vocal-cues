@@ -227,13 +227,25 @@ function parsePcm16Wav(buf) {
   return out;
 }
 
-async function fetchFirstOk(urls) {
+async function fetchFirstOk(urls, magicBytes) {
   let lastErr = null;
   for (const url of urls) {
     if (!url) continue;
     try {
       const r = await fetch(url);
-      if (r.ok) return await r.arrayBuffer();
+      if (r.ok) {
+        const buf = await r.arrayBuffer();
+        if (magicBytes) {
+          const u8 = new Uint8Array(buf);
+          let ok = u8.byteLength >= magicBytes.length;
+          for (let i = 0; ok && i < magicBytes.length; i++) ok = u8[i] === magicBytes[i];
+          if (!ok) {
+            lastErr = new Error(`${url}: invalid binary magic`);
+            continue;
+          }
+        }
+        return buf;
+      }
       lastErr = new Error(`${url}: HTTP ${r.status}`);
     } catch (e) {
       lastErr = e;
@@ -931,12 +943,16 @@ async function boot() {
   const inLocalSubdir = location.pathname.includes("/playground/");
   const wasmUrl = params.get("wasm")
     || (inLocalSubdir ? "../packages/vocal-cues-web/wasm/vocal_cues_kernel.wasm" : "./assets/vocal_cues_kernel.wasm");
-  const weightsUrl = params.get("weights")
-    || (inLocalSubdir ? "../native/weights/vocal_cues_v02_q8.vcbin" : "./assets/vocal_cues_v02_q8.vcbin");
+  const weightsParam = params.get("weights");
+  const weightsUrls = weightsParam
+    ? [weightsParam]
+    : (inLocalSubdir
+        ? ["../native/weights/vocal_cues_v02_q4q8.vcbin", "../native/weights/vocal_cues_v02_q8.vcbin"]
+        : ["./assets/vocal_cues_v02_q4q8.vcbin", "./assets/vocal_cues_v02_q8.vcbin"]);
 
   const [wasmBuf, weightsBuf, clipsResp] = await Promise.all([
-    fetchFirstOk([wasmUrl]),
-    fetchFirstOk([weightsUrl]),
+    fetchFirstOk([wasmUrl], [0x00, 0x61, 0x73, 0x6d]),
+    fetchFirstOk(weightsUrls, [0x56, 0x43, 0x30, 0x32]),
     fetch("./clips.json").then((r) => {
       if (!r.ok) throw new Error("clips.json HTTP " + r.status);
       return r.json();

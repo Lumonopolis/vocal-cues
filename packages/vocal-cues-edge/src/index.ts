@@ -1,5 +1,5 @@
 /**
- * vocal-cues-edge — Zero-dependency 34.27 KiB (13.62 KiB gzip) WASM-SIMD128
+ * vocal-cues-edge — Zero-dependency 34.4 KiB (13.7 KiB gzip) WASM-SIMD128
  * streaming barge-in gate for Node.js, Bun, Deno, Cloudflare Workers, and browsers.
  *
  * Eliminates onnxruntime-web (150+ MB) and onnxruntime-node (300+ MB) completely.
@@ -122,7 +122,7 @@ async function readBytesUniversal(target: string | URL): Promise<Uint8Array> {
   throw new Error(`Unable to load ${str}: no filesystem or fetch API available`);
 }
 
-/** Resolve and read the bundled 34.27 KiB `vocal_cues_kernel.wasm` across Node, Bun, Deno, and browsers. */
+/** Resolve and read the bundled 34.4 KiB `vocal_cues_kernel.wasm` across Node, Bun, Deno, and browsers. */
 export async function loadDefaultWasmBytes(wasmUrl?: string | URL): Promise<Uint8Array> {
   const url = wasmUrl ?? new URL("../wasm/vocal_cues_kernel.wasm", import.meta.url);
   return await readBytesUniversal(url);

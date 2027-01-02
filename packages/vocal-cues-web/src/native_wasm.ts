@@ -1,7 +1,7 @@
 /**
- * Zero-dependency freestanding WASM-SIMD128 runtime for vocal-cues v0.2.0.
+ * Zero-dependency freestanding WASM-SIMD128 runtime for vocal-cues v0.2.2.
  *
- * Eliminates onnxruntime-web completely (~22.3 KiB kernel, zero external imports).
+ * Eliminates onnxruntime-web completely (34.4 KiB kernel, zero external imports).
  * Runs synchronously in main thread, Web Workers, Node.js, or directly inside
  * an AudioWorkletProcessor with zero per-frame heap allocations.
  */

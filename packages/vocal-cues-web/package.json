@@ -1,6 +1,6 @@
 {
   "name": "vocal-cues-web",
-  "version": "0.2.0",
+  "version": "0.2.2",
   "description": "Causal 20 ms streaming ONNX barge-in gate for WebAudio / Node (non-speech vocalizations, music/singing, crying, alerts)",
   "license": "Apache-2.0",
   "type": "module",

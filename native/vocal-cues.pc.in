@@ -1,0 +1,10 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+exec_prefix=${prefix}
+libdir=${exec_prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: vocal-cues
+Description: Zero-ORT C99 streaming non-speech vocal-cue & barge-in guard
+Version: @PROJECT_VERSION@
+Libs: -L${libdir} -lvocal_cues -lm
+Cflags: -I${includedir}
