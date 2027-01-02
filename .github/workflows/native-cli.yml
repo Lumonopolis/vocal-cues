@@ -30,7 +30,7 @@ jobs:
       matrix:
         include:
           - target: macos-arm64
-            os: macos-15
+            os: macos-latest
             is_windows: false
             archive: tar.gz
           - target: macos-x64
