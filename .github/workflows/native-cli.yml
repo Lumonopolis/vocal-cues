@@ -111,7 +111,7 @@ jobs:
         shell: pwsh
         run: |
           $VCBIN = (Get-Content native/weights/.selected_vcbin -Raw).Trim()
-          cmake -S native -B native/build -G "Visual Studio 17 2022" -A x64 `
+          cmake -S native -B native/build -A x64 `
             -DVOCAL_CUES_EMBED_VCBIN="$VCBIN"
           cmake --build native/build --config Release
           Get-ChildItem native/build/Release
@@ -123,7 +123,8 @@ jobs:
           VCBIN="$(cat native/weights/.selected_vcbin)"
           ./native/build/test_c_api "${VCBIN}"
           ./native/build/vocal-cues --bench
-          ./native/build/vocal-cues --json --filter-wav /tmp/vc_filtered.wav demo_bundle/samples/01_dialogue_cough_bargein.wav
+          ./native/build/vocal-cues --json --filter-wav /tmp/vc_filtered.wav demo_bundle/samples/01_dialogue_cough_bargein.wav | tee /tmp/vc_smoke.json
+          python -c 'import json; d=json.load(open("/tmp/vc_smoke.json")); assert d["allowed_frames"] >= 100 and d["max_speech_prob"] >= 0.8 and d["cue_peaks"]["cough"] >= 0.7, d; print("Smoke accuracy verified:", d["allowed_frames"], d["max_speech_prob"], d["cue_peaks"]["cough"])'
           test -s /tmp/vc_filtered.wav
 
       - name: Run C99 SDK test suite (1,000 rooms + B=4 parity) and standalone CLI smoke test (Windows MSVC)
@@ -133,7 +134,8 @@ jobs:
           $VCBIN = (Get-Content native/weights/.selected_vcbin -Raw).Trim()
           .\native\build\Release\test_c_api.exe "$VCBIN"
           .\native\build\Release\vocal-cues.exe --bench
-          .\native\build\Release\vocal-cues.exe --json --filter-wav "$env:TEMP\vc_filtered.wav" demo_bundle\samples\01_dialogue_cough_bargein.wav
+          .\native\build\Release\vocal-cues.exe --json --filter-wav "$env:TEMP\vc_filtered.wav" demo_bundle\samples\01_dialogue_cough_bargein.wav | Tee-Object -FilePath "$env:TEMP\vc_smoke.json"
+          python -c 'import json, os; d=json.load(open(os.path.join(os.environ["TEMP"], "vc_smoke.json"))); assert d["allowed_frames"] >= 100 and d["max_speech_prob"] >= 0.8 and d["cue_peaks"]["cough"] >= 0.7, d; print("Smoke accuracy verified:", d["allowed_frames"], d["max_speech_prob"], d["cue_peaks"]["cough"])'
           if (-not (Test-Path "$env:TEMP\vc_filtered.wav") -or (Get-Item "$env:TEMP\vc_filtered.wav").Length -le 44) {
             throw "Filtered WAV was not written"
           }

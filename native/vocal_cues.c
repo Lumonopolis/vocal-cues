@@ -1131,6 +1131,21 @@ static VC_NOINLINE void vc_ring_acc_f16(float *acc, const uint8_t *src, const fl
 #endif
 }
 
+#if defined(VC_USE_AVX2)
+static inline int32_t vc_avx2_hsum_i32(__m256i v) {
+    __m128i s = _mm_add_epi32(_mm256_castsi256_si128(v), _mm256_extracti128_si256(v, 1));
+    s = _mm_add_epi32(s, _mm_shuffle_epi32(s, 0x4E));
+    s = _mm_add_epi32(s, _mm_shuffle_epi32(s, 0xB1));
+    return _mm_cvtsi128_si32(s);
+}
+static inline float vc_avx2_hsum_f32(__m256 v) {
+    __m128 s = _mm_add_ps(_mm256_castps256_ps128(v), _mm256_extractf128_ps(v, 1));
+    s = _mm_add_ps(s, _mm_movehl_ps(s, s));
+    s = _mm_add_ss(s, _mm_shuffle_ps(s, s, 1));
+    return _mm_cvtss_f32(s);
+}
+#endif
+
 /* --- 8-Row Interleaved Asymmetric Q4_0 GEMV (NEON SDOT / AVX2 VPMADDUBSW / WASM SIMD128 / ISO C99) --- */
 
 static VC_NOINLINE void vc_gemv_q4_0_pre(
@@ -1344,16 +1359,11 @@ static VC_NOINLINE void vc_gemv_q4_0_pre(
 #undef VC_AQ4_TAIL
             wp += 64;
         }
-#define VC_AHSUM(V, DST) do { \
-    __m128i s = _mm_add_epi32(_mm256_castsi256_si128(V), _mm256_extracti128_si256(V, 1)); \
-    s = _mm_add_epi32(s, _mm_shuffle_epi32(s, 0x4E)); \
-    s = _mm_add_epi32(s, _mm_shuffle_epi32(s, 0xB1)); \
-    (DST) = _mm_cvtsi128_si32(s); \
-} while (0)
         int32_t s[8];
-        VC_AHSUM(d0, s[0]); VC_AHSUM(d1, s[1]); VC_AHSUM(d2, s[2]); VC_AHSUM(d3, s[3]);
-        VC_AHSUM(d4, s[4]); VC_AHSUM(d5, s[5]); VC_AHSUM(d6, s[6]); VC_AHSUM(d7, s[7]);
-#undef VC_AHSUM
+        s[0] = vc_avx2_hsum_i32(d0); s[1] = vc_avx2_hsum_i32(d1);
+        s[2] = vc_avx2_hsum_i32(d2); s[3] = vc_avx2_hsum_i32(d3);
+        s[4] = vc_avx2_hsum_i32(d4); s[5] = vc_avx2_hsum_i32(d5);
+        s[6] = vc_avx2_hsum_i32(d6); s[7] = vc_avx2_hsum_i32(d7);
         for (int rr = 0; rr < 8; rr++) {
             out[r + rr] = (bias ? bias[r + rr] : 0.0f) + (float)s[rr] * (wsc[r + rr] * xsc) + wmn[r + rr] * xsum;
         }
@@ -1651,15 +1661,8 @@ static VC_NOINLINE void vc_gemv_q8_0(
             d3 = _mm256_add_epi32(d3, _mm256_add_epi32(_mm256_madd_epi16(_mm256_cvtepi8_epi16(_mm_loadu_si128((const __m128i *)(w3 + off))), xv0),
                                                        _mm256_madd_epi16(_mm256_cvtepi8_epi16(_mm_loadu_si128((const __m128i *)(w3 + off + 16))), xv1)));
         }
-#define VC_HSUMI(v, dst) do { \
-    __m128i s = _mm_add_epi32(_mm256_castsi256_si128(v), _mm256_extracti128_si256(v, 1)); \
-    s = _mm_add_epi32(s, _mm_shuffle_epi32(s, 0x4E)); \
-    s = _mm_add_epi32(s, _mm_shuffle_epi32(s, 0xB1)); \
-    dst = _mm_cvtsi128_si32(s); \
-} while (0)
-        int32_t s0, s1, s2, s3;
-        VC_HSUMI(d0, s0); VC_HSUMI(d1, s1); VC_HSUMI(d2, s2); VC_HSUMI(d3, s3);
-#undef VC_HSUMI
+        int32_t s0 = vc_avx2_hsum_i32(d0), s1 = vc_avx2_hsum_i32(d1);
+        int32_t s2 = vc_avx2_hsum_i32(d2), s3 = vc_avx2_hsum_i32(d3);
         __m128 res = _mm_mul_ps(_mm_cvtepi32_ps(_mm_set_epi32(s3, s2, s1, s0)),
                                 _mm_mul_ps(_mm_loadu_ps(wsc + r), _mm_set1_ps(xsc)));
 #if defined(__FMA__)
@@ -1752,19 +1755,12 @@ static VC_NOINLINE void vc_gemv_fp16(
             a3 = _mm256_add_ps(_mm256_mul_ps(f3, xv), a3);
 #endif
         }
-#define VC_HSUM256(v, dst_f) do { \
-    __m128 s = _mm_add_ps(_mm256_castps256_ps128(v), _mm256_extractf128_ps(v, 1)); \
-    s = _mm_add_ps(s, _mm_movehl_ps(s, s)); \
-    s = _mm_add_ss(s, _mm_shuffle_ps(s, s, 1)); \
-    (dst_f) = _mm_cvtss_f32(s); \
-} while (0)
-        float s0, s1, s2, s3;
-        VC_HSUM256(a0, s0); VC_HSUM256(a1, s1); VC_HSUM256(a2, s2); VC_HSUM256(a3, s3);
+        float s0 = vc_avx2_hsum_f32(a0), s1 = vc_avx2_hsum_f32(a1);
+        float s2 = vc_avx2_hsum_f32(a2), s3 = vc_avx2_hsum_f32(a3);
         out[r + 0] = (bias ? bias[r + 0] : 0.0f) + s0;
         out[r + 1] = (bias ? bias[r + 1] : 0.0f) + s1;
         out[r + 2] = (bias ? bias[r + 2] : 0.0f) + s2;
         out[r + 3] = (bias ? bias[r + 3] : 0.0f) + s3;
-#undef VC_HSUM256
     }
 #else
     for (int r = 0; r < out_d; r += 4) {
@@ -1950,15 +1946,9 @@ static VC_NOINLINE void vc_gemm4_q4_0_pre(
                 d2 = _mm256_add_epi32(d2, _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_madd_epi16(_mm_maddubs_epi16(w128, _mm_loadu_si128((const __m128i *)(xq[2] + (n_full << 5)))), ones16_128)), z128, 1));
                 d3 = _mm256_add_epi32(d3, _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_madd_epi16(_mm_maddubs_epi16(w128, _mm_loadu_si128((const __m128i *)(xq[3] + (n_full << 5)))), ones16_128)), z128, 1));
             }
-#define VC_M4HSUM(V, DST) do { \
-    __m128i s = _mm_add_epi32(_mm256_castsi256_si128(V), _mm256_extracti128_si256(V, 1)); \
-    s = _mm_add_epi32(s, _mm_shuffle_epi32(s, 0x4E)); \
-    s = _mm_add_epi32(s, _mm_shuffle_epi32(s, 0xB1)); \
-    (DST) = _mm_cvtsi128_si32(s); \
-} while (0)
             int32_t s[4];
-            VC_M4HSUM(d0, s[0]); VC_M4HSUM(d1, s[1]); VC_M4HSUM(d2, s[2]); VC_M4HSUM(d3, s[3]);
-#undef VC_M4HSUM
+            s[0] = vc_avx2_hsum_i32(d0); s[1] = vc_avx2_hsum_i32(d1);
+            s[2] = vc_avx2_hsum_i32(d2); s[3] = vc_avx2_hsum_i32(d3);
             const float bval = bias ? bias[r + rr] : 0.0f;
             const float scv = wsc[r + rr], mnv = wmn[r + rr];
             for (int k = 0; k < 4; k++) {
@@ -2029,16 +2019,9 @@ static VC_NOINLINE void vc_gemm4_q8_0(
             a12 = _mm256_add_epi32(a12, _mm256_madd_epi16(wv1, xv2));
             a13 = _mm256_add_epi32(a13, _mm256_madd_epi16(wv1, xv3));
         }
-#define VC_M4HSQ8(V, DST) do { \
-    __m128i s = _mm_add_epi32(_mm256_castsi256_si128(V), _mm256_extracti128_si256(V, 1)); \
-    s = _mm_add_epi32(s, _mm_shuffle_epi32(s, 0x4E)); \
-    s = _mm_add_epi32(s, _mm_shuffle_epi32(s, 0xB1)); \
-    (DST) = _mm_cvtsi128_si32(s); \
-} while (0)
         int32_t s0[4], s1[4];
-        VC_M4HSQ8(a00, s0[0]); VC_M4HSQ8(a01, s0[1]); VC_M4HSQ8(a02, s0[2]); VC_M4HSQ8(a03, s0[3]);
-        VC_M4HSQ8(a10, s1[0]); VC_M4HSQ8(a11, s1[1]); VC_M4HSQ8(a12, s1[2]); VC_M4HSQ8(a13, s1[3]);
-#undef VC_M4HSQ8
+        s0[0] = vc_avx2_hsum_i32(a00); s0[1] = vc_avx2_hsum_i32(a01); s0[2] = vc_avx2_hsum_i32(a02); s0[3] = vc_avx2_hsum_i32(a03);
+        s1[0] = vc_avx2_hsum_i32(a10); s1[1] = vc_avx2_hsum_i32(a11); s1[2] = vc_avx2_hsum_i32(a12); s1[3] = vc_avx2_hsum_i32(a13);
         __m128 vwsc = _mm_set_ps(0.0f, 0.0f, wsc[r + 1], wsc[r + 0]);
         __m128 vwsum = _mm_set_ps(0.0f, 0.0f, wsum[r + 1], wsum[r + 0]);
         __m128 vbias = bias ? _mm_set_ps(0.0f, 0.0f, bias[r + 1], bias[r + 0]) : _mm_setzero_ps();
@@ -2558,15 +2541,8 @@ static VC_NOINLINE void vc_conv1d_k3s2_lc_q8(
                 d2 = _mm256_add_epi32(d2, _mm256_madd_epi16(_mm256_cvtepi8_epi16(_mm_loadu_si128((const __m128i *)(wp + 32))), xv));
                 d3 = _mm256_add_epi32(d3, _mm256_madd_epi16(_mm256_cvtepi8_epi16(_mm_loadu_si128((const __m128i *)(wp + 48))), xv));
             }
-#define VC_CHSUM(V, DST) do { \
-    __m128i s = _mm_add_epi32(_mm256_castsi256_si128(V), _mm256_extracti128_si256(V, 1)); \
-    s = _mm_add_epi32(s, _mm_shuffle_epi32(s, 0x4E)); \
-    s = _mm_add_epi32(s, _mm_shuffle_epi32(s, 0xB1)); \
-    (DST) = _mm_cvtsi128_si32(s); \
-} while (0)
-            int32_t s0, s1, s2, s3;
-            VC_CHSUM(d0, s0); VC_CHSUM(d1, s1); VC_CHSUM(d2, s2); VC_CHSUM(d3, s3);
-#undef VC_CHSUM
+            int32_t s0 = vc_avx2_hsum_i32(d0), s1 = vc_avx2_hsum_i32(d1);
+            int32_t s2 = vc_avx2_hsum_i32(d2), s3 = vc_avx2_hsum_i32(d3);
             __m128 res = _mm_add_ps(_mm_loadu_ps(b + oc),
                 _mm_mul_ps(_mm_cvtepi32_ps(_mm_set_epi32(s3, s2, s1, s0)),
                            _mm_mul_ps(_mm_loadu_ps(w_sc + oc), _mm_set1_ps(xsc[o]))));
